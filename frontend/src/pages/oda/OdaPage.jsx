@@ -12,6 +12,7 @@ import {
   Feather,
   Link2,
   Maximize2,
+  Minimize2,
   Volume2,
   VolumeX,
   Tv,
@@ -25,6 +26,13 @@ import {
   Send,
   Sliders,
   AlertCircle,
+  Bell,
+  BellRing,
+  Sparkles,
+  Palette,
+  Eye,
+  Popcorn,
+  Gauge,
 } from 'lucide-react';
 import {
   startSession,
@@ -38,15 +46,34 @@ import {
   listVideoInputs,
   watchVoiceLevel,
   describeMediaError,
+  playOdaSound,
+  requestOdaNotificationPermission,
+  sendOdaPwaNotification,
+  publishOdaPresence,
+  subscribeOdaPresence,
 } from '../../services/oda/peer';
 import { parseYouTube } from '../../services/oda/youtube';
-import { Backdrop, Lanterns, Hearts, Sakayik } from './DusBahcesi';
+import {
+  Backdrop,
+  Lanterns,
+  Hearts,
+  Sakayik,
+  ODA_TEMALARI,
+  BEAUTY_MODES,
+  OdaBeautyDefs,
+} from './DusBahcesi';
 import OdaKur, { field, goldBtn, ghostBtn, glass, serif } from './OdaKur';
 import YTStage from './YTStage';
 
-// 🎬 ODA — /oda (kur) · /oda/:kod (gir). Menülerde yoktur; yalnız bağlantıyla açılır. Firebase gerekmez.
+// 🎬 ODA — /oda (kur) · /oda/:kod (gir). Menülerde yoktur; yalnız bağlantıyla açılır.
 const initial = (s) => (s || '').trim().charAt(0).toLocaleUpperCase('tr') || '·';
 const EMOJI = ['❤️', '🌙', '✨', '🌸', '🤍'];
+
+const STREAM_PRESETS = [
+  { id: 'ultra', ad: 'Ultra 60 FPS · Sıfır Kasma', kisa: '60 FPS Ultra', desc: 'İnternet iyiyken 1080p/1440p 60 FPS 8 Mbps sinema akışı' },
+  { id: 'hd', ad: 'Full HD 1080p · Dengeli', kisa: '1080p HD', desc: '1080p 30 FPS 4.5 Mbps dengeli sinema akışı' },
+  { id: 'akici', ad: 'Akıcı Kip · Düşük Gecikme', kisa: 'Akıcı 720p', desc: 'Mobil veri veya zayıf bağlantıda takılmayan akış' },
+];
 
 function useViewport() {
   const [vp, setVp] = useState(() => {
@@ -111,16 +138,40 @@ function OdaInner({ code }) {
   const [vid, setVid] = useState(null);
   const [link, setLink] = useState('');
   const [file, setFile] = useState(null);
+  const [filmUrl, setFilmUrl] = useState('');
   const [kind, setKind] = useState(canStreamFile() ? 'yayin' : 'ayni');
   const [peerFile, setPeerFile] = useState(null);
   const [sharing, setSharing] = useState(false);
 
-  // Mikrofon, Kamera ve Hoparlör durumu (HarmonyOS, Android, Apple iOS/macOS ve PC)
+  // 🎨 Tema Paketleri (İslami uygulamadaki gibi 7 özel tema)
+  const [temaId, setTemaId] = useState(() => {
+    try {
+      return localStorage.getItem('dusbahcesi_tema') || 'sakayik';
+    } catch {
+      return 'sakayik';
+    }
+  });
+  const [showThemePicker, setShowThemePicker] = useState(false);
+  const activeTema = ODA_TEMALARI.find((t) => t.id === temaId) || ODA_TEMALARI[0];
+
+  // 🔔 PWA Bildirim İzni & Mesaj Sesleri
+  const [notifPerm, setNotifPerm] = useState(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? window.Notification.permission : 'default'
+  );
+  const [msgSoundOn, setMsgSoundOn] = useState(true);
+
+  // Mikrofon, Kamera (4K/Full HD), Güzelleştirme Modeli ve Tam Ekran İzleme
   const [mic, setMic] = useState(false);
   const [peerMic, setPeerMic] = useState(false);
   const [cam, setCam] = useState(false);
   const [peerCam, setPeerCam] = useState(false);
   const [camFacing, setCamFacing] = useState('user');
+  const [camRes, setCamRes] = useState('4k'); // '4k' | '1080p'
+  const [beautyId, setBeautyId] = useState('dogal'); // 'dogal' | 'ipeksi' | 'net4k' | 'kapali'
+  const [peerBeautyId, setPeerBeautyId] = useState('dogal');
+  const [fullCam, setFullCam] = useState(null); // 'peer' | 'me' | null
+  const [onlyPeerInFull, setOnlyPeerInFull] = useState(true); // Tam ekranda sadece o kullanıcı izlensin
+  const [fullCamFit, setFullCamFit] = useState('cover'); // 'cover' | 'contain'
   const [myCamStream, setMyCamStream] = useState(null);
   const [myLevel, setMyLevel] = useState(0);
   const [peerLevel, setPeerLevel] = useState(0);
@@ -131,10 +182,19 @@ function OdaInner({ code }) {
   const [selectedMicId, setSelectedMicId] = useState('');
   const [selectedCamId, setSelectedCamId] = useState('');
   const [showAudioSettings, setShowAudioSettings] = useState(false);
-  const [permHelp, setPermHelp] = useState(null); // { label, text }
+  const [permHelp, setPermHelp] = useState(null);
 
+  // 🎬 Melike & Samet Sinema Paneli (Sıfır Kasma 60 FPS + Loş Salon + Film Listesi + Tam Ekran Sinema)
+  const [streamQuality, setStreamQuality] = useState('ultra');
+  const [cinemaLightsOff, setCinemaLightsOff] = useState(false);
+  const [cinemaFull, setCinemaFull] = useState(false);
+  const [newMovieTitle, setNewMovieTitle] = useState('');
+
+  // 💬 Tam Ekranda veya Film İzlerken Önümüze Düşen Yüzen Mesaj Balonu
   const [chat, setChat] = useState([]);
   const [msg, setMsg] = useState('');
+  const [floatingMsg, setFloatingMsg] = useState(null); // { id, sender, text }
+  const [quickReply, setQuickReply] = useState('');
   const [panel, setPanel] = useState('sohbet');
   const [hearts, setHearts] = useState([]);
   const [needTap, setNeedTap] = useState(false);
@@ -149,16 +209,22 @@ function OdaInner({ code }) {
   const vLocal = useRef(null);
   const vMyCam = useRef(null);
   const vPeerCam = useRef(null);
+  const vFullCam = useRef(null);
+  const vFullSelfPip = useRef(null);
   const panelRef = useRef(null);
   const hid = useRef(0);
   const applying = useRef(0);
   const streaming = useRef(false);
   const stopLocalWatch = useRef(null);
+  const floatingTimer = useRef(null);
   const handler = useRef(() => {});
+
+  const myBeauty = BEAUTY_MODES.find((b) => b.id === beautyId) || BEAUTY_MODES[0];
+  const peerBeauty = BEAUTY_MODES.find((b) => b.id === peerBeautyId) || BEAUTY_MODES[0];
 
   const say = (t) => {
     setToast(t);
-    setTimeout(() => setToast((x) => (x === t ? '' : x)), 2900);
+    setTimeout(() => setToast((x) => (x === t ? '' : x)), 3100);
   };
   const heart = useCallback((e, mine) => {
     const k = ++hid.current;
@@ -171,22 +237,128 @@ function OdaInner({ code }) {
   };
   const isQuiet = () => Date.now() < applying.current;
 
+  const showFloatingMessage = useCallback((sender, text) => {
+    if (floatingTimer.current) clearTimeout(floatingTimer.current);
+    setFloatingMsg({ id: Date.now(), sender, text });
+    floatingTimer.current = setTimeout(() => {
+      setFloatingMsg(null);
+    }, 8000);
+  }, []);
+
+  const changeTema = (id, broadcast = true) => {
+    setTemaId(id);
+    try {
+      localStorage.setItem('dusbahcesi_tema', id);
+    } catch {
+      /* ignore */
+    }
+    if (broadcast) send({ t: 'tema', temaId: id });
+  };
+
+  const changeBeauty = (id) => {
+    setBeautyId(id);
+    send({ t: 'beauty', beautyId: id });
+    const found = BEAUTY_MODES.find((b) => b.id === id);
+    if (found) say(`Kamera modeli: ${found.ad} ✨`);
+  };
+
+  const changeStreamPreset = async (presetId) => {
+    setStreamQuality(presetId);
+    if (s.current && s.current.setStreamQuality) {
+      await s.current.setStreamQuality(presetId);
+    }
+    const found = STREAM_PRESETS.find((p) => p.id === presetId);
+    if (found) say(`Yayın kalitesi: ${found.ad} 🎬`);
+  };
+
   const setMode = (m, broadcast = true) => {
     setModeState(m);
     if (broadcast) send({ t: 'mode', mode: m });
   };
 
+  // PWA Bildirim izni iste
+  const enablePwaNotifications = async () => {
+    const ok = await requestOdaNotificationPermission();
+    setNotifPerm(typeof window !== 'undefined' && 'Notification' in window ? window.Notification.permission : 'default');
+    if (ok) {
+      playOdaSound('giris');
+      say('Telefon & PWA bildirimleri açıldı! Odaya girdiğinde veya yazdığında bildirim gelecek 🔔');
+      await sendOdaPwaNotification(
+        '🌸 Şakayık Bahçesi Bildirimleri Aktif',
+        `${peerName || (room && room.onun) || 'Melike'} odaya girdiğinde veya mesaj yazdığında anında bildirim alacaksın.`,
+        `/oda/${code || ''}`
+      );
+    } else {
+      say('Bildirim izni kapalı. Tarayıcı ayarlarından bildirimlere izin verebilirsin.');
+    }
+  };
+
+  // Karşı tarafa özel çağrı/bildirim gönder
+  const ringPartner = async () => {
+    const bAd = role === 'host' ? (room && room.benim) || name : name;
+    const oAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+    playOdaSound('cagri');
+    send({ t: 'cagri', from: bAd });
+    await publishOdaPresence(code, {
+      actor: bAd,
+      target: oAd,
+      event: 'calling',
+      text: `${bAd} seni Şakayık Bahçesi odasında film ve sohbete çağırıyor 🌸🎬`,
+      role,
+    });
+    say(`${oAd} için odaya davet bildirimi gönderildi 🔔`);
+  };
+
   // Gelen mesajlar
   handler.current = (m) => {
     if (m.t === 'hello') {
-      setPeerName(m.name || '');
+      const gelenAd = m.name || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+      setPeerName(gelenAd);
       if (role === 'guest' && m.room) setRoom(m.room);
       if (role === 'host') send({ t: 'mode', mode, vid });
       if (mic) send({ t: 'mic', on: true });
       if (cam) send({ t: 'cam', on: true });
+      send({ t: 'beauty', beautyId });
+      send({ t: 'tema', temaId });
+      if (msgSoundOn) playOdaSound('giris');
+      say(`🌸 ${gelenAd} odaya girdi!`);
+      sendOdaPwaNotification(
+        `🌸 ${gelenAd} Odaya Girdi!`,
+        `${(room && room.ad) || 'Şakayık Bahçesi'} odasında şu an seninle birlikte.`,
+        `/oda/${code}`
+      );
+    }
+    if (m.t === 'cagri') {
+      const kim = m.from || peerName || 'Melike';
+      if (msgSoundOn) playOdaSound('cagri');
+      showFloatingMessage(kim, 'Seni odaya çağırıyor! 🔔🌸');
+      sendOdaPwaNotification(`🔔 ${kim} Seni Çağırıyor!`, 'Şakayık Bahçesi odasında seni bekliyor.', `/oda/${code}`);
+    }
+    if (m.t === 'tema' && m.temaId) {
+      setTemaId(m.temaId);
+    }
+    if (m.t === 'beauty' && m.beautyId) {
+      setPeerBeautyId(m.beautyId);
+    }
+    if (m.t === 'cinemaLights') {
+      setCinemaLightsOff(!!m.off);
+    }
+    if (m.t === 'mola') {
+      if (msgSoundOn) playOdaSound('mesaj');
+      showFloatingMessage(m.from || peerName || 'Melike', m.text || '🍿 Mısır & Çay molası verdi!');
+      say(m.text || '🍿 Mısır & Çay molası!');
     }
     if (m.t === 'room' && role === 'guest') setRoom(m.room);
-    if (m.t === 'chat') setChat((c) => [...c.slice(-100), { me: false, m: m.m, at: Date.now() + Math.random() }]);
+    if (m.t === 'chat') {
+      const sender = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+      setChat((c) => [...c.slice(-100), { me: false, m: m.m, at: Date.now() + Math.random() }]);
+      // Video/Film izlerken, kamerada konuşurken veya tam ekranda her zaman bildirim sesi + yüzen mesaj kartı
+      if (msgSoundOn) playOdaSound('mesaj');
+      showFloatingMessage(sender, m.m);
+      if (typeof document !== 'undefined' && document.hidden) {
+        sendOdaPwaNotification(`💬 ${sender}`, m.m, `/oda/${code}`);
+      }
+    }
     if (m.t === 'kalp') heart(m.e || '❤️', false);
     if (m.t === 'mic') {
       setPeerMic(!!m.on);
@@ -215,6 +387,12 @@ function OdaInner({ code }) {
       if (m.a === 'pause') yt.current.pause(m.time);
       if (m.a === 'saat') yt.current.drift(m.time);
     }
+    if (m.t === 'filmUrl' && m.url) {
+      setFile({ url: m.url, ad: m.ad || 'Sinema Filmi', isDirectUrl: true });
+      setKind('ayni');
+      setModeState('video');
+      say(`🎬 ${m.ad || 'Film'} birlikte açıldı!`);
+    }
     if (m.t === 'live') setRemoteLive(m.on ? { kind: m.kind, ad: m.ad } : null);
     const v = vLocal.current;
     if (m.t === 'uzak' && v && streaming.current) {
@@ -236,11 +414,55 @@ function OdaInner({ code }) {
     }
   };
 
+  // Firestore üzerinden odaya giriş ve çağrı dinleyicisi (Diğer kullanıcı uygulamaya/odaya girdiğinde telefona PWA bildirimi düşürür)
+  useEffect(() => {
+    if (!code) return undefined;
+    const unsub = subscribeOdaPresence(code, role, (d) => {
+      const kim = d.actor || peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+      if (d.event === 'entered') {
+        if (msgSoundOn) playOdaSound('giris');
+        say(`🌸 ${kim} odaya giriş yaptı!`);
+        sendOdaPwaNotification(
+          `🌸 ${kim} Odaya Girdi!`,
+          d.text || `${(room && room.ad) || 'Şakayık Bahçesi'} odasına katıldı.`,
+          `/oda/${code}`
+        );
+      } else if (d.event === 'calling') {
+        if (msgSoundOn) playOdaSound('cagri');
+        showFloatingMessage(kim, d.text || 'Seni odaya çağırıyor! 🔔');
+        sendOdaPwaNotification(
+          `🔔 ${kim} Seni Odaya Çağırıyor!`,
+          d.text || 'Şakayık Bahçesi odasında seni bekliyor.',
+          `/oda/${code}`
+        );
+      } else if (d.event === 'chat' && typeof document !== 'undefined' && document.hidden) {
+        sendOdaPwaNotification(`💬 ${kim}`, d.text || 'Yeni bir mesaj gönderdi.', `/oda/${code}`);
+      }
+    });
+    return () => unsub();
+  }, [code, role, peerName, room, msgSoundOn, showFloatingMessage]);
+
   // Oturum başlatma
   useEffect(() => {
     if (!entered || !code) return undefined;
+    const bAd = role === 'host' ? (room && room.benim) || name : name;
+    const oAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+    publishOdaPresence(code, {
+      actor: bAd,
+      target: oAd,
+      event: 'entered',
+      text: `${bAd} Şakayık Bahçesi odasına girdi 🌸`,
+      role,
+    });
     const pub = room
-      ? { ad: room.ad, benim: room.benim, onun: room.onun, cumle: room.cumle, siirler: room.siirler || [] }
+      ? {
+          ad: room.ad,
+          benim: room.benim,
+          onun: room.onun,
+          cumle: room.cumle,
+          siirler: room.siirler || [],
+          filmler: room.filmler || [],
+        }
       : undefined;
     const sess = startSession({
       role,
@@ -268,7 +490,15 @@ function OdaInner({ code }) {
       vMyCam.current.srcObject = myCamStream || null;
       if (myCamStream) vMyCam.current.play().catch(() => {});
     }
-  }, [myCamStream, cam, mode]);
+    if (vFullSelfPip.current) {
+      vFullSelfPip.current.srcObject = myCamStream || null;
+      if (myCamStream) vFullSelfPip.current.play().catch(() => {});
+    }
+    if (fullCam === 'me' && vFullCam.current) {
+      vFullCam.current.srcObject = myCamStream || null;
+      if (myCamStream) vFullCam.current.play().catch(() => {});
+    }
+  }, [myCamStream, cam, mode, fullCam, onlyPeerInFull]);
 
   // Karşıdan gelen ses, sahne ve kamera akışlarını bağla
   useEffect(() => {
@@ -290,9 +520,13 @@ function OdaInner({ code }) {
         vPeerCam.current.play().catch(() => {});
       }
     }
+    if (fullCam === 'peer' && vFullCam.current) {
+      vFullCam.current.srcObject = (remote && remote.cam) || null;
+      if (remote && remote.cam) vFullCam.current.play().catch(() => {});
+    }
     const stopWatch = remote.mic ? watchVoiceLevel(remote.mic, setPeerLevel) : () => {};
     return () => stopWatch();
-  }, [remote, peerCam, mode]);
+  }, [remote, peerCam, mode, fullCam]);
 
   useEffect(() => {
     if (aMic.current) {
@@ -338,6 +572,28 @@ function OdaInner({ code }) {
     setLink('');
   };
 
+  const openDirectFilmUrl = () => {
+    const u = filmUrl.trim();
+    if (!u) return;
+    const ytId = parseYouTube(u);
+    if (ytId) {
+      setVid(ytId);
+      setMode('yt', false);
+      if (yt.current) yt.current.load(ytId);
+      send({ t: 'yt', a: 'load', vid: ytId });
+      setFilmUrl('');
+      return;
+    }
+    if (file && !file.isDirectUrl) URL.revokeObjectURL(file.url);
+    const ad = u.split('/').pop()?.split('?')[0] || 'Sinema Filmi';
+    setFile({ url: u, ad, isDirectUrl: true });
+    setKind('ayni');
+    setMode('video');
+    send({ t: 'filmUrl', url: u, ad });
+    setFilmUrl('');
+    say('🎬 Film bağlantısı ikinizde de senkron açıldı!');
+  };
+
   const pickFile = async (f) => {
     if (!f) return;
     if (streaming.current && s.current) {
@@ -345,15 +601,15 @@ function OdaInner({ code }) {
       streaming.current = false;
       send({ t: 'live', on: false });
     }
-    if (file) URL.revokeObjectURL(file.url);
-    setFile({ url: URL.createObjectURL(f), ad: f.name });
+    if (file && !file.isDirectUrl) URL.revokeObjectURL(file.url);
+    setFile({ url: URL.createObjectURL(f), ad: f.name, isDirectUrl: false });
     setMode('video');
   };
 
   const onLocalPlaying = async () => {
     if (kind !== 'yayin' || streaming.current || !s.current || !vLocal.current) return;
     try {
-      await s.current.streamVideo(vLocal.current);
+      await s.current.streamVideo(vLocal.current, streamQuality);
       streaming.current = true;
       send({ t: 'live', on: true, kind: 'video', ad: file && file.ad });
     } catch {
@@ -367,7 +623,7 @@ function OdaInner({ code }) {
       send({ t: 'live', on: false });
     }
     streaming.current = false;
-    if (file) URL.revokeObjectURL(file.url);
+    if (file && !file.isDirectUrl) URL.revokeObjectURL(file.url);
     setFile(null);
   };
 
@@ -379,7 +635,7 @@ function OdaInner({ code }) {
         send({ t: 'live', on: false });
         return;
       }
-      const scr = await s.current.shareScreen();
+      const scr = await s.current.shareScreen(streamQuality);
       setSharing(true);
       setMode('ekran');
       send({ t: 'live', on: true, kind: 'ekran' });
@@ -393,7 +649,7 @@ function OdaInner({ code }) {
     }
   };
 
-  // Mikrofon Aç / Kapat (HarmonyOS, Android, iOS Safari ve PC)
+  // Mikrofon Aç / Kapat
   const toggleMic = async (forceDeviceId) => {
     if (!s.current) return;
     setPermHelp(null);
@@ -424,7 +680,7 @@ function OdaInner({ code }) {
     }
   };
 
-  // Kamera Aç / Kapat / Çevir (HarmonyOS, Android, iOS Safari ve PC)
+  // Kamera Aç / Kapat / Çevir (4K / Full HD 1080p)
   const toggleCam = async (opts = {}) => {
     if (!s.current) return;
     setPermHelp(null);
@@ -432,16 +688,19 @@ function OdaInner({ code }) {
       const wantOn = opts.forceOn !== undefined ? opts.forceOn : !cam;
       const facing = opts.facingMode || camFacing;
       const deviceId = opts.deviceId !== undefined ? opts.deviceId : selectedCamId;
-      const stream = await s.current.setCamera(wantOn, { facingMode: facing, deviceId });
+      const res = opts.res || camRes;
+      const stream = await s.current.setCamera(wantOn, { facingMode: facing, deviceId, res });
       if (stream) {
         setCam(true);
         setMyCamStream(stream);
         const cams = await listVideoInputs();
         setVideoDevices(cams);
-        say('Kamera açıldı 📷');
+        send({ t: 'beauty', beautyId });
+        say(`Kamera açıldı (${res === '4k' ? '4K Ultra HD' : 'Full HD 1080p'} · ${myBeauty.ad}) 📷`);
       } else {
         setCam(false);
         setMyCamStream(null);
+        if (fullCam === 'me') setFullCam(null);
         say('Kamera kapatıldı.');
       }
     } catch (err) {
@@ -460,6 +719,15 @@ function OdaInner({ code }) {
     }
   };
 
+  const changeCamResolution = async (nextRes) => {
+    setCamRes(nextRes);
+    if (cam) {
+      await toggleCam({ forceOn: true, res: nextRes });
+    } else {
+      say(`Kamera çözünürlüğü ${nextRes === '4k' ? '4K Ultra HD' : 'Full HD 1080p'} olarak ayarlandı.`);
+    }
+  };
+
   const changeMicDevice = async (devId) => {
     setSelectedMicId(devId);
     if (mic) {
@@ -474,12 +742,34 @@ function OdaInner({ code }) {
     }
   };
 
-  const sendChat = () => {
-    const m = msg.trim();
+  const sendChatText = (rawText) => {
+    const m = (rawText || '').trim();
     if (!m) return;
     send({ t: 'chat', m });
     setChat((c) => [...c.slice(-100), { me: true, m, at: Date.now() }]);
+    const bAd = role === 'host' ? (room && room.benim) || name : name;
+    const oAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+    publishOdaPresence(code, {
+      actor: bAd,
+      target: oAd,
+      event: 'chat',
+      text: m,
+      role,
+    });
+  };
+
+  const sendChat = () => {
+    if (!msg.trim()) return;
+    sendChatText(msg);
     setMsg('');
+  };
+
+  const sendQuickReply = () => {
+    if (!quickReply.trim()) return;
+    sendChatText(quickReply);
+    setQuickReply('');
+    setFloatingMsg(null);
+    say('Mesajın gönderildi 💬');
   };
 
   const sendHeart = (e) => {
@@ -514,24 +804,20 @@ function OdaInner({ code }) {
     }
   };
 
+  // Sinema / Video Tam Ekran (Yüzen mesajların görünmeye devam etmesi için özel tam ekran katmanı)
   const fullscreen = () => {
-    const el = stage.current;
-    if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-      return;
-    }
-    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    else {
-      const v = remoteLive ? vStage.current : vLocal.current;
-      if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-    }
+    setCinemaFull((prev) => !prev);
+  };
+
+  // Kamerayı Tam Ekran Aç (Sadece o kullanıcıyı veya kendi kameranı tam ekran izle)
+  const openFullCamera = (target = 'peer', onlyTarget = true) => {
+    setOnlyPeerInFull(onlyTarget);
+    setFullCam(target);
   };
 
   const tapResume = () => {
     setNeedTap(false);
-    [vStage.current, aMic.current, vPeerCam.current].forEach((x) => x && x.play().catch(() => {}));
+    [vStage.current, aMic.current, vPeerCam.current, vFullCam.current].forEach((x) => x && x.play().catch(() => {}));
     if (yt.current) yt.current.resume();
   };
 
@@ -541,7 +827,49 @@ function OdaInner({ code }) {
     const r = saveRoom(code, { siirler });
     setRoom(r);
     setNewPoem({ baslik: '', metin: '' });
-    send({ t: 'room', room: { ad: r.ad, benim: r.benim, onun: r.onun, cumle: r.cumle, siirler } });
+    send({
+      t: 'room',
+      room: { ad: r.ad, benim: r.benim, onun: r.onun, cumle: r.cumle, siirler, filmler: r.filmler || [] },
+    });
+  };
+
+  // 🎬 Melike & Samet Ortak Film Listesi
+  const addMovieToList = () => {
+    const title = newMovieTitle.trim();
+    if (!title) return;
+    const filmler = [...((room && room.filmler) || []), { id: Date.now(), ad: title, izlendi: false }];
+    const r = role === 'host' ? saveRoom(code, { filmler }) : { ...(room || {}), filmler };
+    setRoom(r);
+    setNewMovieTitle('');
+    send({
+      t: 'room',
+      room: { ad: r.ad, benim: r.benim, onun: r.onun, cumle: r.cumle, siirler: r.siirler || [], filmler },
+    });
+  };
+
+  const toggleMovieWatched = (id) => {
+    const filmler = ((room && room.filmler) || []).map((f) => (f.id === id ? { ...f, izlendi: !f.izlendi } : f));
+    const r = role === 'host' ? saveRoom(code, { filmler }) : { ...(room || {}), filmler };
+    setRoom(r);
+    send({
+      t: 'room',
+      room: { ad: r.ad, benim: r.benim, onun: r.onun, cumle: r.cumle, siirler: r.siirler || [], filmler },
+    });
+  };
+
+  const triggerCinemaBreak = (text) => {
+    const bAd = role === 'host' ? (room && room.benim) || name : name;
+    send({ t: 'mola', from: bAd, text });
+    if (vLocal.current && !vLocal.current.paused) vLocal.current.pause();
+    if (yt.current && yt.current.playing()) yt.current.pause(yt.current.time());
+    say(text);
+  };
+
+  const toggleCinemaLights = () => {
+    const next = !cinemaLightsOff;
+    setCinemaLightsOff(next);
+    send({ t: 'cinemaLights', off: next });
+    say(next ? '🍿 Sinema ışıkları kısıldı, iyi seyirler!' : 'Sinema ışıkları açıldı ✨');
   };
 
   const openMobileTab = (tabName) => {
@@ -555,9 +883,18 @@ function OdaInner({ code }) {
 
   const bagli = st === 'bagli';
   const benimAd = role === 'host' ? (room && room.benim) || name : name;
-  const onunAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || '';
+  const onunAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
   const ayni = file && peerFile && file.ad === peerFile.ad;
-  const anyCamOpen = cam || (peerCam && remote && remote.cam);
+  const peerCamReady = peerCam && remote && remote.cam;
+  const anyCamOpen = cam || peerCamReady;
+  const isPlayingMedia =
+    !!remoteLive || anyCamOpen || (mode === 'video' && !!file) || (mode === 'yt' && !!vid) || sharing;
+
+  const themedGlass = {
+    ...glass,
+    background: activeTema.glassBg,
+    border: `1px solid ${activeTema.border}`,
+  };
 
   const scrollShell = {
     height: '100dvh',
@@ -565,7 +902,7 @@ function OdaInner({ code }) {
     overflowY: 'auto',
     overflowX: 'hidden',
     WebkitOverflowScrolling: 'touch',
-    color: '#F6EFDD',
+    color: activeTema.text,
     fontFamily: "'Noto Sans', sans-serif",
     position: 'relative',
   };
@@ -574,7 +911,7 @@ function OdaInner({ code }) {
   if (!code) {
     return (
       <div style={scrollShell}>
-        <Backdrop />
+        <Backdrop tema={activeTema} />
         <div
           style={{
             position: 'relative',
@@ -598,7 +935,7 @@ function OdaInner({ code }) {
     const b = role === 'host' ? room && room.onun : kimden;
     return (
       <div style={scrollShell}>
-        <Backdrop />
+        <Backdrop tema={activeTema} />
         <div
           style={{
             position: 'relative',
@@ -615,7 +952,7 @@ function OdaInner({ code }) {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7 }}
             style={{
-              ...glass,
+              ...themedGlass,
               width: '100%',
               maxWidth: 440,
               textAlign: 'center',
@@ -634,13 +971,13 @@ function OdaInner({ code }) {
                 ],
               }}
               transition={{ duration: 3, repeat: Infinity }}
-              style={{ ...serif, fontSize: compact ? 42 : 50, margin: 0, color: '#FFE3A3' }}
+              style={{ ...serif, fontSize: compact ? 42 : 50, margin: 0, color: activeTema.gold }}
             >
               {initial(a)}
-              <span style={{ color: '#F7A8B8', margin: '0 10px', fontSize: compact ? 32 : 38 }}>♥</span>
+              <span style={{ color: activeTema.accent, margin: '0 10px', fontSize: compact ? 32 : 38 }}>♥</span>
               {b ? initial(b) : '·'}
             </motion.p>
-            <h1 style={{ ...serif, fontSize: compact ? 24 : 28, margin: '8px 0 6px', color: '#FFE9B8' }}>
+            <h1 style={{ ...serif, fontSize: compact ? 24 : 28, margin: '8px 0 6px', color: activeTema.gold }}>
               {role === 'host'
                 ? room && room.ad
                 : kimden
@@ -652,8 +989,8 @@ function OdaInner({ code }) {
                 “{room.cumle}”
               </p>
             )}
-            <p style={{ margin: '0 0 16px', color: '#BDB6D8', fontSize: 13.5, lineHeight: 1.5 }}>
-              Mikrofonla sesli ve kameralı konuşma, görüntü ve sohbet doğrudan ikiniz arasında akar; hiçbir yere kaydedilmez.
+            <p style={{ margin: '0 0 16px', color: activeTema.muted, fontSize: 13.5, lineHeight: 1.5 }}>
+              4K / Full HD kamera, 60 FPS kasmayan sinema paneli, tema paketleri ve anlık PWA bildirimleriyle ikinize özel oda.
             </p>
             {role === 'guest' && (
               <input
@@ -666,16 +1003,21 @@ function OdaInner({ code }) {
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
-              onClick={() => {
+              onClick={async () => {
                 if (!name.trim()) {
                   say('Lütfen adını yaz.');
                   return;
                 }
                 setMyName(name.trim());
+                requestOdaNotificationPermission().then((ok) => {
+                  if (ok) setNotifPerm('granted');
+                });
                 setEntered(true);
               }}
               style={{
                 ...goldBtn,
+                background: activeTema.btnGrad,
+                color: activeTema.btnText,
                 width: '100%',
                 minHeight: 50,
                 display: 'flex',
@@ -687,7 +1029,7 @@ function OdaInner({ code }) {
               <Sakayik size={22} glow={false} /> Bahçeye Gir
             </motion.button>
             {toast && (
-              <p role="alert" style={{ margin: '12px 0 0', color: '#F7A8B8', fontSize: 13.5 }}>
+              <p role="alert" style={{ margin: '12px 0 0', color: activeTema.accent, fontSize: 13.5 }}>
                 {toast}
               </p>
             )}
@@ -720,8 +1062,8 @@ function OdaInner({ code }) {
         fontSize: compact ? 12.5 : 14,
         padding: '0 8px',
         cursor: disabled ? 'not-allowed' : 'pointer',
-        background: mode === id ? 'rgba(255,227,163,0.2)' : 'transparent',
-        color: mode === id ? '#FFE3A3' : disabled ? '#5D5878' : '#BDB6D8',
+        background: mode === id ? 'rgba(255,227,163,0.22)' : 'transparent',
+        color: mode === id ? activeTema.gold : disabled ? '#5D5878' : activeTema.muted,
         transition: 'all .25s',
         whiteSpace: 'nowrap',
       }}
@@ -731,11 +1073,364 @@ function OdaInner({ code }) {
     </button>
   );
 
-  // Mikrofon + Kamera + Hoparlör + Şakayık Kontrol Kartı (HarmonyOS, Android, Apple, PC)
+  // 💬 TAM EKRANDA VEYA FİLM/KAMERA SIRASINDA ÖNÜMÜZE DÜŞEN YÜZEN MESAJ BALONU
+  const floatingMessageBanner = (
+    <AnimatePresence>
+      {floatingMsg && (
+        <motion.div
+          key={floatingMsg.id}
+          initial={{ opacity: 0, y: -28, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -20, scale: 0.95 }}
+          transition={{ duration: 0.25 }}
+          style={{
+            position: 'fixed',
+            top: 14,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 10050,
+            width: 'min(92vw, 440px)',
+            padding: '11px 14px',
+            borderRadius: 22,
+            background: 'rgba(14, 10, 32, 0.92)',
+            border: `1.5px solid ${activeTema.accent}`,
+            boxShadow: '0 18px 42px rgba(0,0,0,0.85), 0 0 24px rgba(247,168,184,0.35)',
+            backdropFilter: 'blur(14px)',
+            color: '#FFF8FA',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
+              <Sakayik size={24} glow={false} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <strong style={{ fontSize: 13, color: activeTema.gold }}>{floatingMsg.sender}</strong>
+                  <span style={{ fontSize: 11, color: activeTema.accent }}>şimdi yazdı 💬</span>
+                </div>
+                <p
+                  style={{
+                    margin: '2px 0 0',
+                    fontSize: 14.5,
+                    lineHeight: 1.4,
+                    color: '#FFFFFF',
+                    wordBreak: 'break-word',
+                  }}
+                >
+                  {floatingMsg.text}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFloatingMsg(null)}
+              aria-label="Bildirimi kapat"
+              style={{
+                background: 'rgba(255,255,255,0.1)',
+                border: 'none',
+                color: '#FFE3A3',
+                width: 28,
+                height: 28,
+                borderRadius: 14,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
+          {/* Tam ekrandan çıkmadan anında hızlı yanıt */}
+          <div style={{ display: 'flex', gap: 6 }}>
+            <input
+              value={quickReply}
+              onChange={(e) => {
+                setQuickReply(e.target.value.slice(0, 300));
+                if (floatingTimer.current) {
+                  clearTimeout(floatingTimer.current);
+                  floatingTimer.current = setTimeout(() => setFloatingMsg(null), 15000);
+                }
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && sendQuickReply()}
+              placeholder={`${floatingMsg.sender}'e hemen yanıt yaz…`}
+              style={{
+                ...field,
+                minHeight: 36,
+                padding: '6px 12px',
+                fontSize: 13,
+                flex: 1,
+                background: 'rgba(255,255,255,0.1)',
+              }}
+            />
+            <button
+              type="button"
+              onClick={sendQuickReply}
+              style={{
+                ...goldBtn,
+                background: activeTema.btnGrad,
+                color: activeTema.btnText,
+                minHeight: 36,
+                padding: '0 12px',
+                fontSize: 12.5,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 4,
+              }}
+            >
+              <Send size={13} /> Gönder
+            </button>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  // 📷 TAM EKRAN KAMERA MODU ("Sadece O Kullanıcıyı Tam Ekran İzle" / 4K Güzelleştirme Filtreli)
+  const fullScreenCameraModal = fullCam && (
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9995,
+        background: '#020106',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        overflow: 'hidden',
+      }}
+    >
+      <video
+        ref={vFullCam}
+        autoPlay
+        playsInline
+        muted={fullCam === 'me'}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: fullCamFit,
+          transform: fullCam === 'me' && camFacing === 'user' ? 'scaleX(-1)' : 'none',
+          filter: fullCam === 'peer' ? peerBeauty.filter : myBeauty.filter,
+          background: '#000',
+        }}
+      />
+
+      {/* Üst Kontrol Çubuğu */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          padding: compact ? '12px 12px' : '16px 22px',
+          background: 'linear-gradient(180deg, rgba(4,3,10,0.82) 0%, transparent 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Sakayik size={26} glow={false} />
+          <div>
+            <strong style={{ color: activeTema.gold, fontSize: 15 }}>
+              {fullCam === 'peer' ? `${onunAd} · Tam Ekran Kamera` : `${benimAd} (Sen) · Tam Ekran`}
+            </strong>
+            <div style={{ fontSize: 11.5, color: '#9FE3C8' }}>
+              {camRes === '4k' ? '4K Ultra HD' : 'Full HD 1080p'} ·{' '}
+              {fullCam === 'peer' ? peerBeauty.ad : myBeauty.ad}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {/* Sadece Onu İzle / Kendi Küçük Penceremi Göster-Gizle */}
+          {fullCam === 'peer' && cam && (
+            <button
+              type="button"
+              onClick={() => setOnlyPeerInFull((v) => !v)}
+              style={{
+                ...ghostBtn,
+                minHeight: 38,
+                padding: '0 12px',
+                fontSize: 12.5,
+                background: onlyPeerInFull ? 'rgba(247,168,184,0.28)' : 'rgba(10,8,24,0.75)',
+                color: '#FFE9B8',
+                border: '1px solid rgba(247,168,184,0.45)',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <Eye size={14} />
+              <span>{onlyPeerInFull ? `Sadece ${onunAd} Açık` : 'Kendi Kameramı Gizle'}</span>
+            </button>
+          )}
+
+          {/* Ekranı Doldur / Sığdır */}
+          <button
+            type="button"
+            onClick={() => setFullCamFit((f) => (f === 'cover' ? 'contain' : 'cover'))}
+            style={{
+              ...ghostBtn,
+              minHeight: 38,
+              padding: '0 12px',
+              fontSize: 12.5,
+              background: 'rgba(10,8,24,0.75)',
+              color: '#F6EFDD',
+            }}
+          >
+            {fullCamFit === 'cover' ? 'Ekrana Sığdır' : 'Tam Doldur'}
+          </button>
+
+          {/* Tam Ekrandan Çık */}
+          <button
+            type="button"
+            onClick={() => setFullCam(null)}
+            style={{
+              ...goldBtn,
+              background: activeTema.btnGrad,
+              color: activeTema.btnText,
+              minHeight: 38,
+              padding: '0 14px',
+              fontSize: 13,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            <Minimize2 size={15} /> Küçült
+          </button>
+        </div>
+      </div>
+
+      {/* Eğer "Sadece Onu İzle" kapalıysa sağ üst/alt köşede kendi küçük kamera önizlememiz */}
+      {fullCam === 'peer' && !onlyPeerInFull && cam && (
+        <div
+          style={{
+            position: 'absolute',
+            right: 16,
+            bottom: 86,
+            width: compact ? 110 : 165,
+            aspectRatio: '16 / 10',
+            borderRadius: 16,
+            overflow: 'hidden',
+            border: '1.5px solid rgba(255,227,163,0.5)',
+            boxShadow: '0 12px 28px rgba(0,0,0,0.85)',
+            zIndex: 3,
+            background: '#000',
+          }}
+        >
+          <video
+            ref={vFullSelfPip}
+            autoPlay
+            playsInline
+            muted
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              transform: camFacing === 'user' ? 'scaleX(-1)' : 'none',
+              filter: myBeauty.filter,
+            }}
+          />
+        </div>
+      )}
+
+      {/* Alt Hızlı Mesaj & Mikrofon & Kalp Çubuğu (Tam ekrandayken konuşup mesaj yazabilmek için) */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 2,
+          padding: compact ? '10px 12px 16px' : '14px 22px 20px',
+          background: 'linear-gradient(0deg, rgba(4,3,10,0.88) 0%, transparent 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          flexWrap: 'wrap',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => toggleMic()}
+          style={{
+            ...ghostBtn,
+            minHeight: 42,
+            padding: '0 14px',
+            background: mic ? 'rgba(247,168,184,0.32)' : 'rgba(10,8,24,0.75)',
+            color: '#FFE9B8',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+          }}
+        >
+          {mic ? <Mic size={16} color="#F7A8B8" /> : <MicOff size={16} />}
+          <span style={{ fontSize: 12.5 }}>{mic ? 'Mikrofon Açık' : 'Mikrofon'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => sendHeart('peony')}
+          style={{
+            ...ghostBtn,
+            minHeight: 42,
+            padding: '0 12px',
+            background: 'rgba(247,168,184,0.22)',
+            color: '#FFD6E2',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 5,
+          }}
+        >
+          <Sakayik size={18} glow={false} /> Şakayık
+        </button>
+
+        <div style={{ display: 'flex', gap: 6, flex: '1 1 200px' }}>
+          <input
+            value={msg}
+            onChange={(e) => setMsg(e.target.value.slice(0, 500))}
+            onKeyDown={(e) => e.key === 'Enter' && sendChat()}
+            placeholder={bagli ? `${onunAd}'e tam ekranda mesaj yaz…` : 'Bağlanınca yazabilirsin…'}
+            disabled={!bagli}
+            style={{
+              ...field,
+              minHeight: 42,
+              flex: 1,
+              background: 'rgba(10,8,24,0.78)',
+            }}
+          />
+          <button
+            type="button"
+            onClick={sendChat}
+            disabled={!bagli}
+            style={{
+              ...goldBtn,
+              background: activeTema.btnGrad,
+              color: activeTema.btnText,
+              minHeight: 42,
+              width: 46,
+              padding: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Send size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Mikrofon + Kamera + Güzelleştirme + Hoparlör + Şakayık Kontrol Kartı
   const voiceAndActionBar = (
     <div
       style={{
-        ...glass,
+        ...themedGlass,
         padding: compact ? '10px 12px' : '12px 16px',
         borderRadius: 22,
         display: 'flex',
@@ -760,11 +1455,11 @@ function OdaInner({ code }) {
             minHeight: 44,
             padding: '0 14px',
             borderRadius: 22,
-            border: mic ? '1.5px solid #F7A8B8' : '1px solid rgba(255,233,184,0.2)',
+            border: mic ? `1.5px solid ${activeTema.accent}` : '1px solid rgba(255,233,184,0.2)',
             background: mic
               ? 'linear-gradient(135deg, rgba(247,168,184,0.34), rgba(255,227,163,0.25))'
               : 'rgba(255,255,255,0.08)',
-            color: mic ? '#FFE9B8' : '#F6EFDD',
+            color: mic ? activeTema.gold : activeTema.text,
             fontWeight: 700,
             fontSize: 13,
             display: 'flex',
@@ -776,7 +1471,7 @@ function OdaInner({ code }) {
             boxShadow: mic ? '0 0 18px rgba(247,168,184,0.35)' : 'none',
           }}
         >
-          {mic ? <Mic size={17} color="#F7A8B8" /> : <MicOff size={17} />}
+          {mic ? <Mic size={17} color={activeTema.accent} /> : <MicOff size={17} />}
           <span>{mic ? 'Mikrofon Açık' : 'Mikrofon Aç'}</span>
           {mic && (
             <span
@@ -795,7 +1490,7 @@ function OdaInner({ code }) {
                   display: 'block',
                   height: '100%',
                   width: `${Math.max(15, Math.round(myLevel * 100))}%`,
-                  background: '#F7A8B8',
+                  background: activeTema.accent,
                   transition: 'width 90ms',
                 }}
               />
@@ -803,7 +1498,7 @@ function OdaInner({ code }) {
           )}
         </button>
 
-        {/* 2) KAMERA AÇ / KAPAT */}
+        {/* 2) KAMERA AÇ / KAPAT (4K / Full HD) */}
         <button
           type="button"
           onClick={() => toggleCam()}
@@ -811,11 +1506,11 @@ function OdaInner({ code }) {
             minHeight: 44,
             padding: '0 14px',
             borderRadius: 22,
-            border: cam ? '1.5px solid #FFE3A3' : '1px solid rgba(255,233,184,0.2)',
+            border: cam ? `1.5px solid ${activeTema.gold}` : '1px solid rgba(255,233,184,0.2)',
             background: cam
               ? 'linear-gradient(135deg, rgba(255,227,163,0.32), rgba(247,168,184,0.24))'
               : 'rgba(255,255,255,0.08)',
-            color: cam ? '#FFE9B8' : '#F6EFDD',
+            color: cam ? activeTema.gold : activeTema.text,
             fontWeight: 700,
             fontSize: 13,
             display: 'flex',
@@ -827,11 +1522,11 @@ function OdaInner({ code }) {
             boxShadow: cam ? '0 0 18px rgba(255,227,163,0.32)' : 'none',
           }}
         >
-          {cam ? <Video size={17} color="#FFE3A3" /> : <VideoOff size={17} />}
-          <span>{cam ? 'Kamera Açık' : 'Kamera Aç'}</span>
+          {cam ? <Video size={17} color={activeTema.gold} /> : <VideoOff size={17} />}
+          <span>{cam ? `Kamera (${camRes.toUpperCase()})` : '4K Kamera Aç'}</span>
         </button>
 
-        {/* Ön / Arka Kamera Çevir (Kamera açıkken) */}
+        {/* Ön / Arka Kamera Çevir */}
         {cam && (
           <button
             type="button"
@@ -845,7 +1540,7 @@ function OdaInner({ code }) {
               display: 'flex',
               alignItems: 'center',
               gap: 5,
-              color: '#FFE3A3',
+              color: activeTema.gold,
             }}
           >
             <RefreshCw size={15} />
@@ -869,14 +1564,14 @@ function OdaInner({ code }) {
             display: 'flex',
             alignItems: 'center',
             gap: 5,
-            color: speakerMuted ? '#F7A8B8' : '#9FE3C8',
+            color: speakerMuted ? activeTema.accent : '#9FE3C8',
           }}
         >
           {speakerMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           <span style={{ fontSize: 12 }}>{speakerMuted ? 'Sessiz' : 'Ses'}</span>
         </button>
 
-        {/* 4) CİHAZ & SES AYARLARI */}
+        {/* 4) CİHAZ, 4K KAMERA & GÜZELLEŞTİRME AYARLARI */}
         <button
           type="button"
           onClick={async () => {
@@ -887,7 +1582,7 @@ function OdaInner({ code }) {
             }
             setShowAudioSettings(!showAudioSettings);
           }}
-          aria-label="Ses ve kamera ayarları"
+          aria-label="Ses, 4K Kamera ve Güzelleştirme ayarları"
           style={{
             ...ghostBtn,
             minHeight: 44,
@@ -903,7 +1598,69 @@ function OdaInner({ code }) {
         </button>
       </div>
 
-      {/* İzin Rehberi & Tek Dokunuşla Yeniden Dene (İzin reddedildiyse çıkar) */}
+      {/* Kamera veya Karşı Kamera açıkken hızlı Güzelleştirme Modeli & "Sadece Onu Tam Ekran İzle" çubuğu */}
+      {anyCamOpen && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 6,
+            flexWrap: 'wrap',
+            padding: '8px 10px',
+            borderRadius: 16,
+            background: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,233,184,0.12)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+            <Sparkles size={14} color={activeTema.gold} />
+            <span style={{ fontSize: 11.5, color: activeTema.muted, fontWeight: 600 }}>Güzelleştirme:</span>
+            {BEAUTY_MODES.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => changeBeauty(b.id)}
+                title={b.aciklama}
+                style={{
+                  border: beautyId === b.id ? `1px solid ${activeTema.gold}` : '1px solid rgba(255,255,255,0.12)',
+                  background: beautyId === b.id ? 'rgba(255,227,163,0.22)' : 'rgba(255,255,255,0.05)',
+                  color: beautyId === b.id ? activeTema.gold : activeTema.text,
+                  borderRadius: 99,
+                  padding: '3px 9px',
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {b.ad}
+              </button>
+            ))}
+          </div>
+
+          {peerCamReady && (
+            <button
+              type="button"
+              onClick={() => openFullCamera('peer', true)}
+              style={{
+                ...goldBtn,
+                background: activeTema.btnGrad,
+                color: activeTema.btnText,
+                minHeight: 32,
+                padding: '0 11px',
+                fontSize: 11.5,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+              }}
+            >
+              <Maximize2 size={13} /> Sadece {onunAd}&apos;i Tam Ekran İzle
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* İzin Rehberi */}
       {permHelp && (
         <div
           role="alert"
@@ -923,7 +1680,9 @@ function OdaInner({ code }) {
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
             <AlertCircle size={17} color="#F7A8B8" style={{ flexShrink: 0, marginTop: 2 }} />
             <div style={{ flex: 1 }}>
-              <strong style={{ color: '#FFE9B8' }}>{permHelp.label} İzni Nasıl Açılır? (HarmonyOS · Android · iPhone · PC)</strong>
+              <strong style={{ color: '#FFE9B8' }}>
+                {permHelp.label} İzni Nasıl Açılır? (HarmonyOS · Android · iPhone · PC)
+              </strong>
               <p style={{ margin: '3px 0 0' }}>{permHelp.text}</p>
             </div>
             <button
@@ -946,22 +1705,102 @@ function OdaInner({ code }) {
         </div>
       )}
 
-      {/* Açılır Ses ve Kamera Cihaz Ayarları */}
+      {/* Açılır Ses, 4K Çözünürlük, Bildirim Sesi ve Kamera Cihaz Ayarları */}
       {showAudioSettings && (
         <div
           style={{
-            padding: '10px 12px',
+            padding: '12px 14px',
             borderRadius: 16,
-            background: 'rgba(10,8,26,0.68)',
-            border: '1px solid rgba(255,233,184,0.14)',
+            background: 'rgba(10,8,26,0.78)',
+            border: '1px solid rgba(255,233,184,0.18)',
             display: 'flex',
             flexDirection: 'column',
-            gap: 8,
+            gap: 10,
             fontSize: 13,
           }}
         >
+          {/* Kamera Çözünürlüğü: 4K Ultra HD / Full HD 1080p */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ color: activeTema.muted }}>Kamera Kalitesi:</span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {[
+                ['4k', '4K Ultra HD (2160p)'],
+                ['1080p', 'Full HD (1080p)'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => changeCamResolution(id)}
+                  style={{
+                    border: camRes === id ? `1px solid ${activeTema.gold}` : '1px solid rgba(255,255,255,0.15)',
+                    background: camRes === id ? 'rgba(255,227,163,0.22)' : 'rgba(255,255,255,0.06)',
+                    color: camRes === id ? activeTema.gold : activeTema.text,
+                    borderRadius: 99,
+                    padding: '4px 10px',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Güzelleştirme Modeli */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <span style={{ color: activeTema.muted }}>Doğal Yüz Güzelleştirme & Netlik Modeli:</span>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {BEAUTY_MODES.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => changeBeauty(b.id)}
+                  style={{
+                    border: beautyId === b.id ? `1px solid ${activeTema.gold}` : '1px solid rgba(255,255,255,0.15)',
+                    background: beautyId === b.id ? 'rgba(255,227,163,0.22)' : 'rgba(255,255,255,0.06)',
+                    color: beautyId === b.id ? activeTema.gold : activeTema.text,
+                    borderRadius: 99,
+                    padding: '4px 10px',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {b.ad}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Mesaj & Odaya Giriş Bildirim Sesi */}
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <span style={{ color: '#BDB6D8' }}>Karşı tarafın ses seviyesi:</span>
+            <span style={{ color: activeTema.muted }}>Filmde & Kamerada Mesaj Bildirim Sesi:</span>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !msgSoundOn;
+                setMsgSoundOn(next);
+                if (next) playOdaSound('mesaj');
+              }}
+              style={{
+                border: `1px solid ${msgSoundOn ? '#9FE3C8' : 'rgba(255,255,255,0.18)'}`,
+                background: msgSoundOn ? 'rgba(159,227,200,0.18)' : 'rgba(255,255,255,0.06)',
+                color: msgSoundOn ? '#9FE3C8' : activeTema.muted,
+                borderRadius: 99,
+                padding: '4px 12px',
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {msgSoundOn ? '🔔 Ses Açık' : '🔕 Sessiz'}
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <span style={{ color: activeTema.muted }}>Karşı tarafın ses seviyesi:</span>
             <input
               type="range"
               min="0"
@@ -973,12 +1812,12 @@ function OdaInner({ code }) {
                 setSpeakerVol(v);
                 if (v > 0 && speakerMuted) setSpeakerMuted(false);
               }}
-              style={{ width: 130, accentColor: '#F7A8B8' }}
+              style={{ width: 130, accentColor: activeTema.accent }}
             />
           </div>
           {audioDevices.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ color: '#BDB6D8' }}>Mikrofon seçimi:</span>
+              <span style={{ color: activeTema.muted }}>Mikrofon seçimi:</span>
               <select
                 value={selectedMicId}
                 onChange={(e) => changeMicDevice(e.target.value)}
@@ -997,7 +1836,7 @@ function OdaInner({ code }) {
           )}
           {videoDevices.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <span style={{ color: '#BDB6D8' }}>Kamera seçimi:</span>
+              <span style={{ color: activeTema.muted }}>Kamera seçimi:</span>
               <select
                 value={selectedCamId}
                 onChange={(e) => changeCamDevice(e.target.value)}
@@ -1017,7 +1856,7 @@ function OdaInner({ code }) {
         </div>
       )}
 
-      {/* Şakayık Gönder & Kalp / Gece / Sekme Kısayolları */}
+      {/* Şakayık Gönder & Kalp / Çağrı / Sekme Kısayolları */}
       <div
         style={{
           display: 'flex',
@@ -1070,6 +1909,25 @@ function OdaInner({ code }) {
 
         <button
           type="button"
+          onClick={ringPartner}
+          title={`${onunAd}'e telefon bildirimi ve çağrı gönder`}
+          style={{
+            ...ghostBtn,
+            minHeight: 42,
+            padding: '0 12px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 5,
+            color: activeTema.gold,
+            borderColor: activeTema.border,
+          }}
+        >
+          <BellRing size={15} />
+          <span style={{ fontSize: 12.5 }}>Çağır</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => sendHeart(EMOJI[1 + Math.floor(Math.random() * (EMOJI.length - 1))])}
           aria-label="Işık gönder"
           style={{
@@ -1099,7 +1957,7 @@ function OdaInner({ code }) {
                 alignItems: 'center',
                 gap: 5,
                 background: panel === 'sohbet' ? 'rgba(255,227,163,0.2)' : ghostBtn.background,
-                color: panel === 'sohbet' ? '#FFE3A3' : '#F6EFDD',
+                color: panel === 'sohbet' ? activeTema.gold : activeTema.text,
               }}
             >
               <MessageCircle size={15} />
@@ -1116,7 +1974,7 @@ function OdaInner({ code }) {
                 alignItems: 'center',
                 gap: 5,
                 background: panel === 'siir' ? 'rgba(255,227,163,0.2)' : ghostBtn.background,
-                color: panel === 'siir' ? '#FFE3A3' : '#F6EFDD',
+                color: panel === 'siir' ? activeTema.gold : activeTema.text,
               }}
             >
               <Feather size={15} />
@@ -1128,26 +1986,25 @@ function OdaInner({ code }) {
     </div>
   );
 
-  // Canlı Kamera Kartları (Film/YouTube izlerken veya Yüz Yüze modda ikinizin kameraları)
+  // Canlı Kamera Kartları (Tam Ekran "Sadece Onu İzle" düğmeli ve doğal güzelleştirme filtreli)
   const cameraStrip = anyCamOpen && (
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns:
-          cam && peerCam && remote && remote.cam ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+        gridTemplateColumns: cam && peerCamReady ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
         gap: 10,
       }}
     >
-      {peerCam && remote && remote.cam && (
+      {peerCamReady && (
         <div
           style={{
             position: 'relative',
             borderRadius: 20,
             overflow: 'hidden',
             aspectRatio: mode === 'kamera' ? '16 / 10' : '16 / 9',
-            maxHeight: mode === 'kamera' ? 320 : 185,
+            maxHeight: mode === 'kamera' ? 380 : 210,
             background: '#080614',
-            border: peerLevel > 0.06 ? '2px solid #F7A8B8' : '1px solid rgba(255,233,184,0.22)',
+            border: peerLevel > 0.06 ? `2px solid ${activeTema.accent}` : `1px solid ${activeTema.border}`,
             boxShadow: peerLevel > 0.06 ? '0 0 22px rgba(247,168,184,0.4)' : '0 12px 28px -12px rgba(0,0,0,0.8)',
           }}
         >
@@ -1155,7 +2012,15 @@ function OdaInner({ code }) {
             ref={vPeerCam}
             autoPlay
             playsInline
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+            onClick={() => openFullCamera('peer', true)}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              display: 'block',
+              cursor: 'pointer',
+              filter: peerBeauty.filter,
+            }}
           />
           <span
             style={{
@@ -1164,8 +2029,8 @@ function OdaInner({ code }) {
               bottom: 8,
               padding: '3px 10px',
               borderRadius: 99,
-              background: 'rgba(10,8,24,0.72)',
-              color: '#FFE9B8',
+              background: 'rgba(10,8,24,0.76)',
+              color: activeTema.gold,
               fontSize: 12,
               fontWeight: 700,
               display: 'inline-flex',
@@ -1173,8 +2038,33 @@ function OdaInner({ code }) {
               gap: 5,
             }}
           >
-            <Sakayik size={15} glow={false} /> {onunAd || 'O'} {peerLevel > 0.06 ? '🎤' : ''}
+            <Sakayik size={15} glow={false} /> {onunAd || 'Melike'} {peerLevel > 0.06 ? '🎤' : ''}
           </span>
+          {/* Sadece O Kullanıcıyı Tam Ekran İzle Düğmesi */}
+          <button
+            type="button"
+            onClick={() => openFullCamera('peer', true)}
+            title={`Sadece ${onunAd}'i Tam Ekran İzle`}
+            style={{
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              padding: '5px 10px',
+              borderRadius: 99,
+              border: '1px solid rgba(255,227,163,0.4)',
+              background: 'rgba(10,8,24,0.78)',
+              color: '#FFE3A3',
+              fontSize: 11.5,
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+              cursor: 'pointer',
+            }}
+          >
+            <Maximize2 size={13} />
+            <span>Tam Ekran İzle</span>
+          </button>
         </div>
       )}
 
@@ -1185,9 +2075,9 @@ function OdaInner({ code }) {
             borderRadius: 20,
             overflow: 'hidden',
             aspectRatio: mode === 'kamera' ? '16 / 10' : '16 / 9',
-            maxHeight: mode === 'kamera' ? 320 : 185,
+            maxHeight: mode === 'kamera' ? 380 : 210,
             background: '#080614',
-            border: myLevel > 0.06 ? '2px solid #F7A8B8' : '1px solid rgba(255,233,184,0.22)',
+            border: myLevel > 0.06 ? `2px solid ${activeTema.accent}` : `1px solid ${activeTema.border}`,
             boxShadow: myLevel > 0.06 ? '0 0 22px rgba(247,168,184,0.4)' : '0 12px 28px -12px rgba(0,0,0,0.8)',
           }}
         >
@@ -1196,12 +2086,15 @@ function OdaInner({ code }) {
             autoPlay
             playsInline
             muted
+            onClick={() => openFullCamera('me', true)}
             style={{
               width: '100%',
               height: '100%',
               objectFit: 'cover',
               display: 'block',
+              cursor: 'pointer',
               transform: camFacing === 'user' ? 'scaleX(-1)' : 'none',
+              filter: myBeauty.filter,
             }}
           />
           <span
@@ -1211,8 +2104,8 @@ function OdaInner({ code }) {
               bottom: 8,
               padding: '3px 10px',
               borderRadius: 99,
-              background: 'rgba(10,8,24,0.72)',
-              color: '#FFE9B8',
+              background: 'rgba(10,8,24,0.76)',
+              color: activeTema.gold,
               fontSize: 12,
               fontWeight: 700,
               display: 'inline-flex',
@@ -1220,32 +2113,132 @@ function OdaInner({ code }) {
               gap: 5,
             }}
           >
-            {benimAd} (Sen) {myLevel > 0.06 ? '🎤' : ''}
+            {benimAd} (Sen · {camRes.toUpperCase()}) {myLevel > 0.06 ? '🎤' : ''}
           </span>
+          <div style={{ position: 'absolute', right: 8, top: 8, display: 'flex', gap: 6 }}>
+            <button
+              type="button"
+              onClick={() => openFullCamera('me', true)}
+              aria-label="Kendi kameranı tam ekran gör"
+              title="Tam Ekran"
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                border: 'none',
+                background: 'rgba(10,8,24,0.72)',
+                color: '#FFE3A3',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <Maximize2 size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={flipCamera}
+              aria-label="Kamerayı çevir"
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                border: 'none',
+                background: 'rgba(10,8,24,0.72)',
+                color: '#FFE3A3',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <RefreshCw size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  // 🎬 MELİKE & SAMET ÖZEL SİNEMA VE FİLM PANELİ (Kasmayan 60 FPS + Loş Salon + Ortak Film Listesi)
+  const cinemaControlBar = (mode === 'video' || mode === 'ekran' || mode === 'yt') && (
+    <div
+      style={{
+        ...themedGlass,
+        padding: '10px 14px',
+        borderRadius: 20,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        flexWrap: 'wrap',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <Gauge size={15} color={activeTema.gold} />
+        <span style={{ fontSize: 12, color: activeTema.muted, fontWeight: 600 }}>Sinema Akışı:</span>
+        {STREAM_PRESETS.map((p) => (
           <button
+            key={p.id}
             type="button"
-            onClick={flipCamera}
-            aria-label="Kamerayı çevir"
+            onClick={() => changeStreamPreset(p.id)}
+            title={p.desc}
             style={{
-              position: 'absolute',
-              right: 8,
-              top: 8,
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              border: 'none',
-              background: 'rgba(10,8,24,0.68)',
-              color: '#FFE3A3',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              border: streamQuality === p.id ? `1px solid ${activeTema.gold}` : '1px solid rgba(255,255,255,0.12)',
+              background: streamQuality === p.id ? 'rgba(255,227,163,0.22)' : 'rgba(255,255,255,0.05)',
+              color: streamQuality === p.id ? activeTema.gold : activeTema.text,
+              borderRadius: 99,
+              padding: '4px 10px',
+              fontSize: 11.5,
+              fontWeight: 700,
               cursor: 'pointer',
             }}
           >
-            <RefreshCw size={14} />
+            {p.kisa}
           </button>
-        </div>
-      )}
+        ))}
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={toggleCinemaLights}
+          style={{
+            border: `1px solid ${cinemaLightsOff ? activeTema.gold : 'rgba(255,255,255,0.14)'}`,
+            background: cinemaLightsOff ? 'rgba(255,227,163,0.24)' : 'rgba(255,255,255,0.06)',
+            color: cinemaLightsOff ? activeTema.gold : activeTema.text,
+            borderRadius: 99,
+            padding: '4px 11px',
+            fontSize: 11.5,
+            fontWeight: 700,
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 5,
+          }}
+        >
+          <Popcorn size={13} />
+          <span>{cinemaLightsOff ? 'Işıklar Kapalı' : 'Sinema Işığı'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => triggerCinemaBreak(`🍿 ${benimAd} mısır & çay molası istedi!`)}
+          style={{
+            border: '1px solid rgba(247,168,184,0.3)',
+            background: 'rgba(247,168,184,0.14)',
+            color: '#FFD6E2',
+            borderRadius: 99,
+            padding: '4px 11px',
+            fontSize: 11.5,
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          🍿 Mola Ver
+        </button>
+      </div>
     </div>
   );
 
@@ -1265,7 +2258,7 @@ function OdaInner({ code }) {
       >
         {chat.length === 0 && (
           <p style={{ margin: 0, color: '#8F8AAE', fontSize: 13.5, lineHeight: 1.5 }}>
-            Mesajlar yalnız ikinizin ekranında görünür ve odadan çıkınca silinir.
+            Mesaj yazdığında film izlerken veya tam ekran kameradayken bile bildirim sesiyle ekranın üstünde zarifçe görünür.
           </p>
         )}
         {chat.map((c) => (
@@ -1279,7 +2272,7 @@ function OdaInner({ code }) {
               maxWidth: '84%',
               padding: '9px 13px',
               borderRadius: 18,
-              background: c.me ? 'rgba(255,227,163,0.2)' : 'rgba(247,168,184,0.18)',
+              background: c.me ? 'rgba(255,227,163,0.22)' : 'rgba(247,168,184,0.2)',
               fontSize: 14.5,
               lineHeight: 1.45,
               wordBreak: 'break-word',
@@ -1305,6 +2298,8 @@ function OdaInner({ code }) {
           aria-label="Gönder"
           style={{
             ...goldBtn,
+            background: activeTema.btnGrad,
+            color: activeTema.btnText,
             minHeight: 44,
             width: 48,
             padding: 0,
@@ -1322,6 +2317,73 @@ function OdaInner({ code }) {
 
   const poemBox = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, overflowY: 'auto', height: '100%' }}>
+      {/* Melike & Samet Ortak Film Listemiz */}
+      <div
+        style={{
+          padding: 12,
+          borderRadius: 16,
+          background: 'rgba(255,227,163,0.1)',
+          border: `1px solid ${activeTema.border}`,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <Film size={16} color={activeTema.gold} />
+          <strong style={{ fontSize: 13.5, color: activeTema.gold }}>
+            🎬 {onunAd} ile İzleyeceğimiz Filmler
+          </strong>
+        </div>
+        {((room && room.filmler) || []).length === 0 && (
+          <p style={{ margin: 0, fontSize: 12.5, color: activeTema.muted }}>
+            Birlikte izlemek istediğiniz filmleri buraya not edebilirsiniz.
+          </p>
+        )}
+        {((room && room.filmler) || []).map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => toggleMovieWatched(f.id)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '7px 10px',
+              borderRadius: 12,
+              border: '1px solid rgba(255,255,255,0.12)',
+              background: f.izlendi ? 'rgba(159,227,200,0.15)' : 'rgba(255,255,255,0.06)',
+              color: f.izlendi ? '#9FE3C8' : activeTema.text,
+              fontSize: 13,
+              cursor: 'pointer',
+              textAlign: 'left',
+            }}
+          >
+            <span style={{ textDecoration: f.izlendi ? 'line-through' : 'none' }}>
+              {f.izlendi ? '✓ ' : '🍿 '}
+              {f.ad}
+            </span>
+            <span style={{ fontSize: 11, opacity: 0.8 }}>{f.izlendi ? 'İzlendi' : 'Sırada'}</span>
+          </button>
+        ))}
+        <div style={{ display: 'flex', gap: 6 }}>
+          <input
+            value={newMovieTitle}
+            onChange={(e) => setNewMovieTitle(e.target.value.slice(0, 80))}
+            onKeyDown={(e) => e.key === 'Enter' && addMovieToList()}
+            placeholder="Film adı ekle (örn. Interstellar)…"
+            style={{ ...field, minHeight: 36, padding: '6px 10px', fontSize: 12.5, flex: 1 }}
+          />
+          <button
+            type="button"
+            onClick={addMovieToList}
+            style={{ ...ghostBtn, minHeight: 36, padding: '0 12px', fontSize: 12.5 }}
+          >
+            + Ekle
+          </button>
+        </div>
+      </div>
+
       <div
         style={{
           display: 'flex',
@@ -1379,9 +2441,29 @@ function OdaInner({ code }) {
   return (
     <div style={scrollShell}>
       <style>{'.oda-yt iframe{width:100%;height:100%;border:0;display:block}'}</style>
-      <Backdrop dim={showRemote || anyCamOpen || (mode === 'video' && !!file) || (mode === 'yt' && !!vid)} />
+      <OdaBeautyDefs />
+      <Backdrop dim={isPlayingMedia || cinemaLightsOff} tema={activeTema} />
+      {cinemaLightsOff && (
+        <div
+          aria-hidden
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 0,
+            background: 'rgba(2, 1, 6, 0.72)',
+            pointerEvents: 'none',
+            transition: 'opacity .5s',
+          }}
+        />
+      )}
       <Hearts list={hearts} />
       <audio ref={aMic} autoPlay playsInline />
+
+      {/* Yüzen Mesaj Balonu (Tam ekran kamerada, tam ekran filmde ve normal görünümde her zaman en üstte) */}
+      {floatingMessageBanner}
+
+      {/* Tam Ekran Kamera Katmanı ("Sadece Onu İzle") */}
+      {fullScreenCameraModal}
 
       <div
         style={{
@@ -1397,7 +2479,7 @@ function OdaInner({ code }) {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          {/* ÜST BAŞLIK */}
+          {/* ÜST BAŞLIK + TEMA PAKETLERİ + PWA BİLDİRİM DÜĞMESİ */}
           <div
             style={{
               display: 'flex',
@@ -1409,9 +2491,9 @@ function OdaInner({ code }) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 200px' }}>
               <Sakayik size={compact ? 32 : 36} glow />
-              <p style={{ ...serif, margin: 0, fontSize: compact ? 22 : 25, color: '#FFE3A3', whiteSpace: 'nowrap' }}>
+              <p style={{ ...serif, margin: 0, fontSize: compact ? 22 : 25, color: activeTema.gold, whiteSpace: 'nowrap' }}>
                 {initial(benimAd)}
-                <span style={{ color: '#F7A8B8', margin: '0 5px', fontSize: compact ? 17 : 20 }}>♥</span>
+                <span style={{ color: activeTema.accent, margin: '0 5px', fontSize: compact ? 17 : 20 }}>♥</span>
                 {initial(onunAd)}
               </p>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -1420,7 +2502,7 @@ function OdaInner({ code }) {
                     ...serif,
                     margin: 0,
                     fontSize: compact ? 17 : 20,
-                    color: '#FFE9B8',
+                    color: activeTema.gold,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -1432,7 +2514,7 @@ function OdaInner({ code }) {
                   style={{
                     margin: 0,
                     fontSize: 12.5,
-                    color: bagli ? '#9FE3C8' : '#BDB6D8',
+                    color: bagli ? '#9FE3C8' : activeTema.muted,
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
@@ -1457,7 +2539,53 @@ function OdaInner({ code }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
+              {/* PWA / Telefon Bildirimi Aç Düğmesi */}
+              <button
+                type="button"
+                onClick={notifPerm === 'granted' ? ringPartner : enablePwaNotifications}
+                title={
+                  notifPerm === 'granted'
+                    ? `${onunAd}'e bildirim gönder`
+                    : 'Diğer kullanıcı odaya girdiğinde telefonuna PWA bildirimi gelmesi için izin ver'
+                }
+                style={{
+                  ...ghostBtn,
+                  minHeight: 38,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '0 12px',
+                  fontSize: 12.5,
+                  borderColor: notifPerm === 'granted' ? 'rgba(159,227,200,0.4)' : activeTema.border,
+                  color: notifPerm === 'granted' ? '#9FE3C8' : activeTema.gold,
+                }}
+              >
+                {notifPerm === 'granted' ? <BellRing size={14} /> : <Bell size={14} />}
+                <span>{notifPerm === 'granted' ? 'Çağrı Bildirimi' : 'Bildirim Aç'}</span>
+              </button>
+
+              {/* Tema Paketleri Seçici Düğmesi */}
+              <button
+                type="button"
+                onClick={() => setShowThemePicker((v) => !v)}
+                style={{
+                  ...ghostBtn,
+                  minHeight: 38,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '0 12px',
+                  fontSize: 12.5,
+                  borderColor: activeTema.border,
+                  color: activeTema.gold,
+                  background: showThemePicker ? 'rgba(255,227,163,0.2)' : ghostBtn.background,
+                }}
+              >
+                <Palette size={14} />
+                <span>{activeTema.emoji} Tema</span>
+              </button>
+
               {role === 'host' && (
                 <button
                   type="button"
@@ -1468,13 +2596,13 @@ function OdaInner({ code }) {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 6,
-                    padding: '0 13px',
-                    fontSize: 13,
-                    borderColor: 'rgba(247,168,184,0.35)',
+                    padding: '0 12px',
+                    fontSize: 12.5,
+                    borderColor: activeTema.border,
                   }}
                 >
-                  <Link2 size={15} />
-                  <span>Davet et</span>
+                  <Link2 size={14} />
+                  <span>Davet</span>
                 </button>
               )}
               <button
@@ -1483,15 +2611,69 @@ function OdaInner({ code }) {
                 style={{
                   ...ghostBtn,
                   minHeight: 38,
-                  padding: '0 12px',
+                  padding: '0 11px',
                   fontSize: 12.5,
-                  color: '#BDB6D8',
+                  color: activeTema.muted,
                 }}
               >
                 Odalar
               </button>
             </div>
           </div>
+
+          {/* 🎨 TEMA PAKETLERİ SEÇİCİ ŞERİDİ (İslami uygulamadaki gibi zengin tema paketleri) */}
+          {showThemePicker && (
+            <div
+              style={{
+                ...themedGlass,
+                padding: '10px 12px',
+                borderRadius: 20,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 8,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: 12.5, fontWeight: 700, color: activeTema.gold }}>
+                  🎨 Oda Tema Paketleri (İkinizde de anında değişir)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowThemePicker(false)}
+                  style={{ background: 'none', border: 'none', color: activeTema.muted, cursor: 'pointer' }}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+                {ODA_TEMALARI.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => changeTema(t.id, true)}
+                    style={{
+                      flexShrink: 0,
+                      padding: '8px 13px',
+                      borderRadius: 16,
+                      border: temaId === t.id ? `2px solid ${t.gold}` : '1px solid rgba(255,255,255,0.14)',
+                      background: t.sky,
+                      color: t.text,
+                      fontSize: 12.5,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      boxShadow: temaId === t.id ? `0 0 16px ${t.accent}55` : 'none',
+                    }}
+                  >
+                    <span>{t.emoji}</span>
+                    <span>{t.ad}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* İKİ FENER + ORTADA AÇAN ŞAKAYIK + CANLI MİKROFON GÖSTERGESİ */}
           <Lanterns
@@ -1525,31 +2707,45 @@ function OdaInner({ code }) {
           {/* TELEFON & TABLET İÇİN MİKROFON / KAMERA / ŞAKAYIK KONTROL KARTI */}
           {!wide && voiceAndActionBar}
 
-          {/* CANLI KAMERA ŞERİDİ (Kamera açıldığında hem film izlerken hem sohbette görünür) */}
+          {/* CANLI KAMERA ŞERİDİ (Kamera açıldığında hem film izlerken hem sohbette görünür + Tam ekran "Sadece Onu İzle") */}
           {cameraStrip}
 
           {/* KİP SEÇİCİ SEKMELER */}
-          <div style={{ ...glass, padding: 5, borderRadius: 26, display: 'flex', gap: 4 }}>
+          <div style={{ ...themedGlass, padding: 5, borderRadius: 26, display: 'flex', gap: 4 }}>
             {tab('yt', 'YouTube', Tv)}
-            {tab('video', 'Video', Film)}
-            {tab('kamera', 'Kamera', Video)}
-            {tab('ekran', 'Ekran', MonitorUp)}
+            {tab('video', 'Sinema & Film', Film)}
+            {tab('kamera', '4K Kamera', Video)}
+            {tab('ekran', 'Ekran Paylaş', MonitorUp)}
           </div>
 
-          {/* 16:9 VİDEO / YOUTUBE / EKRAN SAHNESİ (Kamera sekmesinde kamera şeridi büyür) */}
+          {/* 🎬 SİNEMA AKICILIK VE MOLA PANELİ */}
+          {cinemaControlBar}
+
+          {/* 16:9 VİDEO / YOUTUBE / EKRAN SAHNESİ */}
           {mode !== 'kamera' ? (
             <div
               ref={stage}
-              style={{
-                position: 'relative',
-                width: '100%',
-                aspectRatio: '16 / 9',
-                maxHeight: wide ? '62vh' : '48vh',
-                borderRadius: wide ? 28 : 20,
-                overflow: 'hidden',
-                background: '#04030A',
-                boxShadow: '0 30px 60px -30px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,233,184,0.12)',
-              }}
+              style={
+                cinemaFull
+                  ? {
+                      position: 'fixed',
+                      inset: 0,
+                      zIndex: 9980,
+                      width: '100vw',
+                      height: '100dvh',
+                      background: '#000',
+                    }
+                  : {
+                      position: 'relative',
+                      width: '100%',
+                      aspectRatio: '16 / 9',
+                      maxHeight: wide ? '64vh' : '50vh',
+                      borderRadius: wide ? 28 : 20,
+                      overflow: 'hidden',
+                      background: '#04030A',
+                      boxShadow: '0 30px 60px -30px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,233,184,0.14)',
+                    }
+              }
             >
               <video
                 ref={vStage}
@@ -1584,14 +2780,14 @@ function OdaInner({ code }) {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: 8,
-                      background: 'radial-gradient(ellipse at center, #1A1640 0%, #05040C 80%)',
+                      background: activeTema.sky,
                       textAlign: 'center',
                       padding: 16,
                     }}
                   >
-                    <Tv size={34} color="#FFE3A3" />
-                    <p style={{ margin: 0, color: '#BDB6D8', maxWidth: 360, fontSize: compact ? 13 : 14.5, lineHeight: 1.5 }}>
-                      Aşağıya bir YouTube bağlantısı yapıştır; ikinizde aynı anda açılır, oynat ve durdur birlikte çalışır.
+                    <Tv size={34} color={activeTema.gold} />
+                    <p style={{ margin: 0, color: activeTema.muted, maxWidth: 380, fontSize: compact ? 13 : 14.5, lineHeight: 1.5 }}>
+                      Aşağıya bir YouTube film veya müzik bağlantısı yapıştır; ikinizde aynı saniyede açılır.
                     </p>
                   </div>
                 )}
@@ -1630,20 +2826,20 @@ function OdaInner({ code }) {
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: 10,
-                    background: 'radial-gradient(ellipse at center, #1A1640 0%, #05040C 80%)',
+                    background: activeTema.sky,
                     textAlign: 'center',
                     padding: 16,
                   }}
                 >
                   <Sakayik size={44} glow pulse />
-                  <p style={{ margin: 0, color: '#BDB6D8', maxWidth: 380, fontSize: compact ? 13 : 14.5, lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, color: activeTema.muted, maxWidth: 400, fontSize: compact ? 13 : 14.5, lineHeight: 1.5 }}>
                     {mode === 'ekran'
                       ? sharing
-                        ? 'Ekranını paylaşıyorsun; şu an senin ekranını görüyor.'
+                        ? `Ekranını ${streamQuality.toUpperCase()} 60 FPS kasmayan sinema kipinde paylaşıyorsun.`
                         : canShareScreen()
-                        ? 'Ekranını paylaştığında burada onda görünür.'
-                        : 'Telefon ve tablet ekran paylaşamaz; karşı taraf bilgisayardan paylaşınca burada izlersin.'
-                      : 'Bir video seç. İstersen ona yayınlarsın, istersen ikinizde de olan dosyayı birlikte oynatırsınız.'}
+                        ? 'Film izlerken ekranını paylaştığında 60 FPS yüksek bit hızında kasmadan karşıya akar.'
+                        : 'Telefon ve tablet ekran paylaşamaz; karşı taraf bilgisayardan paylaşınca burada sıfır kasma ile izlersin.'
+                      : `${onunAd} ile film izlemek için bir video dosyası seç veya doğrudan film bağlantısı yapıştır.`}
                   </p>
                 </div>
               )}
@@ -1704,7 +2900,7 @@ function OdaInner({ code }) {
                     borderRadius: 12,
                     background: 'rgba(10,8,24,0.7)',
                     fontSize: 12,
-                    color: '#FFE3A3',
+                    color: activeTema.gold,
                     maxWidth: 'calc(100% - 70px)',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -1712,7 +2908,7 @@ function OdaInner({ code }) {
                   }}
                 >
                   {remoteLive.kind === 'ekran'
-                    ? `${onunAd} ekranını paylaşıyor`
+                    ? `${onunAd} ekranını paylaşıyor (60 FPS Sinema)`
                     : `${onunAd} yayınlıyor${remoteLive.ad ? ` · ${remoteLive.ad}` : ''}`}
                 </p>
               )}
@@ -1720,24 +2916,28 @@ function OdaInner({ code }) {
               <button
                 type="button"
                 onClick={fullscreen}
-                aria-label="Tam ekran"
+                aria-label={cinemaFull ? 'Tam ekrandan çık' : 'Tam ekran'}
                 style={{
                   position: 'absolute',
                   right: 10,
                   top: 10,
-                  width: 38,
                   height: 38,
+                  padding: '0 12px',
                   borderRadius: 19,
-                  border: 'none',
-                  background: 'rgba(10,8,24,0.6)',
-                  color: '#F6EFDD',
+                  border: '1px solid rgba(255,227,163,0.3)',
+                  background: 'rgba(10,8,24,0.75)',
+                  color: '#FFE3A3',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  gap: 6,
+                  fontSize: 12,
+                  fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
-                <Maximize2 size={16} />
+                {cinemaFull ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                <span>{cinemaFull ? 'Küçült' : 'Tam Ekran'}</span>
               </button>
 
               {needTap && (
@@ -1746,6 +2946,8 @@ function OdaInner({ code }) {
                   onClick={tapResume}
                   style={{
                     ...goldBtn,
+                    background: activeTema.btnGrad,
+                    color: activeTema.btnText,
                     position: 'absolute',
                     left: '50%',
                     top: '50%',
@@ -1763,7 +2965,7 @@ function OdaInner({ code }) {
             !anyCamOpen && (
               <div
                 style={{
-                  ...glass,
+                  ...themedGlass,
                   padding: '28px 20px',
                   textAlign: 'center',
                   display: 'flex',
@@ -1773,8 +2975,8 @@ function OdaInner({ code }) {
                 }}
               >
                 <Sakayik size={48} glow pulse />
-                <p style={{ margin: 0, color: '#BDB6D8', maxWidth: 380, fontSize: 14, lineHeight: 1.55 }}>
-                  Yüz yüze görüntülü ve sesli konuşmak için aşağıdaki düğmeye dokun; telefon, tablet (HarmonyOS, Android, iPhone/iPad) ve bilgisayarda çalışır.
+                <p style={{ margin: 0, color: activeTema.muted, maxWidth: 420, fontSize: 14, lineHeight: 1.55 }}>
+                  4K Ultra HD / Full HD kamera ve doğal yüz güzelleştirme modeliyle görüntülü konuşmak için dokun. Kamera açıldığında tek tuşla sadece {onunAd}&apos;i tam ekran izleyebilirsin.
                 </p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
                   <button
@@ -1783,9 +2985,16 @@ function OdaInner({ code }) {
                       if (!mic) await toggleMic();
                       if (!cam) await toggleCam({ forceOn: true });
                     }}
-                    style={{ ...goldBtn, display: 'flex', alignItems: 'center', gap: 8 }}
+                    style={{
+                      ...goldBtn,
+                      background: activeTema.btnGrad,
+                      color: activeTema.btnText,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                    }}
                   >
-                    <Video size={18} /> Kamera ve Mikrofonu Aç
+                    <Video size={18} /> 4K Kamera ve Mikrofonu Aç
                   </button>
                 </div>
               </div>
@@ -1809,6 +3018,8 @@ function OdaInner({ code }) {
                 disabled={!link.trim()}
                 style={{
                   ...goldBtn,
+                  background: activeTema.btnGrad,
+                  color: activeTema.btnText,
                   opacity: link.trim() ? 1 : 0.5,
                   padding: '0 20px',
                   minHeight: 46,
@@ -1821,7 +3032,7 @@ function OdaInner({ code }) {
           )}
 
           {mode === 'video' && !showRemote && (
-            <div style={{ ...glass, display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
+            <div style={{ ...themedGlass, display: 'flex', flexDirection: 'column', gap: 10, padding: 14 }}>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {canStreamFile() && (
                   <button
@@ -1832,10 +3043,10 @@ function OdaInner({ code }) {
                       ...ghostBtn,
                       flex: '1 1 130px',
                       background: kind === 'yayin' ? 'rgba(255,227,163,0.2)' : ghostBtn.background,
-                      color: kind === 'yayin' ? '#FFE3A3' : '#F6EFDD',
+                      color: kind === 'yayin' ? activeTema.gold : activeTema.text,
                     }}
                   >
-                    Ona yayınla
+                    60 FPS Ona Yayınla
                   </button>
                 )}
                 <button
@@ -1846,21 +3057,51 @@ function OdaInner({ code }) {
                     ...ghostBtn,
                     flex: '1 1 130px',
                     background: kind === 'ayni' ? 'rgba(255,227,163,0.2)' : ghostBtn.background,
-                    color: kind === 'ayni' ? '#FFE3A3' : '#F6EFDD',
+                    color: kind === 'ayni' ? activeTema.gold : activeTema.text,
                   }}
                 >
-                  İkimizde de var
+                  İkimizde de Var (Sıfır Kasma)
                 </button>
               </div>
-              <p style={{ margin: 0, fontSize: 12.5, color: '#BDB6D8', lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: 12.5, color: activeTema.muted, lineHeight: 1.5 }}>
                 {kind === 'yayin'
-                  ? 'Dosya sende; görüntü ve ses ona akar. O, kendi ekranından durdurup sarabilir.'
-                  : 'Aynı dosyayı ikiniz de açın. Film internetten gitmez, en akıcı yol budur.'}
+                  ? 'Dosya sende; 60 FPS Ultra sinema akışıyla görüntü ve stereo ses ona akar.'
+                  : 'Aynı dosyayı ikiniz de seçin veya doğrudan film URL yapıştırın; sıfır gecikmeyle senkron oynar.'}
               </p>
+
+              {/* Doğrudan Film / MP4 Bağlantısı ile Birlikte İzle */}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <input
+                  value={filmUrl}
+                  onChange={(e) => setFilmUrl(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && openDirectFilmUrl()}
+                  placeholder="Doğrudan film / video linki (MP4, WebM veya YouTube) yapıştır…"
+                  style={{ ...field, flex: '1 1 220px', minHeight: 42, fontSize: 13 }}
+                  inputMode="url"
+                />
+                <button
+                  type="button"
+                  onClick={openDirectFilmUrl}
+                  disabled={!filmUrl.trim()}
+                  style={{
+                    ...ghostBtn,
+                    minHeight: 42,
+                    padding: '0 14px',
+                    opacity: filmUrl.trim() ? 1 : 0.5,
+                    color: activeTema.gold,
+                    borderColor: activeTema.border,
+                  }}
+                >
+                  Linki Birlikte Aç
+                </button>
+              </div>
+
               <div style={{ display: 'flex', gap: 8 }}>
                 <label
                   style={{
                     ...goldBtn,
+                    background: activeTema.btnGrad,
+                    color: activeTema.btnText,
                     flex: 1,
                     minHeight: 46,
                     display: 'flex',
@@ -1869,7 +3110,7 @@ function OdaInner({ code }) {
                     gap: 8,
                   }}
                 >
-                  <Film size={17} /> {file ? 'Başka video seç' : 'Video seç'}
+                  <Film size={17} /> {file ? 'Başka Film / Video Seç' : 'Cihazdan Film / Video Seç'}
                   <input
                     type="file"
                     accept="video/*"
@@ -1899,8 +3140,8 @@ function OdaInner({ code }) {
                 )}
               </div>
               {kind === 'ayni' && file && peerFile && (
-                <p style={{ margin: 0, fontSize: 12.5, color: ayni ? '#9FE3C8' : '#F7A8B8' }}>
-                  {ayni ? '✓ İkiniz de aynı dosyayı açtınız.' : `Onda başka bir dosya açık: ${peerFile.ad}`}
+                <p style={{ margin: 0, fontSize: 12.5, color: ayni ? '#9FE3C8' : activeTema.accent }}>
+                  {ayni ? '✓ İkiniz de aynı filmi açtınız, senkron hazır.' : `Onda başka bir dosya açık: ${peerFile.ad}`}
                 </p>
               )}
             </div>
@@ -1913,6 +3154,8 @@ function OdaInner({ code }) {
               disabled={!bagli}
               style={{
                 ...goldBtn,
+                background: activeTema.btnGrad,
+                color: activeTema.btnText,
                 opacity: bagli ? 1 : 0.5,
                 display: 'flex',
                 alignItems: 'center',
@@ -1920,22 +3163,23 @@ function OdaInner({ code }) {
                 gap: 8,
               }}
             >
-              <MonitorUp size={18} /> {sharing ? 'Paylaşımı durdur' : 'Ekranını paylaş'}
+              <MonitorUp size={18} />{' '}
+              {sharing ? 'Ekran Paylaşımını Durdur' : `Ekranını Paylaş (${streamQuality.toUpperCase()} 60 FPS)`}
             </button>
           )}
           {mode === 'ekran' && (
             <p style={{ margin: 0, fontSize: 12.5, color: '#8F8AAE', lineHeight: 1.5 }}>
-              Sekme sesini de göndermek için paylaşırken “Sekme sesini paylaş” kutusunu işaretle.
+              Film sesinin de net gitmesi için paylaşırken “Sekme sesini paylaş” kutusunu işaretle. Arka plan animasyonları paylaşım sırasında otomatik durur, kasma yapmaz.
             </p>
           )}
 
-          {/* TELEFON & TABLET: SOHBET VE ŞİİR KÖŞESİ */}
+          {/* TELEFON & TABLET: SOHBET VE ŞİİR & FİLM LİSTESİ KÖŞESİ */}
           {!wide && (
-            <div ref={panelRef} style={{ ...glass, display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
+            <div ref={panelRef} style={{ ...themedGlass, display: 'flex', flexDirection: 'column', gap: 12, padding: 14 }}>
               <div style={{ display: 'flex', gap: 6, padding: 4, borderRadius: 20, background: 'rgba(255,255,255,0.05)' }}>
                 {[
                   ['sohbet', `Sohbet ${chat.length ? `(${chat.length})` : ''}`],
-                  ['siir', 'Şiir & Şakayık Köşesi'],
+                  ['siir', 'Film Listemiz & Şiir'],
                 ].map(([k, l]) => (
                   <button
                     key={k}
@@ -1949,7 +3193,7 @@ function OdaInner({ code }) {
                       fontWeight: 700,
                       fontSize: 13.5,
                       background: (panel || 'sohbet') === k ? 'rgba(255,227,163,0.2)' : 'transparent',
-                      color: (panel || 'sohbet') === k ? '#FFE3A3' : '#BDB6D8',
+                      color: (panel || 'sohbet') === k ? activeTema.gold : activeTema.muted,
                       cursor: 'pointer',
                     }}
                   >
@@ -1975,11 +3219,11 @@ function OdaInner({ code }) {
             }}
           >
             {voiceAndActionBar}
-            <div style={{ ...glass, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ ...themedGlass, flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 20, background: 'rgba(255,255,255,0.05)' }}>
                 {[
                   ['sohbet', 'Sohbet'],
-                  ['siir', 'Şiir & Şakayık Köşesi'],
+                  ['siir', 'Film Listemiz & Şiir'],
                 ].map(([k, l]) => (
                   <button
                     key={k}
@@ -1993,7 +3237,7 @@ function OdaInner({ code }) {
                       fontWeight: 700,
                       fontSize: 13.5,
                       background: (panel || 'sohbet') === k ? 'rgba(255,227,163,0.2)' : 'transparent',
-                      color: (panel || 'sohbet') === k ? '#FFE3A3' : '#BDB6D8',
+                      color: (panel || 'sohbet') === k ? activeTema.gold : activeTema.muted,
                       cursor: 'pointer',
                     }}
                   >
@@ -2015,18 +3259,18 @@ function OdaInner({ code }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             style={{
-              ...glass,
+              ...themedGlass,
               position: 'fixed',
-              top: 14,
+              bottom: 18,
               insetInline: 0,
               width: 'fit-content',
               maxWidth: '92vw',
-              zIndex: 70,
+              zIndex: 10060,
               padding: '10px 18px',
               margin: '0 auto',
               fontSize: 13.5,
               borderRadius: 20,
-              color: '#FFE9B8',
+              color: activeTema.gold,
               boxShadow: '0 14px 34px rgba(0,0,0,0.6)',
             }}
           >

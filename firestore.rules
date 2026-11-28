@@ -119,6 +119,16 @@ service cloud.firestore {
       allow read, update, delete: if false;
     }
 
+    // Özel Oda (/oda/:code) anlık giriş ve çağrı bildirimi (yalnız oda kodunu bilen iki kişi arasında hafif sinyal)
+    match /oda_presence/{code} {
+      allow read: if true;
+      allow create, update: if code.size() >= 6 && code.size() <= 32
+        && request.resource.data.keys().hasOnly(['actor', 'target', 'event', 'text', 'ts', 'role'])
+        && request.resource.data.actor is string && request.resource.data.actor.size() <= 40
+        && request.resource.data.event in ['entered', 'calling', 'msg', 'cam', 'movie'];
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

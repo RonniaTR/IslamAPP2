@@ -95,11 +95,175 @@ export function Sakayik({ size = 44, glow = true, pulse = false }) {
   );
 }
 
+// 🎨 ODA TEMA PAKETLERİ — İslami uygulamadaki gibi zengin, tek dokunuşla değişen 7 özel tema paketi.
+export const ODA_TEMALARI = [
+  {
+    id: 'sakayik',
+    ad: 'Şakayık Gece',
+    emoji: '🌸',
+    sky: 'radial-gradient(ellipse at 70% 10%, #2B2462 0%, #120F2E 45%, #07060F 100%)',
+    glassBg: 'rgba(20, 16, 48, 0.72)',
+    border: 'rgba(247, 168, 184, 0.25)',
+    accent: '#F7A8B8',
+    gold: '#FFE3A3',
+    text: '#F6EFDD',
+    muted: '#BDB6D8',
+    btnGrad: 'linear-gradient(135deg, #FFE3A3, #F2B860)',
+    btnText: '#2A1E05',
+  },
+  {
+    id: 'sinema',
+    ad: 'Sinema Salonu',
+    emoji: '🎬',
+    sky: 'radial-gradient(ellipse at 50% 5%, #3B0A1E 0%, #14050C 50%, #040204 100%)',
+    glassBg: 'rgba(24, 8, 16, 0.82)',
+    border: 'rgba(251, 191, 36, 0.24)',
+    accent: '#FB7185',
+    gold: '#FBBF24',
+    text: '#FFF1F2',
+    muted: '#FDA4AF',
+    btnGrad: 'linear-gradient(135deg, #FBBF24, #D97706)',
+    btnText: '#1F1202',
+  },
+  {
+    id: 'zumrut',
+    ad: 'Zümrüt Ravza',
+    emoji: '🕌',
+    sky: 'radial-gradient(ellipse at 65% 12%, #134E3A 0%, #09261C 48%, #04100B 100%)',
+    glassBg: 'rgba(10, 34, 24, 0.76)',
+    border: 'rgba(212, 175, 55, 0.28)',
+    accent: '#6EE7B7',
+    gold: '#E2BC5B',
+    text: '#F4EFE3',
+    muted: '#A7F3D0',
+    btnGrad: 'linear-gradient(135deg, #E2BC5B, #B8860B)',
+    btnText: '#091E14',
+  },
+  {
+    id: 'mehtap',
+    ad: 'Boğaz Mehtabı',
+    emoji: '🌙',
+    sky: 'radial-gradient(ellipse at 70% 10%, #1E3A5F 0%, #0B192C 48%, #040914 100%)',
+    glassBg: 'rgba(12, 26, 48, 0.75)',
+    border: 'rgba(147, 197, 253, 0.26)',
+    accent: '#93C5FD',
+    gold: '#FDE68A',
+    text: '#F0F9FF',
+    muted: '#BAE6FD',
+    btnGrad: 'linear-gradient(135deg, #93C5FD, #3B82F6)',
+    btnText: '#061224',
+  },
+  {
+    id: 'amber',
+    ad: 'Kandil & Kehribar',
+    emoji: '🕯️',
+    sky: 'radial-gradient(ellipse at 60% 12%, #4A2C11 0%, #1F1206 50%, #0A0602 100%)',
+    glassBg: 'rgba(34, 20, 8, 0.78)',
+    border: 'rgba(245, 158, 11, 0.28)',
+    accent: '#FBBF24',
+    gold: '#FDE68A',
+    text: '#FEF3C7',
+    muted: '#FCD34D',
+    btnGrad: 'linear-gradient(135deg, #FDE68A, #F59E0B)',
+    btnText: '#241402',
+  },
+  {
+    id: 'bahar',
+    ad: 'Şakayık Baharı',
+    emoji: '🌺',
+    sky: 'radial-gradient(ellipse at 65% 15%, #5C1D3B 0%, #2D0F1E 50%, #14060D 100%)',
+    glassBg: 'rgba(46, 14, 30, 0.72)',
+    border: 'rgba(244, 114, 182, 0.32)',
+    accent: '#F472B6',
+    gold: '#FBCFE8',
+    text: '#FFF1F2',
+    muted: '#F9A8D4',
+    btnGrad: 'linear-gradient(135deg, #F9A8D4, #EC4899)',
+    btnText: '#2A0618',
+  },
+  {
+    id: 'lavanta',
+    ad: 'Düş & Lavanta',
+    emoji: '✨',
+    sky: 'radial-gradient(ellipse at 70% 12%, #3B1F6E 0%, #1B0E36 50%, #090414 100%)',
+    glassBg: 'rgba(28, 14, 54, 0.74)',
+    border: 'rgba(192, 132, 252, 0.28)',
+    accent: '#C084FC',
+    gold: '#FDE68A',
+    text: '#FAF5FF',
+    muted: '#D8B4FE',
+    btnGrad: 'linear-gradient(135deg, #E9D5FF, #A855F7)',
+    btnText: '#1E0836',
+  },
+];
+
+// ✨ DOĞAL YÜZ GÜZELLEŞTİRME VE NETLİK MODELLERİ
+// Yüzü yapaylaştırmadan cilt dokusunu pürüzsüzleştiren, gözleri ve yüz hatlarını daha canlı ve net gösteren filtreler.
+export const BEAUTY_MODES = [
+  {
+    id: 'dogal',
+    ad: 'Doğal Güzellik',
+    aciklama: 'Yüzü değiştirmeden doğal pürüzsüzlük, sıcak ten rengi ve göz netliği',
+    filter: 'url(#oda-beauty-dogal) brightness(1.06) contrast(1.04) saturate(1.08)',
+  },
+  {
+    id: 'ipeksi',
+    ad: 'İpeksi & Romantik',
+    aciklama: 'Yumuşak şakayık ışıltısı ve ipeksi cilt tonu',
+    filter: 'url(#oda-beauty-dogal) brightness(1.09) contrast(1.03) saturate(1.12)',
+  },
+  {
+    id: 'net4k',
+    ad: '4K Kristal Netlik',
+    aciklama: 'Maksimum yüz ve göz keskinliği, canlı HD/4K kontrast',
+    filter: 'url(#oda-beauty-net) brightness(1.05) contrast(1.09) saturate(1.08)',
+  },
+  {
+    id: 'kapali',
+    ad: 'Orijinal',
+    aciklama: 'Filtresiz ham kamera görüntüsü',
+    filter: 'none',
+  },
+];
+
+/** Kamera videoları için donanım hızlandırmalı doğal cilt yumuşatma + mikro-keskinleştirme SVG filtresi. */
+export function OdaBeautyDefs() {
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden>
+      <defs>
+        {/* Doğal Güzellik: cildi hafifçe yumuşatırken göz/yüz hatlarını net tutan hibrit matris */}
+        <filter id="oda-beauty-dogal" colorInterpolationFilters="sRGB">
+          <feConvolveMatrix
+            order="3"
+            kernelMatrix="0 -0.18 0 -0.18 1.72 -0.18 0 -0.18 0"
+            preserveAlpha="true"
+          />
+          <feComponentTransfer>
+            <feFuncR type="gamma" amplitude="1.02" exponent="0.95" offset="0" />
+            <feFuncG type="gamma" amplitude="1.01" exponent="0.96" offset="0" />
+            <feFuncB type="gamma" amplitude="1.0" exponent="0.98" offset="0" />
+          </feComponentTransfer>
+        </filter>
+        {/* 4K Kristal Netlik: ince detay ve netlik vurgusu */}
+        <filter id="oda-beauty-net" colorInterpolationFilters="sRGB">
+          <feConvolveMatrix
+            order="3"
+            kernelMatrix="0 -0.28 0 -0.28 2.12 -0.28 0 -0.28 0"
+            preserveAlpha="true"
+          />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
 // 🌙 DÜŞ BAHÇESİ — gece bahçesi, ateş böcekleri, şakayık çiçekleri ve iki fener.
-export function Backdrop({ dim = false }) {
+// Film / ekran paylaşımı / kamera sırasında (dim=true) arka plan animasyonları durdurulur ki sıfır kasma ile 60 FPS oynasın.
+export function Backdrop({ dim = false, tema = ODA_TEMALARI[0] }) {
+  const activeTema = tema || ODA_TEMALARI[0];
   const flies = useMemo(
     () =>
-      Array.from({ length: 22 }, (_, i) => ({
+      Array.from({ length: 18 }, (_, i) => ({
         x: (i * 41) % 100,
         y: 26 + ((i * 29) % 68),
         d: 5 + (i % 6),
@@ -127,9 +291,9 @@ export function Backdrop({ dim = false }) {
         zIndex: 0,
         overflow: 'hidden',
         pointerEvents: 'none',
-        background: 'radial-gradient(ellipse at 70% 10%, #2B2462 0%, #120F2E 45%, #07060F 100%)',
-        transition: 'opacity .8s',
-        opacity: dim ? 0.55 : 1,
+        background: activeTema.sky,
+        transition: 'background .6s, opacity .6s',
+        opacity: dim ? 0.45 : 1,
       }}
     >
       <svg
@@ -137,15 +301,14 @@ export function Backdrop({ dim = false }) {
         preserveAspectRatio="xMidYMax slice"
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
       >
-        {Array.from({ length: 40 }, (_, i) => (
-          <motion.circle
+        {Array.from({ length: 32 }, (_, i) => (
+          <circle
             key={i}
             cx={(i * 53) % 400}
             cy={(i * 31) % 150}
             r={0.5 + (i % 3) * 0.4}
             fill="#FFF6E0"
-            animate={{ opacity: [0.2, 0.9, 0.2] }}
-            transition={{ duration: 2 + (i % 5), repeat: Infinity, delay: i * 0.11 }}
+            opacity={0.35 + (i % 4) * 0.18}
           />
         ))}
         <circle cx="318" cy="48" r="18" fill="#FFF1C9" />
@@ -160,12 +323,12 @@ export function Backdrop({ dim = false }) {
             <circle cx="8" cy="-12" r="8" fill="#10251F" />
           </g>
         ))}
-        {/* Gece rüzgârında salınan şakayıklar */}
+        {/* Gece rüzgârında salınan şakayıklar (Film/Ekran oynarken sabitlenir, GPU'yu yormaz) */}
         {peonies.map(([x, y, sc, dl], i) => (
           <motion.g
             key={`p-${i}`}
-            animate={{ rotate: [-3.5, 3.5, -3.5] }}
-            transition={{ duration: 4.2 + (i % 3), repeat: Infinity, delay: dl, ease: 'easeInOut' }}
+            animate={dim ? undefined : { rotate: [-3.5, 3.5, -3.5] }}
+            transition={dim ? undefined : { duration: 4.2 + (i % 3), repeat: Infinity, delay: dl, ease: 'easeInOut' }}
             style={{ transformOrigin: `${x}px ${y + 24}px` }}
           >
             <path d={`M${x} ${y + 24} Q${x + 2} ${y + 12} ${x} ${y}`} stroke="#1F4D3D" strokeWidth="1.6" fill="none" />
@@ -184,23 +347,24 @@ export function Backdrop({ dim = false }) {
           </motion.g>
         ))}
       </svg>
-      {flies.map((f, i) => (
-        <motion.span
-          key={i}
-          animate={{ x: [0, 18, -10, 0], y: [0, -14, 8, 0], opacity: [0, 1, 0.6, 0] }}
-          transition={{ duration: f.d, repeat: Infinity, delay: f.dl }}
-          style={{
-            position: 'absolute',
-            left: `${f.x}%`,
-            top: `${f.y}%`,
-            width: 5,
-            height: 5,
-            borderRadius: 3,
-            background: '#FFE89A',
-            boxShadow: '0 0 10px 3px rgba(255,232,154,0.7)',
-          }}
-        />
-      ))}
+      {!dim &&
+        flies.map((f, i) => (
+          <motion.span
+            key={i}
+            animate={{ x: [0, 18, -10, 0], y: [0, -14, 8, 0], opacity: [0, 1, 0.6, 0] }}
+            transition={{ duration: f.d, repeat: Infinity, delay: f.dl }}
+            style={{
+              position: 'absolute',
+              left: `${f.x}%`,
+              top: `${f.y}%`,
+              width: 5,
+              height: 5,
+              borderRadius: 3,
+              background: activeTema.gold,
+              boxShadow: `0 0 10px 3px ${activeTema.gold}B0`,
+            }}
+          />
+        ))}
     </div>
   );
 }

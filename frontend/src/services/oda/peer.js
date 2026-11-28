@@ -6,6 +6,8 @@
 // 2) Özel ses çağrısı (kind: 'mic'): mobil tarayıcıların çoklu ses izi kısıtlamasına takılmayan tek izli mikrofon akışı.
 // 3) Özel kamera çağrısı (kind: 'cam'): film veya YouTube izlerken aynı anda birbirinizi görebilmeniz için bağımsız kamera akışı.
 import Peer from 'peerjs';
+import { doc, setDoc, onSnapshot } from 'firebase/firestore';
+import { db } from '../firebase';
 
 const PREFIX = 'dusbahcesi-v1-';
 export const hostId = (code) => `${PREFIX}${code}`;
@@ -110,16 +112,29 @@ export async function acquireMicrophoneStream(deviceId) {
 }
 
 /**
- * HarmonyOS / Android / iOS Safari / PC için kademeli kamera izni ve akışı alma.
+ * HarmonyOS / Android / iOS Safari / PC için Full HD (1080p) ve 4K (2160p) destekli kademeli kamera akışı alma.
  */
-export async function acquireCameraStream({ facingMode = 'user', deviceId = '' } = {}) {
+export async function acquireCameraStream({ facingMode = 'user', deviceId = '', res = '4k' } = {}) {
   const attempts = [];
-  if (deviceId) {
+  const base = deviceId ? { deviceId: { ideal: deviceId } } : { facingMode: { ideal: facingMode } };
+  if (res === '4k') {
     attempts.push({
       video: {
-        deviceId: { ideal: deviceId },
-        width: { ideal: 640 },
-        height: { ideal: 480 },
+        ...base,
+        width: { ideal: 3840 },
+        height: { ideal: 2160 },
+        frameRate: { ideal: 30, max: 60 },
+      },
+      audio: false,
+    });
+  }
+  if (res === '4k' || res === '1080p') {
+    attempts.push({
+      video: {
+        ...base,
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 30, max: 60 },
       },
       audio: false,
     });
@@ -127,7 +142,16 @@ export async function acquireCameraStream({ facingMode = 'user', deviceId = '' }
   attempts.push(
     {
       video: {
-        facingMode: { ideal: facingMode },
+        ...base,
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+        frameRate: { ideal: 30 },
+      },
+      audio: false,
+    },
+    {
+      video: {
+        ...base,
         width: { ideal: 640 },
         height: { ideal: 480 },
       },
@@ -143,7 +167,12 @@ export async function acquireCameraStream({ facingMode = 'user', deviceId = '' }
   let lastErr = null;
   for (const c of attempts) {
     try {
-      return await rawGetUserMedia(c);
+      const stream = await rawGetUserMedia(c);
+      const vt = stream.getVideoTracks()[0];
+      if (vt) {
+        try { vt.contentHint = 'detail'; } catch { /* ignore */ }
+      }
+      return stream;
     } catch (e) {
       lastErr = e;
       const name = (e && e.name) || '';
@@ -582,26 +611,49 @@ export function startSession(o) {
   }
   open();
 
-  const tune = async (sender, bps) => {
+  const tune = async (sender, bps, fps = 60, pref = 'maintain-framerate') => {
     try {
       const p = sender.getParameters();
       p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
       p.encodings[0].maxBitrate = bps;
-      p.encodings[0].maxFramerate = 30;
-      p.degradationPreference = 'maintain-framerate';
+      p.encodings[0].maxFramerate = fps;
+      p.encodings[0].scaleResolutionDownBy = 1.0;
+      p.degradationPreference = pref;
       await sender.setParameters(p);
     } catch {
       /* desteklenmiyor */
     }
   };
 
-  async function setContent(stream, bps = 3500000) {
+  const tuneCamCall = async (c) => {
+    try {
+      const pc = c && c.peerConnection;
+      if (!pc) return;
+      const vs = pc.getSenders().find((sd) => sd.track && sd.track.kind === 'video');
+      if (vs) await tune(vs, 6000000, 30, 'maintain-resolution');
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const QUALITY_PRESETS = {
+    ultra: { bps: 8000000, fps: 60, w: 1920, h: 1080 },
+    hd: { bps: 4500000, fps: 30, w: 1920, h: 1080 },
+    akici: { bps: 2500000, fps: 30, w: 1280, h: 720 },
+  };
+  let currentQuality = 'ultra';
+
+  async function setContent(stream, preset = currentQuality) {
+    currentQuality = preset || 'ultra';
+    const q = QUALITY_PRESETS[currentQuality] || QUALITY_PRESETS.ultra;
     const v = stream ? stream.getVideoTracks()[0] : null;
     const a = stream ? stream.getAudioTracks()[0] : null;
-    if (v) v.contentHint = 'motion';
+    if (v) {
+      try { v.contentHint = 'motion'; } catch { /* ignore */ }
+    }
     if (senders.video) {
       await senders.video.replaceTrack(v || ph.v);
-      if (v) await tune(senders.video, bps);
+      if (v) await tune(senders.video, q.bps, q.fps, 'maintain-framerate');
     }
     if (senders.content) await senders.content.replaceTrack(a || ph.a1);
   }
@@ -611,12 +663,29 @@ export function startSession(o) {
     isConnected: () => !!(conn && conn.open),
     getMicStream: () => micStream,
     getCamStream: () => camStream,
-    async shareScreen() {
+    async setStreamQuality(preset = 'ultra') {
+      currentQuality = preset;
+      const q = QUALITY_PRESETS[preset] || QUALITY_PRESETS.ultra;
+      if (senders.video) {
+        await tune(senders.video, q.bps, q.fps, 'maintain-framerate');
+      }
+    },
+    async shareScreen(preset = 'ultra') {
+      currentQuality = preset;
+      const q = QUALITY_PRESETS[preset] || QUALITY_PRESETS.ultra;
       screen = await navigator.mediaDevices.getDisplayMedia({
-        video: { frameRate: { ideal: 30, max: 30 } },
-        audio: true,
+        video: {
+          width: { ideal: q.w, max: 2560 },
+          height: { ideal: q.h, max: 1440 },
+          frameRate: { ideal: q.fps, max: 60 },
+        },
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
       });
-      await setContent(screen, 3000000);
+      await setContent(screen, preset);
       return screen;
     },
     async stopScreen() {
@@ -624,9 +693,10 @@ export function startSession(o) {
       screen = null;
       await setContent(null);
     },
-    async streamVideo(el) {
+    async streamVideo(el, preset = 'ultra') {
+      currentQuality = preset;
       fileStream = el.captureStream ? el.captureStream() : el.mozCaptureStream();
-      const apply = () => setContent(fileStream, 4000000);
+      const apply = () => setContent(fileStream, currentQuality);
       fileStream.onaddtrack = apply;
       await apply();
     },
@@ -696,7 +766,9 @@ export function startSession(o) {
         camStream = await acquireCameraStream(opts);
         if (peer && !peer.destroyed && remotePeerId) {
           try {
-            wireCamCall(peer.call(remotePeerId, camStream, { metadata: { kind: 'cam' } }));
+            const c = peer.call(remotePeerId, camStream, { metadata: { kind: 'cam' } });
+            wireCamCall(c);
+            setTimeout(() => tuneCamCall(c), 800);
           } catch {
             /* bağlantı kurulunca wireConn içinde gönderilir */
           }
@@ -754,6 +826,134 @@ export function startSession(o) {
       clearInterval(ph.tick);
     },
   };
+}
+
+// ── Bildirim Sesleri (Film izlerken, kamerada konuşurken veya odaya girişte) ──
+let odaAudioCtx = null;
+export function playOdaSound(kind = 'mesaj') {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!odaAudioCtx || odaAudioCtx.state === 'closed') odaAudioCtx = new AC();
+    if (odaAudioCtx.state === 'suspended') odaAudioCtx.resume().catch(() => {});
+    const now = odaAudioCtx.currentTime;
+    const notes =
+      kind === 'giris'
+        ? [
+            { f: 523.25, t: 0, d: 0.22, g: 0.14 },
+            { f: 659.25, t: 0.12, d: 0.24, g: 0.15 },
+            { f: 783.99, t: 0.24, d: 0.35, g: 0.16 },
+          ]
+        : kind === 'cagri'
+        ? [
+            { f: 587.33, t: 0, d: 0.2, g: 0.16 },
+            { f: 880, t: 0.14, d: 0.28, g: 0.18 },
+            { f: 1174.66, t: 0.3, d: 0.38, g: 0.16 },
+          ]
+        : [
+            // 'mesaj': film veya kamera sırasında rahatsız etmeyen berrak kristal bildirim tınısı
+            { f: 783.99, t: 0, d: 0.14, g: 0.15 },
+            { f: 1046.5, t: 0.09, d: 0.22, g: 0.16 },
+          ];
+    notes.forEach(({ f, t, d, g }) => {
+      const osc = odaAudioCtx.createOscillator();
+      const gain = odaAudioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + t);
+      gain.gain.setValueAtTime(0.0001, now + t);
+      gain.gain.exponentialRampToValueAtTime(g, now + t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + t + d);
+      osc.connect(gain);
+      gain.connect(odaAudioCtx.destination);
+      osc.start(now + t);
+      osc.stop(now + t + d + 0.02);
+    });
+  } catch {
+    /* ses kapalı */
+  }
+}
+
+// ── PWA / Telefon Bildirimi Gönderme (Diğer kullanıcı odaya girdiğinde veya mesaj yazdığında) ──
+export async function requestOdaNotificationPermission() {
+  if (typeof window === 'undefined' || !('Notification' in window)) return false;
+  if (window.Notification.permission === 'granted') return true;
+  try {
+    const p = await window.Notification.requestPermission();
+    return p === 'granted';
+  } catch {
+    return false;
+  }
+}
+
+export async function sendOdaPwaNotification(title, body, url = '/oda') {
+  if (typeof window === 'undefined' || !('Notification' in window)) return false;
+  if (window.Notification.permission !== 'granted') return false;
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, {
+          body,
+          icon: '/favicon.ico',
+          badge: '/favicon.ico',
+          vibrate: [160, 80, 160],
+          tag: `oda-${Date.now()}`,
+          data: { url },
+        });
+        return true;
+      }
+    }
+    const n = new window.Notification(title, { body, icon: '/favicon.ico' });
+    n.onclick = () => {
+      window.focus();
+      if (url && window.location.pathname !== url) window.location.assign(url);
+    };
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ── Firestore Anlık Oda Varlık & PWA Çağrı Sinyali (Odaya giriş, çağrı ve çevrimdışı bildirim) ──
+export async function publishOdaPresence(code, { actor = '', target = '', event = 'entered', text = '', role = 'host' } = {}) {
+  if (!code || code.length < 6 || !db) return false;
+  try {
+    await setDoc(doc(db, 'oda_presence', code), {
+      actor: String(actor || '').slice(0, 40),
+      target: String(target || '').slice(0, 40),
+      event: String(event || 'entered').slice(0, 24),
+      text: String(text || '').slice(0, 220),
+      role: String(role || 'host').slice(0, 12),
+      ts: Date.now(),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function subscribeOdaPresence(code, myRole, onEvent) {
+  if (!code || code.length < 6 || !db) return () => {};
+  const openedAt = Date.now();
+  let lastTs = 0;
+  try {
+    return onSnapshot(
+      doc(db, 'oda_presence', code),
+      (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (!d || !d.ts || d.ts <= lastTs) return;
+        lastTs = d.ts;
+        // Sadece karşı tarafın yeni gönderdiği sinyalleri bildir
+        if (d.role && d.role !== myRole && d.ts >= openedAt - 8000) {
+          onEvent(d);
+        }
+      },
+      () => {}
+    );
+  } catch {
+    return () => {};
+  }
 }
 
 // ── yerel oda kayıtları (ev sahibinin cihazında) ──
