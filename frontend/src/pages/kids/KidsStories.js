@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
@@ -11,6 +12,7 @@ const font = { fontFamily: "'Nunito', 'Noto Sans', sans-serif" };
 const ROW = 190;
 
 export default function KidsStories() {
+  const tt = useTx();
   const navigate = useNavigate();
   const done = loadKidsProgress().hikaye || [];
   const nextIdx = Math.max(0, KIDS_STORIES.findIndex((s) => !done.includes(s.id)));
@@ -21,8 +23,8 @@ export default function KidsStories() {
   return (
     <div style={{ minHeight: '100vh', background: '#BFE6FF', paddingBottom: 110, color: '#24364A', ...font }}>
       <div style={{ maxWidth: 520, margin: '0 auto', padding: '22px 16px 6px' }}>
-        <h1 style={{ fontSize: 32, fontWeight: 900, margin: 0, color: '#1F4E79' }}>Hikâye Haritası</h1>
-        <p style={{ fontSize: 16, fontWeight: 800, margin: '4px 0 0', color: '#3D6E99' }}>{done.length} / {KIDS_STORIES.length} ada keşfedildi</p>
+        <h1 style={{ fontSize: 32, fontWeight: 900, margin: 0, color: '#1F4E79' }}>{tt("Hikâye Haritası")}</h1>
+        <p style={{ fontSize: 16, fontWeight: 800, margin: '4px 0 0', color: '#3D6E99' }}>{done.length} / {KIDS_STORIES.length} {tt("ada keşfedildi")}</p>
       </div>
       <div style={{ position: 'relative', maxWidth: 520, margin: '0 auto', height }}>
         <svg viewBox={`0 0 320 ${height}`} width="100%" height={height} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0 }} aria-hidden>

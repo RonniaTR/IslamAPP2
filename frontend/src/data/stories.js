@@ -5,6 +5,7 @@
 //
 // Yapı: anlatı → "Sen ne düşünürsün?" sorusu (opsiyonel şıklar) →
 //       kullanıcı seçince "Hikmet" açılır (ders + varsa ayet).
+import { meal, adres, kaynakVeKunye } from './kuran';
 
 export const STORY_CATEGORIES = [
   { id: 'derin', title: 'Derin Hikmet · Katmanlı', emoji: '🌌' },
@@ -32,7 +33,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'İlk tabela bir eksikliği haber veriyordu; ikincisi ise okuyanın sahip olduğu nimeti hatırlatıyordu. Aynı söz, doğru pencereden söylendiğinde kalbe dokunur. Şükür, çoğu zaman "elimizde olmayanı" değil, "gözden kaçırdığımız nimeti" fark etmekle başlar. Görebilen gözlerimiz, yürüyen ayaklarımız, aldığımız her nefes — hepsi o "güzel gün"ün parçası.',
-    verse: { text: '"Andolsun, şükrederseniz elbette size (nimetimi) artırırım."', source: 'İbrâhim 7' },
+    verse: { ayet: adres('14:7'), text: `"${meal('14:7')}"`, source: kaynakVeKunye('14:7') },
   },
   {
     id: 'marangoz', cat: 'ahlak', emoji: '🔨', grad: ['#3B2A16', '#78350F'],
@@ -52,7 +53,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Hepimiz her gün bir ev inşa ediyoruz: Yaptığımız işler, verdiğimiz kararlar, kurduğumuz ilişkiler o evin tuğlaları. Çoğu zaman "nasıl olsa başkası için" diye savsaklarız; oysa inşa ettiğimiz, kendi ahiretimizdir. Bir işi "sadece görev olsun diye" değil, "kendim için yapıyorum" bilinciyle yapmak — ihlas budur. Bugün attığın her çivi, yarın içinde oturacağın evin.',
-    verse: { text: '"İnsan için ancak çalıştığının karşılığı vardır."', source: 'Necm 39' },
+    verse: { ayet: adres('53:39'), text: `"${meal('53:39')}"`, source: kaynakVeKunye('53:39') },
   },
   {
     id: 'tohum', cat: 'ahlak', emoji: '🌱', grad: ['#1E3A2E', '#166534'],
@@ -73,7 +74,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Herkes "başarılı görünmek" için tohumu değiştirdi; yalnız biri boş saksısıyla dürüstlüğü seçti. Dünya çoğu zaman "sonucu" alkışlar, "dürüstlüğü" değil. Oysa emanetin sahibi, dolu saksıya değil, temiz kalbe bakar. Doğru olmak bazen seni en arkaya, en yalnız köşeye iter — ta ki hakikat ilan edilene kadar. Görünüşü kurtarmak için ödediğimiz bedel, çoğu zaman kaybettiğimiz özümüzdür.',
-    verse: { text: '"Ey iman edenler! Allah\'tan korkun ve doğrularla beraber olun."', source: 'Tevbe 119' },
+    verse: { ayet: adres('9:119'), text: `"${meal('9:119')}"`, source: kaynakVeKunye('9:119') },
   },
   {
     id: 'iki-deniz', cat: 'hikmet', emoji: '🌊', grad: ['#0A2E4E', '#1E40AF'],
@@ -93,7 +94,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'İnsan da bu iki göl gibidir. Kimi, sahip olduğu ilmi, malı, sevgiyi çevresine akıtır — ve bereketlenir, canlanır, etrafını yeşertir. Kimi ise her şeyi kendine saklar, tutar, biriktirir — ve içten içe kurur. Vermek, malı eksiltmez; aksine ruhu diriltir. İnfak eden el, hayat denizidir. Cömertlik bir kayıp değil, akıştır.',
-    verse: { text: '"Sevdiğiniz şeylerden infak etmedikçe iyiliğe asla eremezsiniz."', source: 'Âl-i İmrân 92' },
+    verse: { ayet: adres('3:92'), text: `"${meal('3:92')}"`, source: kaynakVeKunye('3:92') },
   },
   {
     id: 'civi', cat: 'ahlak', emoji: '🪵', grad: ['#4E1D0A', '#7C2D12'],
@@ -113,7 +114,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Öfke anında söylenen söz, atılan bir oktur — geri çağıramazsın. "Özür dilerim" demek güzeldir, delikleri onarmaya çalışır; ama bazı yaralar iz bırakır. Bu yüzden asıl mesele, çiviyi sökmek değil, hiç çakmamaktır. Peygamberimiz öfkelenene "sus, otur, sığın" diye öğretti — çünkü söylenmemiş söz, geri alınması gereken sözden her zaman hayırlıdır. Diline sahip çıkmak, çite çivi çakmamaktır.',
-    verse: { text: '"...Öfkelerini yutarlar ve insanları affederler. Allah iyilik edenleri sever."', source: 'Âl-i İmrân 134' },
+    verse: { ayet: adres('3:134'), text: `"${meal('3:134')}"`, source: kaynakVeKunye('3:134') },
   },
   {
     id: 'kelebek', cat: 'sabir', emoji: '🦋', grad: ['#3B0A4E', '#6B21A8'],
@@ -133,7 +134,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Bazı zorluklar, üstesinden gelmemiz için değil, bizi güçlendirmek için vardır. Her sıkıntıyı hemen kaldırmak, her acıyı anında dindirmek — çoğu zaman merhamet değil, gelişimin önünü kesmektir. Allah kuluna verdiği imtihanı boşuna vermez; o dar delikten geçerken kazandığımız güç, sonraki uçuşumuzun sırrıdır. Kolaylık için ettiğimiz dua kabul olurken, bazen "zorluğa dayanma gücü" en büyük lütuftur.',
-    verse: { text: '"Şüphesiz zorlukla beraber bir kolaylık vardır."', source: 'İnşirâh 6' },
+    verse: { ayet: adres('94:6'), text: `"${meal('94:6')}"`, source: kaynakVeKunye('94:6') },
   },
   {
     id: 'balikci', cat: 'sabir', emoji: '🎣', grad: ['#0E3B2E', '#134E4A'],
@@ -154,7 +155,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Çoğu zaman "bir gün huzura kavuşmak için" bugünün huzurunu feda ederiz. Yıllarca koşarız — sonunda vardığımız yer, aslında en baştan elimizde olan şeydir: yeterlilik, aile, dostluk, şükür. İslam buna "kanaat" der: Aza yetinip çoğunun peşinde ruhunu tüketmemek. "Daha fazla" hep bir sonraki tepenin ardındadır; oysa yetinmeyi bilen, zaten zirvededir. Zenginlik malın çokluğu değil, gönlün tokluğudur.',
-    verse: { text: '"Kim Allah\'a tevekkül ederse, O ona yeter."', source: 'Talâk 3' },
+    verse: { ayet: adres('65:3'), text: `"${meal('65:3')}"`, source: kaynakVeKunye('65:3') },
   },
   {
     id: 'bin-deve', cat: 'hikmet', emoji: '🐪', grad: ['#3B2A16', '#92600D'],
@@ -174,7 +175,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Mal, elimizde olduğunda nimet; kalbimize girdiğinde yüktür. İslam zenginliği yasaklamaz — Hz. Osman, Hz. Abdurrahman bin Avf çok zengindi. Yasakladığı, malın kalbe hükmetmesidir. Elinin malı ol, kalbinin değil. Verebiliyorsan sahipsindir; veremiyorsan sahip olunmuşsundur. Gerçek özgürlük, "kaybetsem ne olur?" diyebilmektir; çünkü asıl bağlılığın, verene olmalıdır.',
-    verse: { text: '"Mallarınız ve çocuklarınız ancak bir imtihandır. Büyük mükâfat ise Allah katındadır."', source: 'Teğâbün 15' },
+    verse: { ayet: adres('64:15'), text: `"${meal('64:15')}"`, source: kaynakVeKunye('64:15') },
   },
   {
     id: 'kartal', cat: 'hikmet', emoji: '🦅', grad: ['#1F2937', '#374151'],
@@ -194,7 +195,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'İnsan, yeryüzünde "en şerefli" yaratılmışken (İsrâ 70), çoğu zaman etrafındaki "tavukların" ona biçtiği sınırlarla yaşar: "Sen yapamazsın, sen bunu hak etmezsin, sen böylesin." Oysa her insanda göklere yükselecek bir kanat gizlidir — iman, akıl, irade. Seni yerde tutan şey yeteneksizliğin değil, kim olduğunu unutmandır. Yaratıcın seni kartal yaratmışken, tavuk olduğuna inandıran her sese kulağını kapat. Uçmak için önce "ben uçabilirim" demek gerekir.',
-    verse: { text: '"Andolsun, biz insanoğlunu şerefli kıldık."', source: 'İsrâ 70' },
+    verse: { ayet: adres('17:70'), text: `"${meal('17:70')}"`, source: kaynakVeKunye('17:70') },
   },
   {
     id: 'iki-tohum', cat: 'sabir', emoji: '🌾', grad: ['#2E4E0A', '#3F6212'],
@@ -214,7 +215,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Bazen en büyük risk, hiç risk almamaktır. "Güvende kalayım" diye kımıldamadan beklemek, çoğu zaman bizi büyümekten alıkoyar. İman da böyledir; tohum gibi yarılıp filizlenmeyi, hatayı, düşmeyi, yeniden kalkmayı göze almayı ister. Allah gayret edeni sever: "İnsan için ancak çalıştığı vardır." Konfor alanının karanlığında beklemek güvenli görünür — ama orada ne çiçek açılır, ne güneş görülür. Tevekkül, hareketsiz beklemek değil; ekip sonucu Allah\'a bırakmaktır.',
-    verse: { text: '"...Bir toplum kendini değiştirmedikçe Allah onların durumunu değiştirmez."', source: "Ra'd 11" },
+    verse: { ayet: adres('13:11'), text: `"${meal('13:11')}"`, source: kaynakVeKunye('13:11') },
   },
   {
     id: 'fil', cat: 'hikmet', emoji: '🐘', grad: ['#4E3B0A', '#854D0E'],
@@ -234,7 +235,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Çoğumuz, yıllar önce yaşadığımız bir başarısızlığın ipiyle bağlı yaşarız: "Ben zaten beceremem, ben değişemem, benden adam olmaz." O ip belki bir zamanlar gerçekti — ama sen büyüdün, güçlendin, değiştin; inancın ise küçük kaldı. Allah tevbe kapısını hep açık tutar; "geçmişte böyleydim" demek, "hep böyle kalacağım" demek değildir. Seni bağlayan ipi bir kez sınamaya değer — çoğu zaman koparması sandığından kolaydır. Rahmetten ümit kesmemek, o ipi koparmakla başlar.',
-    verse: { text: '"...Allah\'ın rahmetinden ümit kesmeyin. Şüphesiz Allah bütün günahları bağışlar."', source: 'Zümer 53' },
+    verse: { ayet: adres('39:53'), text: `"${meal('39:53')}"`, source: kaynakVeKunye('39:53') },
   },
   // ═══════════════ 🌌 DERİN HİKMET · KATMANLI KISSALAR ═══════════════
   // Bu kıssalar adım adım açılır: paragraflar arasında "checkpoint" durakları
@@ -277,7 +278,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'İslam dünyayı yasaklamaz; dünyaya "aldanmayı" yasaklar. Nimet ayrı şeydir, gaflet ayrı. Aynı bal, şükürle tadılırsa nimet olur; yolculuğu unutturursa tuzak. Bu kıssayı hatırlamanın pratik yolu şudur: Bir şeyden zevk alırken kendine sor — "Bu tat bana yolculuğumu hatırlatıyor mu, unutturuyor mu?" Cevap, balın hangi tarafta durduğunu söyler.',
-    verse: { text: '"Bilin ki dünya hayatı ancak bir oyun, bir eğlence, bir süs, aranızda bir övünme ve daha çok mal ve evlat sahibi olma yarışıdır..."', source: 'Hadîd 20' },
+    verse: { ayet: adres('57:20'), text: `"${meal('57:20')}"`, source: kaynakVeKunye('57:20') },
   },
   {
     id: 'yasli-fidan', cat: 'derin', emoji: '🌳', grad: ['#14352A', '#15803D'],
@@ -314,7 +315,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Ömür kısa, ama amelin ömrü uzun olabilir. Öğrettiğin bir bilgi, diktiğin bir ağaç, büyüttüğün bir evlat, yazdığın faydalı bir satır — sen gittikten sonra da senin hesabına akmaya devam eder. "Bugün ne biriktirdim?" sorusunun yanına bir soru daha koy: "Bugün, benden sonraya ne ektim?" Bu sorunun cevabı olan her iş, ölümü küçültür; çünkü amel defterini açık tutar.',
-    verse: { text: '"Şüphesiz ölüleri ancak biz diriltiriz. Onların yaptıkları her işi ve bıraktıkları her izi yazarız."', source: 'Yâsîn 12' },
+    verse: { ayet: adres('36:12'), text: `"${meal('36:12')}"`, source: kaynakVeKunye('36:12') },
   },
   {
     id: 'catlak-testi', cat: 'derin', emoji: '🏺', grad: ['#3B1D0A', '#9A3412'],
@@ -350,7 +351,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Utandığın şey, hikâyenin sonu değil; çoğu zaman hikâyenin gizli kahramanıdır. Yaşadığın zorluk seni başkalarının derdini anlayan biri yaptıysa, o çatlak çiçek açtırmış demektir. Bu, kusurları düzeltme çabasını bırakmak değildir — kendini düzeltmeye çalışırken kendinden nefret etmemektir. Allah\'ın takdirinde israf yoktur; senin "keşke"lerin bile, doğru toprağa akıtılırsa bahçe olur.',
-    verse: { text: '"...Olur ki bir şey hoşunuza gitmez de o sizin için hayırlı olur; olur ki bir şeyi seversiniz de o sizin için şerdir. Allah bilir, siz bilmezsiniz."', source: 'Bakara 216' },
+    verse: { ayet: adres('2:216'), text: `"${meal('2:216')}"`, source: kaynakVeKunye('2:216') },
   },
   {
     id: 'tuz', cat: 'derin', emoji: '🧂', grad: ['#0C3B4E', '#0E7490'],
@@ -387,7 +388,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Acıyı yok edemezsin; ama acının içinde eridiği hayatı büyütebilirsin. Namaz, bir göl kazısıdır; ilim, gölün derinliğidir; başkasına uzattığın el, göle karışan yeni bir kaynaktır. Dert aynı dert kalır ama sen aynı sen kalmazsın — ve aynı tuz, büyüyen gölde tadını kaybeder. Sıkıntıya "neden ben?" diye sormak bardağın sorusudur; "bununla nasıl genişlerim?" diye sormak gölün sorusu.',
-    verse: { text: '"Şüphesiz güçlükle beraber bir kolaylık vardır. Gerçekten, güçlükle beraber bir kolaylık vardır."', source: 'İnşirâh 5-6' },
+    verse: { ayet: adres('94:5-6'), text: `"${meal('94:5-6')}"`, source: kaynakVeKunye('94:5-6') },
   },
   {
     id: 'uc-soru', cat: 'derin', emoji: '⏰', grad: ['#2E1065', '#5B21B6'],
@@ -431,7 +432,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'İnsan hep uzaktakini önemser: gelecek planlar, ulaşılmaz insanlar, büyük projeler... Oysa din, yakını kutsar: vakit namazı "şimdi"nin, ana-baba ve komşu "yanındakinin", sadaka ve güler yüz "iyiliğin" ibadetidir. Hayırda acele etmek de bundandır: Yarın ne senin, ne de karşındakinin elindedir. Bugün ertelediğin her iyilik, sahibine ulaşacağı garanti olmayan bir mektuptur.',
-    verse: { text: '"Rabbinizin bağışına ve genişliği göklerle yer arası kadar olan cennete koşun..."', source: 'Âl-i İmrân 133' },
+    verse: { ayet: adres('3:133'), text: `"${meal('3:133')}"`, source: kaynakVeKunye('3:133') },
   },
   {
     id: 'kandil', cat: 'derin', emoji: '🏮', grad: ['#422006', '#A16207'],
@@ -468,7 +469,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'İyilik, tek yönlü bir bağış değildir; taşıyanı da korur. Sadaka veren malını, güzel söz söyleyen gönlünü, ilim öğreten bilgisini bereketlendirir. "Ben görmüyorum ki" diyen adam, herkesten çok görüyordu aslında — çünkü faydayı kendi penceresinden değil, ümmetin penceresinden hesaplıyordu. Elindeki kandil küçük olabilir; karanlık büyükse ışığın kıymeti artar, küçüklüğü değil.',
-    verse: { text: '"...İyilik ve takva üzere yardımlaşın; günah ve düşmanlık üzere yardımlaşmayın..."', source: 'Mâide 2' },
+    verse: { ayet: adres('5:2'), text: `"${meal('5:2')}"`, source: kaynakVeKunye('5:2') },
   },
   {
     id: 'bir-yudum-su', cat: 'hikmet', emoji: '💧', grad: ['#0A2E4E', '#0E7490'],
@@ -488,7 +489,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Sahip olduklarımızın değeri, pazarda değil, çaresizlik anında ortaya çıkar. Bir yudum su, bir nefes hava, bir gece uykusu... Bunlar paha biçilmez nimetlerdir de, biz onları "sıfır maliyetli" sandığımız için şükür listemize bile yazmayız. Kıssa iki şey öğretir: Birincisi, elindeki serveti büyütmeden önce bedenindeki serveti gör. İkincisi, hiçbir dünyalık — velev ki saltanat olsun — bir yudum suya muhtaç olan insanın kibrine gerekçe olamaz.',
-    verse: { text: '"O size istediğiniz her şeyden verdi. Allah\'ın nimetini saymaya kalksanız, sayamazsınız..."', source: 'İbrâhîm 34' },
+    verse: { ayet: adres('14:34'), text: `"${meal('14:34')}"`, source: kaynakVeKunye('14:34') },
   },
   {
     id: 'iki-kus', cat: 'hikmet', emoji: '🐦', grad: ['#1E3A2E', '#0F5132'],
@@ -508,7 +509,7 @@ export const STORIES = [
     ],
     correct: 0,
     lesson: 'Aynı manzaradan iki ders çıkar: Biri "otur, beklersen gelir" der; öbürü "kalk, sen de birine taşı" der. Peygamber Efendimiz (s.a.v.) "Üstteki (veren) el, alttaki (alan) elden hayırlıdır" buyurmuştur (Buhârî, Zekât 18). Gerçek tevekkül pasiflik değildir; deveyi bağlayıp Allah\'a güvenmektir, tohumu ekip rahmeti beklemektir, kanat çırpıp rüzgârı O\'na bırakmaktır. Gücün yettiği sürece taşıyan kuş ol — taşıyamadığın gün, taşıyanı sana gönderecek olan zaten O\'dur.',
-    verse: { text: '"...Kim Allah\'a tevekkül ederse, O ona yeter..."', source: 'Talâk 3' },
+    verse: { ayet: adres('65:3'), text: `"${meal('65:3')}"`, source: kaynakVeKunye('65:3') },
   },
 ];
 

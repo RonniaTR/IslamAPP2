@@ -1,3 +1,4 @@
+import { useTx } from '../../../i18n';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -9,6 +10,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 export function rehberGorulduMu(anahtar) { try { return localStorage.getItem(anahtar) === '1'; } catch { return true; } }
 
 export default function RehberOklar({ adimlar, anahtar, onBitti }) {
+  const tt = useTx();
   const [i, setI] = useState(0);
   const [kutu, setKutu] = useState(null);
   const adim = adimlar[i];
@@ -50,7 +52,7 @@ export default function RehberOklar({ adimlar, anahtar, onBitti }) {
   const cy = (by + hy) / 2;
 
   return (
-    <div data-testid="rehber-oklar" role="dialog" aria-modal="true" aria-label="Oyun bahçesi tanıtımı" style={{ position: 'fixed', inset: 0, zIndex: 2500 }}>
+    <div data-testid="rehber-oklar" role="dialog" aria-modal="true" aria-label={tt("Oyun bahçesi tanıtımı")} style={{ position: 'fixed', inset: 0, zIndex: 2500 }}>
       {/* karartma + delik */}
       <svg width={vw} height={vh} style={{ position: 'absolute', inset: 0 }} aria-hidden>
         <defs>
@@ -82,7 +84,7 @@ export default function RehberOklar({ adimlar, anahtar, onBitti }) {
           <p style={{ margin: 0, fontSize: 12, fontWeight: 900, color: '#2D8A4E', letterSpacing: 1 }}>{i + 1} / {adimlar.length}</p>
           <p style={{ margin: '4px 0 12px', fontSize: 18, fontWeight: 900, color: '#1B4D2E', lineHeight: 1.3 }}>{adim.metin}</p>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <button type="button" onClick={bitir} style={{ background: 'none', border: 'none', color: '#6E8577', fontWeight: 800, fontSize: 14, cursor: 'pointer', minHeight: 44 }}>Atla</button>
+            <button type="button" onClick={bitir} style={{ background: 'none', border: 'none', color: '#6E8577', fontWeight: 800, fontSize: 14, cursor: 'pointer', minHeight: 44 }}>{tt("Atla")}</button>
             <button type="button" data-testid="rehber-tamam" onClick={sonraki}
               style={{ minHeight: 46, padding: '0 22px', borderRadius: 23, background: '#2D8A4E', color: '#fff', border: 'none', fontSize: 16, fontWeight: 900, boxShadow: '0 4px 0 #1E6538', cursor: 'pointer' }}>
               {i + 1 < adimlar.length ? 'Tamam' : 'Hadi başlayalım!'}

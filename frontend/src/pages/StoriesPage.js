@@ -1,9 +1,12 @@
+import { useTx } from '../i18n';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Volume2, Pause, Loader, Sparkles, Check, ChevronRight, ChevronDown, Lightbulb, Moon, Sun, Gem, HeartHandshake, Type } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { useTTS } from '../hooks/useShared';
+// Kıssa anlatımı: ses kaydı varsa kayıt (data/sesKatalogu.js 'kissa:<id>'), yoksa cihaz sesi (Ayarlar → Sesli anlatım).
+import { useCihazAnlatimi } from '../services/anlatim';
+import { sesKaydi } from '../services/paketler';
 import { awardXPOnce } from '../services/gamification';
 import { useReadingSettings } from '../services/readingSettings';
 import ReadingSettingsSheet from '../components/ReadingSettingsSheet';
@@ -21,13 +24,14 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 
 // ─── Checkpoint durağı: soru → iç görü → devam ───
 function Checkpoint({ cp, idx, answered, picked, onPick, onContinue, rrt }) {
+  const tt = useTx();
   const accentIndigo = rrt.dark ? '#A5B4FC' : '#4338CA';
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl p-4 my-5 relative overflow-hidden"
       style={{ background: rrt.surface, border: `1.5px solid ${accentIndigo}45`, boxShadow: '0 8px 24px -12px rgba(0,0,0,0.12)' }}>
       <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-2 flex items-center gap-1.5" style={{ color: accentIndigo }}>
-        <Sparkles size={12} /> Durak {idx + 1} · Birlikte düşünelim
+        <Sparkles size={12} /> {tt("Durak")} {idx + 1} {tt("· Birlikte düşünelim")}
       </p>
       <p className="text-[15.5px] font-bold mb-3" style={{ fontFamily: 'var(--font-okuma)', color: rrt.text }}>{cp.q}</p>
       {!answered ? (
@@ -60,14 +64,14 @@ function Checkpoint({ cp, idx, answered, picked, onPick, onContinue, rrt }) {
           </div>
           <div className="rounded-xl p-3.5 mb-3" style={{ background: `${accentIndigo}12`, border: `1px solid ${accentIndigo}35` }}>
             <p className="text-[10px] font-black uppercase tracking-wider mb-1.5 flex items-center gap-1" style={{ color: accentIndigo }}>
-              <Lightbulb size={11} /> İç görü
+              <Lightbulb size={11} /> {tt("İç görü")}
             </p>
             <p className="text-[14px] leading-[1.75]" style={{ fontFamily: 'var(--font-okuma)', color: rrt.text }}>{cp.insight}</p>
           </div>
           <button onClick={onContinue}
             className="w-full py-3 rounded-xl text-sm font-black flex items-center justify-center gap-1.5 active:scale-98"
             style={{ background: 'linear-gradient(135deg, #4F46E5, #6366F1)', color: '#fff' }}>
-            Kıssanın Devamı <ChevronDown size={15} />
+            {tt("Kıssanın Devamı")} <ChevronDown size={15} />
           </button>
         </motion.div>
       )}
@@ -76,9 +80,10 @@ function Checkpoint({ cp, idx, answered, picked, onPick, onContinue, rrt }) {
 }
 
 export default function StoriesPage() {
+  const tt = useTx();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const tts = useTTS();
+  const tts = useCihazAnlatimi();
   const [openId, setOpenId] = useState(null);
   const [readIds, setReadIds] = useState(() => load('story_read', []));
   const [gems, setGems] = useState(() => load('gc_gems', {}));
@@ -154,7 +159,9 @@ export default function StoriesPage() {
   const speak = useCallback(() => {
     if (!story) return;
     const text = [story.title, ...story.paragraphs.slice(0, revealLimit + 1)].join('. ');
-    tts.speak(text);
+    const k = sesKaydi(`kissa:${story.id}`);
+    // Kayıt herkese açılmadıysa ve 'Siyer & Kıssa · Erken Dinleyici' paketi kapalıysa cihaz sesi okunur.
+    tts.speak(text, k.durum === 'acik' || k.durum === 'erken-acik' ? k.kayit.url : null);
   }, [story, tts, revealLimit]);
 
   useEffect(() => { if (openId) { const m = document.querySelector('main'); if (m) m.scrollTo({ top: 0 }); } }, [openId]);
@@ -175,12 +182,12 @@ export default function StoriesPage() {
         {/* Kapak: kıssaya özgü kemer kapak, kemer biçiminde açılır */}
         <motion.div initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="relative">
           <KissaKapak s={story} h={200} yuvarlak="0" />
-          <button onClick={closeStory} className="absolute top-4 left-4 w-10 h-10 rounded-xl flex items-center justify-center active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label="Geri">
+          <button onClick={closeStory} className="absolute top-4 left-4 w-10 h-10 rounded-xl flex items-center justify-center active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label={tt("Geri")}>
             <ArrowLeft size={18} style={{ color: '#f7e6ae' }} />
           </button>
-          <button onClick={listenAtNight} className="absolute top-4 right-4 h-10 px-3 rounded-xl flex items-center gap-1.5 active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label="Gece modunda dinle">
+          <button onClick={listenAtNight} className="absolute top-4 right-4 h-10 px-3 rounded-xl flex items-center gap-1.5 active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label={tt("Gece modunda dinle")}>
             <Moon size={14} style={{ color: '#f7e6ae' }} />
-            <span className="text-[11px] font-black" style={{ color: '#f7e6ae' }}>Gece</span>
+            <span className="text-[11px] font-black" style={{ color: '#f7e6ae' }}>{tt("Gece")}</span>
           </button>
         </motion.div>
 
@@ -200,20 +207,20 @@ export default function StoriesPage() {
             </button>
             <button onClick={() => setRS({ themeId: rrt.dark ? 'sepya' : 'gece', otomatik: false })}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black active:scale-95"
-              style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label="Okuma kâğıdını değiştir">
+              style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label={tt("Okuma kâğıdını değiştir")}>
               {rrt.dark ? <Sun size={11} /> : <Moon size={11} />}
               {rrt.dark ? 'Açık Kâğıt' : 'Gece Kâğıdı'}
             </button>
             <button onClick={() => setShowRS(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black active:scale-95"
-              style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label="Okuma ayarları">
-              <Type size={11} /> Görünüm
+              style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label={tt("Okuma ayarları")}>
+              <Type size={11} /> {tt("Görünüm")}
             </button>
             <span className="h-px w-8" style={{ background: `${rrt.accent}50` }} />
           </div>
           {isDeep && !allCpDone && (
             <p className="text-[11px] mt-3 font-bold" style={{ color: rrt.dark ? '#A5B4FC' : '#4338CA' }}>
-              🌌 Katmanlı kıssa · {cpOpen}/{checkpoints.length} durak geçildi — kıssa adım adım açılır
+              {tt("🌌 Katmanlı kıssa ·")} {cpOpen}/{checkpoints.length} {tt("durak geçildi — kıssa adım adım açılır")}
             </p>
           )}
         </div>
@@ -245,7 +252,7 @@ export default function StoriesPage() {
               <motion.div key="q" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                 className="rounded-2xl p-5 mt-2" style={{ background: rrt.surface, border: `1.5px solid ${rrt.accent}55`, boxShadow: '0 8px 24px -12px rgba(0,0,0,0.12)' }}>
                 <p className="text-[10px] font-black uppercase tracking-wider mb-2 flex items-center gap-1.5" style={{ color: rrt.accent }}>
-                  <Sparkles size={12} /> Sen ne düşünürsün?
+                  <Sparkles size={12} /> {tt("Sen ne düşünürsün?")}
                 </p>
                 <p className="text-base font-bold mb-4" style={{ fontFamily: 'var(--font-okuma)', color: rrt.text }}>{story.question}</p>
                 <div className="space-y-2.5">
@@ -266,7 +273,7 @@ export default function StoriesPage() {
                     );
                   })}
                 </div>
-                <p className="text-[11px] mt-3 text-center font-semibold" style={{ color: rrt.secondary }}>Bir seçenek seç, hikmet açılsın</p>
+                <p className="text-[11px] mt-3 text-center font-semibold" style={{ color: rrt.secondary }}>{tt("Bir seçenek seç, hikmet açılsın")}</p>
               </motion.div>
             ) : (
               <motion.div key="l" initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -275,7 +282,7 @@ export default function StoriesPage() {
                 style={{ background: rrt.surface, border: `1.5px solid ${rrt.accent}60`, boxShadow: '0 10px 28px -12px rgba(0,0,0,0.15)' }}>
                 <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full opacity-20" style={{ background: `radial-gradient(circle, ${rrt.accent}, transparent 65%)` }} />
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-2.5 flex items-center gap-1.5 relative" style={{ color: rrt.accent }}>
-                  <Lightbulb size={13} /> Hikmet
+                  <Lightbulb size={13} /> {tt("Hikmet")}
                 </p>
                 <p className="text-[15.5px] leading-[1.8] relative" style={{ fontFamily: 'var(--font-okuma)', color: rrt.text }}>{story.lesson}</p>
                 {story.verse && (
@@ -286,7 +293,7 @@ export default function StoriesPage() {
                 )}
                 <div className="flex items-center gap-1.5 mt-4 relative">
                   <Check size={14} style={{ color: '#10B981' }} />
-                  <span className="text-xs font-bold" style={{ color: '#10B981' }}>Okundu · +{story.deep ? 20 : 12} XP</span>
+                  <span className="text-xs font-bold" style={{ color: '#10B981' }}>{tt("Okundu · +")}{story.deep ? 20 : 12} {tt("XP")}</span>
                 </div>
               </motion.div>
             )}
@@ -304,10 +311,10 @@ export default function StoriesPage() {
                     style={{ filter: `drop-shadow(0 0 14px ${gem.hue}80)` }}>{gem.emoji}</motion.span>
                   <div className="flex-1">
                     <p className="text-[10px] font-black uppercase tracking-wider flex items-center gap-1" style={{ color: gem.hue }}>
-                      <Gem size={11} /> Hikmet Cevheri kazandın
+                      <Gem size={11} /> {tt("Hikmet Cevheri kazandın")}
                     </p>
                     <p className="text-sm font-black" style={{ color: rrt.text }}>{gem.name}</p>
-                    <p className="text-[10px]" style={{ color: rrt.secondary }}>Koleksiyon: {gemCount}/{Object.keys(STORY_GEMS).length} cevher</p>
+                    <p className="text-[10px]" style={{ color: rrt.secondary }}>{tt("Koleksiyon:")} {gemCount}/{Object.keys(STORY_GEMS).length} {tt("cevher")}</p>
                   </div>
                 </motion.div>
               )}
@@ -319,7 +326,7 @@ export default function StoriesPage() {
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
               className="rounded-2xl p-4 mt-4" style={{ background: rrt.dark ? '#10B98114' : '#ECFDF5', border: '1.5px solid #10B98155' }}>
               <p className="text-[10px] font-black uppercase tracking-wider mb-2 flex items-center gap-1.5" style={{ color: rrt.dark ? '#34D399' : '#047857' }}>
-                <HeartHandshake size={12} /> Hayata Taşı · Bugünün küçük ameli
+                <HeartHandshake size={12} /> {tt("Hayata Taşı · Bugünün küçük ameli")}
               </p>
               <p className="text-[14px] leading-[1.75] mb-3" style={{ fontFamily: 'var(--font-okuma)', color: rrt.text }}>{applyText}</p>
               <button onClick={applyTask} disabled={applied}
@@ -327,7 +334,7 @@ export default function StoriesPage() {
                 style={applied
                   ? { background: '#10B98120', border: '1px solid #10B98155', color: rrt.dark ? '#34D399' : '#047857' }
                   : { background: 'linear-gradient(135deg, #059669, #10B981)', color: '#fff' }}>
-                {applied ? (<><Check size={13} /> Hayata taşındı</>) : 'Uyguladım · +8 XP'}
+                {applied ? (<><Check size={13} /> {tt("Hayata taşındı")}</>) : 'Uyguladım · +8 XP'}
               </button>
             </motion.div>
           )}
@@ -339,8 +346,8 @@ export default function StoriesPage() {
               style={{ background: 'linear-gradient(135deg, #1E1B4B, #312E81)', border: '1px solid #6366F150' }}>
               <span className="text-2xl">🌙</span>
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-black" style={{ color: '#E0E7FF' }}>Gece Modunda Dinle</p>
-                <p className="text-[10px]" style={{ color: '#A5B4FC' }}>Ney eşliğinde sesli okuma + uyku zamanlayıcısı</p>
+                <p className="text-xs font-black" style={{ color: '#E0E7FF' }}>{tt("Gece Modunda Dinle")}</p>
+                <p className="text-[10px]" style={{ color: '#A5B4FC' }}>{tt("Ney eşliğinde sesli okuma + uyku zamanlayıcısı")}</p>
               </div>
               <ChevronRight size={15} style={{ color: '#A5B4FC' }} />
             </button>
@@ -355,7 +362,7 @@ export default function StoriesPage() {
                 style={{ background: rrt.surface, border: `1px solid ${rrt.border}` }}>
                 <span className="text-2xl">{next.emoji}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] font-bold uppercase" style={{ color: rrt.secondary }}>Sıradaki kıssa</p>
+                  <p className="text-[9px] font-bold uppercase" style={{ color: rrt.secondary }}>{tt("Sıradaki kıssa")}</p>
                   <p className="text-xs font-black truncate" style={{ color: rrt.text }}>{next.title}</p>
                 </div>
                 <ChevronRight size={15} style={{ color: rrt.accent }} />

@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X } from 'lucide-react';
@@ -10,6 +11,7 @@ import Confetti from './Confetti';
  * wrong:   { answer, explanation, source }
  */
 export default function FeedbackOverlay({ mode, data = {}, onContinue, theme }) {
+  const tt = useTx();
   return (
     <AnimatePresence>
       {mode && (
@@ -33,28 +35,28 @@ export default function FeedbackOverlay({ mode, data = {}, onContinue, theme }) 
 
             {mode === 'correct' ? (
               <>
-                <h3 className="text-2xl font-black mb-1" style={{ color: '#10B981' }}>Harika!</h3>
-                <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>Doğru cevapladın.</p>
-                <p className="text-3xl font-black mb-1" style={{ color: '#ffd369' }}>+{data.xp} XP</p>
+                <h3 className="text-2xl font-black mb-1" style={{ color: '#10B981' }}>{tt("Harika!")}</h3>
+                <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>{tt("Doğru cevapladın.")}</p>
+                <p className="text-3xl font-black mb-1" style={{ color: '#ffd369' }}>+{data.xp} {tt("XP")}</p>
                 {data.combo >= 2 && (
                   <motion.p initial={{ scale: 0.6 }} animate={{ scale: 1 }} className="text-sm font-black" style={{ color: '#F59E0B' }}>
-                    🔥 COMBO x{data.combo}
+                    {tt("🔥 COMBO x")}{data.combo}
                   </motion.p>
                 )}
               </>
             ) : (
               <>
-                <h3 className="text-2xl font-black mb-1" style={{ color: '#EF4444' }}>Maalesef!</h3>
+                <h3 className="text-2xl font-black mb-1" style={{ color: '#EF4444' }}>{tt("Maalesef!")}</h3>
                 <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>
-                  Doğru cevap: <span className="font-black" style={{ color: '#ffd369' }}>{data.answer}</span>
+                  {tt("Doğru cevap:")} <span className="font-black" style={{ color: '#ffd369' }}>{data.answer}</span>
                 </p>
                 {data.explanation && (
                   <div className="rounded-xl p-3 mb-2 text-start" style={{ background: '#ffffff08', border: '1px solid #ffffff12' }}>
-                    <p className="text-[10px] font-black uppercase tracking-wide mb-1" style={{ color: '#ffd369' }}>Açıklama</p>
+                    <p className="text-[10px] font-black uppercase tracking-wide mb-1" style={{ color: '#ffd369' }}>{tt("Açıklama")}</p>
                     <p className="text-xs leading-relaxed" style={{ color: '#e5ddd0' }}>{data.explanation}</p>
                   </div>
                 )}
-                {data.source && <p className="text-[9px]" style={{ color: 'var(--text-secondary)' }}>Kaynak: {data.source}</p>}
+                {data.source && <p className="text-[9px]" style={{ color: 'var(--text-secondary)' }}>{tt("Kaynak:")} {data.source}</p>}
               </>
             )}
 
@@ -65,7 +67,7 @@ export default function FeedbackOverlay({ mode, data = {}, onContinue, theme }) 
                 border: mode === 'correct' ? 'none' : '1px solid #EF444460',
                 color: mode === 'correct' ? '#04150d' : '#f7bcbc',
               }}>
-              Devam Et
+              {tt("Devam Et")}
             </button>
           </motion.div>
         </motion.div>

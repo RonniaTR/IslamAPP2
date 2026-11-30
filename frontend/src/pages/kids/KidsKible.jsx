@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -45,6 +46,7 @@ function Seccade({ green }) {
 }
 
 export default function KidsKible() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [place] = useState(myPlace);
   const qibla = qiblaBearing(place);
@@ -112,10 +114,10 @@ export default function KidsKible() {
       {party > 0 && locked && <Confetti key={party} count={40} />}
       <div style={{ maxWidth: 520, margin: '0 auto', padding: '16px 18px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <button type="button" onClick={() => navigate(-1)} aria-label="Geri" style={{ width: 46, height: 46, borderRadius: 23, background: '#FFFFFF', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={26} color="#24364A" /></button>
-          <h1 style={{ fontSize: 28, fontWeight: 900, margin: 0 }}>Kıble Avcısı</h1>
+          <button type="button" onClick={() => navigate(-1)} aria-label={tt("Geri")} style={{ width: 46, height: 46, borderRadius: 23, background: '#FFFFFF', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><ChevronLeft size={26} color="#24364A" /></button>
+          <h1 style={{ fontSize: 28, fontWeight: 900, margin: 0 }}>{tt("Kıble Avcısı")}</h1>
         </div>
-        <p style={{ fontSize: 16, fontWeight: 700, color: '#5B6B73', margin: '8px 2px 0' }}>{place.name} · Kâbe {Math.round(qibla)}° yönünde</p>
+        <p style={{ fontSize: 16, fontWeight: 700, color: '#5B6B73', margin: '8px 2px 0' }}>{place.name} {tt("· Kâbe")} {Math.round(qibla)}{tt("° yönünde")}</p>
 
         {/* KADRAN */}
         <div style={{ position: 'relative', width: 300, height: 300, margin: '26px auto 10px' }}>
@@ -140,15 +142,15 @@ export default function KidsKible() {
         <AnimatePresence mode="wait">
           {mode === 'bekliyor' ? (
             <motion.div key="b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: 18, fontWeight: 800 }}>Telefonunu düz tut ve pusulayı başlat. Seccadeyi yeşil bölgeye getirmeye çalış!</p>
-              <button type="button" onClick={start} style={{ minHeight: 62, padding: '0 34px', borderRadius: 31, background: '#2D8A4E', color: '#fff', fontSize: 21, fontWeight: 900, boxShadow: '0 8px 0 #1B6B3A', border: 'none' }}>Pusulayı başlat</button>
+              <p style={{ fontSize: 18, fontWeight: 800 }}>{tt("Telefonunu düz tut ve pusulayı başlat. Seccadeyi yeşil bölgeye getirmeye çalış!")}</p>
+              <button type="button" onClick={start} style={{ minHeight: 62, padding: '0 34px', borderRadius: 31, background: '#2D8A4E', color: '#fff', fontSize: 21, fontWeight: 900, boxShadow: '0 8px 0 #1B6B3A', border: 'none' }}>{tt("Pusulayı başlat")}</button>
             </motion.div>
           ) : (
             <motion.div key={locked ? 'ok' : 'ara'} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ textAlign: 'center' }}>
               {locked ? (
                 <>
-                  <p style={{ fontSize: 28, fontWeight: 900, color: '#2D8A4E', margin: '6px 0 4px' }}>Buldun! Kıble burası 🎉</p>
-                  <p style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>Namaz kılarken bu yöne döneriz.</p>
+                  <p style={{ fontSize: 28, fontWeight: 900, color: '#2D8A4E', margin: '6px 0 4px' }}>{tt("Buldun! Kıble burası 🎉")}</p>
+                  <p style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>{tt("Namaz kılarken bu yöne döneriz.")}</p>
                 </>
               ) : (
                 <>
@@ -159,7 +161,7 @@ export default function KidsKible() {
             </motion.div>
           )}
         </AnimatePresence>
-        <p style={{ fontSize: 12, color: '#8A99A3', textAlign: 'center', marginTop: 20 }}>Telefonun pusulası mıknatıs ve metal eşyalardan etkilenebilir. Kesin yön için büyüklerine sor.</p>
+        <p style={{ fontSize: 12, color: '#8A99A3', textAlign: 'center', marginTop: 20 }}>{tt("Telefonun pusulası mıknatıs ve metal eşyalardan etkilenebilir. Kesin yön için büyüklerine sor.")}</p>
       </div>
     </div>
   );

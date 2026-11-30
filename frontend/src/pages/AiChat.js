@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Sparkles, User, ChevronLeft, Bot, Mic, MicOff, Volume2, Square, Flag, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { reportAnswer, deviceSessionId, REPORT_REASONS } from '../services/aiRep
 import HalPusulasi from '../components/ai/HalPusulasi';
 
 export default function AiChat() {
+  const tt = useTx();
   const navigate = useNavigate();
   // Asistana hesap kimliği gönderilmez; yalnız bu cihaza ait rastgele bir oturum anahtarı (gizlilik metni 2. bölüm).
   const userId = deviceSessionId();
@@ -151,15 +153,15 @@ export default function AiChat() {
           <Sparkles size={20} color="#2ECC71" />
         </div>
         <div>
-          <Typography variant="bodySmall" style={{ color: '#FFF', fontWeight: 700, fontSize: '16px', marginBottom: '2px' }}>AI Asistan</Typography>
-          <Typography variant="caption" style={{ color: '#2ECC71', fontSize: '12px', fontWeight: 600 }}>Çevrimiçi</Typography>
+          <Typography variant="bodySmall" style={{ color: '#FFF', fontWeight: 700, fontSize: '16px', marginBottom: '2px' }}>{tt("AI Asistan")}</Typography>
+          <Typography variant="caption" style={{ color: '#2ECC71', fontSize: '12px', fontWeight: 600 }}>{tt("Çevrimiçi")}</Typography>
         </div>
       </div>
 
       {/* Chat Area */}
       <div style={{ flex: 1, overflowY: 'auto', padding: '24px 24px 120px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         <p data-testid="ai-disclaimer" style={{ margin: 0, padding: '10px 14px', borderRadius: 14, background: 'rgba(205,164,52,0.1)', border: '1px solid rgba(205,164,52,0.25)', color: 'rgba(255,255,255,0.75)', fontSize: 12, lineHeight: 1.5 }}>
-          Cevaplar yapay zekâ ile üretilir ve yanlış olabilir; fetva yerine geçmez. Önemli dinî konularda Diyanet'e (Alo 190) ya da bir hocaya danış. Kişisel bilgilerini yazma.
+          {tt("Cevaplar yapay zekâ ile üretilir ve yanlış olabilir; fetva yerine geçmez. Önemli dinî konularda Diyanet'e (Alo 190) ya da bir hocaya danış. Kişisel bilgilerini yazma.")}
         </p>
         
         {messages.map((msg) => {
@@ -189,7 +191,7 @@ export default function AiChat() {
                   <div style={{ marginTop: 10 }}>
                     {reported[msg.id] ? (
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#2ECC71', fontWeight: 600 }}>
-                        <Check size={14} /> Bildirildi, teşekkürler.
+                        <Check size={14} /> {tt("Bildirildi, teşekkürler.")}
                       </span>
                     ) : reporting === msg.id ? (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }} data-testid="ai-report-reasons">
@@ -200,12 +202,12 @@ export default function AiChat() {
                             {r.label}
                           </button>
                         ))}
-                        <button type="button" onClick={() => setReporting(null)} style={{ minHeight: 34, padding: '0 10px', fontSize: 12, color: 'rgba(255,255,255,0.6)', background: 'none', border: 'none', cursor: 'pointer' }}>Vazgeç</button>
+                        <button type="button" onClick={() => setReporting(null)} style={{ minHeight: 34, padding: '0 10px', fontSize: 12, color: 'rgba(255,255,255,0.6)', background: 'none', border: 'none', cursor: 'pointer' }}>{tt("Vazgeç")}</button>
                       </div>
                     ) : (
                       <button type="button" onClick={() => setReporting(msg.id)} data-testid="ai-report"
                         style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.45)', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, padding: 0 }}>
-                        <Flag size={13} /> Bu cevabı bildir
+                        <Flag size={13} /> {tt("Bu cevabı bildir")}
                       </button>
                     )}
                   </div>

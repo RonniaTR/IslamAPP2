@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useMemo, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { RotateCw, Check, X, Info } from 'lucide-react';
@@ -19,6 +20,7 @@ function slicePath(cx, cy, r, start, end) {
 }
 
 export default function WheelGame({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [category, setCategory] = useState(null);
@@ -69,10 +71,10 @@ export default function WheelGame({ theme, onXP, onEvent = () => {} }) {
   return (
     <div className="flex flex-col items-center px-4">
       <div className="text-center mb-3">
-        <p className="text-xs" style={{ color: theme.textSecondary }}>Çarkı çevir, gelen kategoriden soruyu bil, XP kazan!</p>
+        <p className="text-xs" style={{ color: theme.textSecondary }}>{tt("Çarkı çevir, gelen kategoriden soruyu bil, XP kazan!")}</p>
         <div className="flex items-center justify-center gap-3 mt-1">
-          <p className="text-sm font-bold" style={{ color: theme.gold }}>Bu tur: {sessionXP} XP</p>
-          {round > 0 && <p className="text-xs" style={{ color: theme.textSecondary }}>{round}. çevirme</p>}
+          <p className="text-sm font-bold" style={{ color: theme.gold }}>{tt("Bu tur:")} {sessionXP} {tt("XP")}</p>
+          {round > 0 && <p className="text-xs" style={{ color: theme.textSecondary }}>{round}{tt(". çevirme")}</p>}
         </div>
       </div>
 
@@ -116,7 +118,7 @@ export default function WheelGame({ theme, onXP, onEvent = () => {} }) {
           {answered?.correct && <Confetti count={20} />}
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold px-2 py-1 rounded-full" style={{ background: `${category?.color}22`, color: category?.color }}>{category?.name}</span>
-            <span className="text-[10px] font-bold" style={{ color: theme.gold }}>+{question.points || 10} XP</span>
+            <span className="text-[10px] font-bold" style={{ color: theme.gold }}>+{question.points || 10} {tt("XP")}</span>
           </div>
           <h3 className="text-base font-bold mt-3 mb-4" style={{ color: theme.textPrimary }}>{question.question}</h3>
           <div className="flex flex-col gap-2">
@@ -150,7 +152,7 @@ export default function WheelGame({ theme, onXP, onEvent = () => {} }) {
           )}
           {answered && (
             <button onClick={spin} className="w-full mt-4 py-2.5 rounded-xl text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>
-              Tekrar Çevir →
+              {tt("Tekrar Çevir →")}
             </button>
           )}
         </motion.div>

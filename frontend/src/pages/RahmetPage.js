@@ -4,6 +4,7 @@ import { ChevronLeft, Plus, Trash2 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTx } from '../i18n';
 import { getUpcomingDays } from '../services/islamicCalendar';
+import { ayet, adres } from '../data/kuran';
 
 // 🕊️ RAHMET DEFTERİ (docs/YENI_OZELLIKLER.md 8.4)
 // Vefat etmiş yakınların listesi. YALNIZ CİHAZDA durur; sunucuya gönderilmez.
@@ -12,10 +13,8 @@ import { getUpcomingDays } from '../services/islamicCalendar';
 const KEY = 'rahmet_defteri';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* kota */ } };
-const FATIHA = [
-  'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ', 'ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', 'مَٰلِكِ يَوْمِ ٱلدِّينِ',
-  'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', 'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ', 'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
-];
+// Fâtiha: Tanzil Osmanî hattından üretilmiş veri (data/kuran); elle yazılmaz.
+const FATIHA = [adres('1:1'), adres('1:2'), adres('1:3'), adres('1:4'), adres('1:5'), adres('1:6'), adres('1:7')].map((r) => ayet(r));
 
 export default function RahmetPage() {
   const { theme } = useTheme();

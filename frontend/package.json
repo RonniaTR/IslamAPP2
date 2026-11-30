@@ -8,7 +8,13 @@
     "check": "eslint --no-eslintrc -c eslint.check.json --quiet --ext .js,.jsx src",
     "i18n": "python3 scripts/i18n-missing.py ar && python3 scripts/i18n-missing.py en",
     "packs": "python3 scripts/build-packs.py",
-    "verify": "bash scripts/verify.sh"
+    "verify": "bash scripts/verify.sh",
+    "kuran": "node scripts/kuran-uret.js",
+    "denetim": "node scripts/denetim/kuran.js && node scripts/denetim/statik.js && react-scripts test --watchAll=false",
+    "test": "react-scripts test",
+    "mantik": "react-scripts test --watchAll=false",
+    "tarama": "node scripts/denetim/tarama.js",
+    "yayin-oncesi": "npm run denetim && npm run build && node scripts/denetim/tarama.js"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",

@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -26,6 +27,7 @@ function ilk() {
 }
 
 export default function OneCikanAyet() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [i, setI] = useState(ilk);
   const [s, a] = ONE_CIKAN[i];
@@ -35,13 +37,13 @@ export default function OneCikanAyet() {
   if (meal.yok) return null;
 
   return (
-    <section data-testid="one-cikan-ayet" aria-label="Öne çıkan âyet"
+    <section data-testid="one-cikan-ayet" aria-label={tt("Öne çıkan âyet")}
       style={{ position: 'relative', overflow: 'hidden', borderRadius: 24, background: '#FBF8F0', color: '#1A1A1A', border: '1px solid #E5D9BC', padding: '18px 18px 14px' }}>
       <svg aria-hidden width="120" height="120" viewBox="0 0 100 100" style={{ position: 'absolute', insetInlineEnd: -30, top: -30, opacity: 0.18 }}>
         <rect x="20" y="20" width="60" height="60" fill="none" stroke="#A9873C" strokeWidth="2" />
         <rect x="20" y="20" width="60" height="60" fill="none" stroke="#A9873C" strokeWidth="2" transform="rotate(45 50 50)" />
       </svg>
-      <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.6, color: '#A9873C' }}>ÖNE ÇIKAN ÂYET</span>
+      <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.6, color: '#A9873C' }}>{tt("ÖNE ÇIKAN ÂYET")}</span>
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.28 }}>
           <p style={{ margin: '8px 0 6px', fontFamily: 'var(--font-okuma)', fontSize: metin.length > 220 ? 15 : 17.5, lineHeight: 1.6, minHeight: 56 }}>
@@ -54,11 +56,11 @@ export default function OneCikanAyet() {
       <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
         <button type="button" data-testid="tablo-yap" onClick={() => navigate(`/ayet-tablosu?s=${s}&a=${a}`)}
           style={{ flex: 1, minHeight: 44, borderRadius: 22, border: 'none', background: '#0F5C46', color: '#FBF8F0', fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <ImageIcon size={16} aria-hidden /> Tablo yap
+          <ImageIcon size={16} aria-hidden /> {tt("Tablo yap")}
         </button>
-        <button type="button" onClick={() => setI(sec(i))} aria-label="Başka âyet"
+        <button type="button" onClick={() => setI(sec(i))} aria-label={tt("Başka âyet")}
           style={{ minHeight: 44, padding: '0 16px', borderRadius: 22, border: '1px solid #D9CDAE', background: 'transparent', color: '#5C4B2A', fontWeight: 700, fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
-          <RefreshCw size={15} aria-hidden /> Başka
+          <RefreshCw size={15} aria-hidden /> {tt("Başka")}
         </button>
       </div>
     </section>

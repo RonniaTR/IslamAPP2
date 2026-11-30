@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Check, X, Volume2, Loader } from 'lucide-react';
@@ -23,6 +24,7 @@ export const narrationEnabled = () => { try { return localStorage.getItem(LS_NAR
 export const setNarrationEnabled = (on) => { try { localStorage.setItem(LS_NARRATE, on ? '1' : '0'); } catch { /* ignore */ } };
 
 export default function QuizCore({ q, accent, theme, flash, hidden = [], onPick, percentHint, minHeight = 110 }) {
+  const tt = useTx();
   const options = q ? (q.type === 'tf' ? ['Doğru', 'Yanlış'] : q.options) : [];
 
   // 📳 Titreşim: cevap anında (doğru kısa, yanlış çift)
@@ -98,7 +100,7 @@ export default function QuizCore({ q, accent, theme, flash, hidden = [], onPick,
             <button onClick={() => (speaking ? stopSpeak() : speak(q.question))}
               className="w-7 h-7 rounded-lg flex items-center justify-center active:scale-90 transition-transform"
               style={{ background: `${accent}14`, border: `1px solid ${accent}35` }}
-              aria-label="Soruyu seslendir">
+              aria-label={tt("Soruyu seslendir")}>
               {speaking ? <Loader size={13} className="animate-spin" style={{ color: accent }} /> : <Volume2 size={13} style={{ color: accent }} />}
             </button>
             {/* Otomatik sesli anlatım */}
@@ -109,7 +111,7 @@ export default function QuizCore({ q, accent, theme, flash, hidden = [], onPick,
                 border: `1px solid ${narrate ? `${accent}50` : theme.cardBorder}`,
                 color: narrate ? accent : theme.textSecondary,
               }}>
-              OTO {narrate ? 'AÇIK' : 'KAPALI'}
+              {tt("OTO")} {narrate ? 'AÇIK' : 'KAPALI'}
             </button>
           </div>
         </div>
@@ -148,7 +150,7 @@ export default function QuizCore({ q, accent, theme, flash, hidden = [], onPick,
       </div>
 
       {typeof percentHint === 'number' && (
-        <p className="text-center text-[10px] mt-3" style={{ color: theme.textSecondary }}>≈ %{percentHint} oyuncu bunu doğru cevapladı</p>
+        <p className="text-center text-[10px] mt-3" style={{ color: theme.textSecondary }}>≈ %{percentHint} {tt("oyuncu bunu doğru cevapladı")}</p>
       )}
     </div>
   );

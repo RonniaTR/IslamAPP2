@@ -1,6 +1,6 @@
 {
   "_not": "Uygulamada kullanılan bütün dış içeriğin kaynağı ve lisansı. LicensesPage.js ve docs/kurul/icerik-envanteri.md bu dosyadan beslenir. Bir kaynak değişirse önce burası güncellenir.",
-  "guncelleme": "2026-11-15",
+  "guncelleme": "2026-11-30",
   "quranText": {
     "ad": "Kur'an-ı Kerim metni (Osmanî resm-i hat)",
     "saglayici": "Tanzil Project",
@@ -98,8 +98,17 @@
     }
   ],
   "hadith": {
-    "ad": "Hadis metinleri",
-    "not": "Arapça asıllar klasik hadis kaynaklarındandır (kamu malı). Türkçe çevirilerin kaynağı doğrulanma aşamasındadır; doğrulanana kadar her hadiste kitap ve numara gösterilir."
+    "ad": "Hadis metinleri, çevirileri ve şerhleri",
+    "saglayici": "HadeethEnc.com — Rowad Tercüme Merkezi",
+    "url": "https://hadeethenc.com",
+    "not": "Arapça asıl, Türkçe ve İngilizce çeviri, derece, tahrîc ve şerh HadeethEnc.com'dan değiştirilmeden alınır; uygulama hadis çevirmez, yapay zekâya şerh yazdırmaz. Hadis çevirileri hiçbir kilidin arkasında değildir. Doğrulanmış paket yüklenmeden gösterilen eski seçkinin Türkçe çevirisinin kaynağı doğrulanma aşamasındadır ve ekranda bu belirtilir.",
+    "sartlar": [
+      "Çeviri metni anlamı değişecek biçimde değiştirilmez.",
+      "Kaynak (HadeethEnc.com) açıkça belirtilir.",
+      "Hadis çevirileri ücretli duvarın ya da kilidin arkasına konmaz.",
+      "İçeriğin yanında uygunsuz reklam bulunmaz.",
+      "Sürüm bilgisi korunur; çeviri notları kaynağa bildirilir."
+    ]
   },
   "siyer": {
     "ad": "Siyer anlatımı",

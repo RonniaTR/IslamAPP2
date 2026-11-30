@@ -1,7 +1,10 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { KITAP, MECMUA, FONT, SAYFA } from './tema';
 import { useAyet, MEAL_KISA } from './meal';
 import { INFOGRAFIK } from './infografik';
+import { useNavigate } from 'react-router-dom';
+import { useErisim } from '../../services/erisim';
 
 // 📄 SAYFA BLOKLARI — kitabın ve mecmuanın yapı taşları.
 // Önemli: Dizgi (sayfalara bölme) bu bileşenlerin GERÇEK yüksekliğini ölçerek yapılır. Bu yüzden her bloğun
@@ -115,12 +118,13 @@ function Baslik({ b, tema, renk }) {
 }
 
 function Ayet({ b, tema }) {
+  const tt = useTx();
   const { satirlar, yok, surum, etiket } = useAyet(b.s, b.a);
   const renk = tema === 'mecmua' ? MECMUA.yer : KITAP.zumrut;
   return (
     <div style={{ background: 'linear-gradient(180deg, rgba(15,74,58,0.07), rgba(15,74,58,0.03))', borderLeft: `3px solid ${renk}`, borderRadius: '2px 10px 10px 2px', padding: '10px 12px 9px 13px' }}>
       <div style={{ ...ARAYUZ, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: renk, fontWeight: 700, marginBottom: 6 }}>
-        <span>✦ Âyet meali</span>
+        <span>{tt("✦ Âyet meali")}</span>
         <span style={{ letterSpacing: '0.02em', textTransform: 'none', fontWeight: 700 }}>{ayetEtiketi(b.s, b.a)}</span>
       </div>
       {satirlar && satirlar.map((s) => (
@@ -131,12 +135,12 @@ function Ayet({ b, tema }) {
       ))}
       {yok && (
         <p style={{ margin: '0 0 4px', ...ARAYUZ, fontSize: 12, lineHeight: '18px', color: KITAP.soluk }}>
-          Bu âyetin meali, Türkçe meal paketi cihaza indirildiğinde burada görünür (Ayarlar › Çevrimdışı Paketler).
+          {tt("Bu âyetin meali, Türkçe meal paketi cihaza indirildiğinde burada görünür (Ayarlar › Çevrimdışı Paketler).")}
         </p>
       )}
       {!yok && (
         <div style={{ ...ARAYUZ, fontSize: 9, lineHeight: '12px', color: KITAP.soluk, marginTop: 2 }}>
-          {etiket || MEAL_KISA}{surum ? ` · sürüm ${surum}` : ''} · metin değiştirilmeden
+          {etiket || MEAL_KISA}{surum ? ` · sürüm ${surum}` : ''} {tt("· metin değiştirilmeden")}
         </div>
       )}
     </div>
@@ -144,12 +148,13 @@ function Ayet({ b, tema }) {
 }
 
 function Hadis({ b, tema }) {
+  const tt = useTx();
   const altin = tema === 'mecmua' ? MECMUA.tarih : KITAP.altin;
   return (
     <figure style={{ margin: 0, position: 'relative', background: '#F3E9D2', borderRadius: 10, padding: '12px 14px 10px 16px', boxShadow: `inset 0 0 0 1px ${altin}40` }}>
       <div aria-hidden style={{ position: 'absolute', top: -4, left: 8, fontFamily: FONT.baslik, fontSize: 40, lineHeight: '40px', color: `${altin}66` }}>“</div>
       <div style={{ ...ARAYUZ, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: altin, fontWeight: 700, marginBottom: 5, paddingLeft: 14 }}>
-        Hadis-i şerif{b.r ? <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 600, color: KITAP.soluk }}> · {b.r}</span> : null}
+        {tt("Hadis-i şerif")}{b.r ? <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 600, color: KITAP.soluk }}> · {b.r}</span> : null}
       </div>
       <blockquote lang="tr" style={{ margin: 0, fontFamily: FONT.govde, fontStyle: 'italic', fontSize: 14, lineHeight: '21px', color: KITAP.murekkep }}>{b.x}</blockquote>
       <figcaption style={{ ...ARAYUZ, marginTop: 6, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 6, fontSize: 10.5, color: KITAP.soluk }}>
@@ -161,11 +166,12 @@ function Hadis({ b, tema }) {
 }
 
 function Sahne({ b }) {
+  const tt = useTx();
   return (
     <div style={{ background: 'linear-gradient(135deg, #FBF3DE, #F1E2C2)', borderRadius: 12, padding: '11px 14px 10px', border: `1px solid ${KITAP.altinAcik}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 5 }}>
         <svg width="16" height="18" viewBox="0 0 16 18" aria-hidden><path d="M1 17V8a7 7 0 0114 0v9" fill="none" stroke={KITAP.altin} strokeWidth="1.6" /><path d="M8 4v3" stroke={KITAP.altin} strokeWidth="1.4" /></svg>
-        <span style={{ ...ARAYUZ, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: KITAP.altin, fontWeight: 700 }}>Asr-ı Saadet'ten</span>
+        <span style={{ ...ARAYUZ, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: KITAP.altin, fontWeight: 700 }}>{tt("Asr-ı Saadet'ten")}</span>
       </div>
       <div style={{ fontFamily: FONT.baslik, fontWeight: 600, fontSize: 15.5, lineHeight: '20px', color: KITAP.murekkep, marginBottom: 4 }}>{b.baslik}</div>
       <p lang="tr" style={{ margin: 0, fontFamily: FONT.govde, fontSize: 13.5, lineHeight: '21px', color: KITAP.murekkep, textAlign: 'justify', hyphens: 'auto' }}>{b.x}</p>
@@ -204,6 +210,7 @@ function Liste({ b, renk, tema }) {
 const bugun = () => new Date().toISOString().slice(0, 10);
 
 function Amel({ b, renk }) {
+  const tt = useTx();
   const anahtar = `mo:amel:${b.id}:${bugun()}`;
   const [isaret, setIsaret] = useState(() => {
     try { return JSON.parse(localStorage.getItem(anahtar) || '[]'); } catch { return []; }
@@ -216,7 +223,7 @@ function Amel({ b, renk }) {
   return (
     <div style={{ borderRadius: 12, border: `1.5px solid ${renk}55`, background: `${renk}0D`, padding: '10px 12px 6px' }}>
       <div style={{ ...ARAYUZ, display: 'flex', justifyContent: 'space-between', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', color: renk, fontWeight: 800, marginBottom: 7 }}>
-        <span>Bugün sen</span>
+        <span>{tt("Bugün sen")}</span>
         <span style={{ letterSpacing: 0, fontWeight: 700 }}>{isaret.length}/{b.x.length}</span>
       </div>
       {b.x.map((m, i) => {
@@ -240,11 +247,12 @@ function Amel({ b, renk }) {
 }
 
 function Dusun({ b, renk }) {
+  const tt = useTx();
   return (
     <div style={{ borderRadius: 12, border: `1.5px dashed ${renk}88`, padding: '10px 13px', display: 'flex', gap: 10 }}>
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden style={{ flex: '0 0 20px', marginTop: 1 }}><circle cx="12" cy="10" r="7" fill="none" stroke={renk} strokeWidth="1.6" /><path d="M9 21h6M10 18h4" stroke={renk} strokeWidth="1.6" strokeLinecap="round" /></svg>
       <div>
-        <div style={{ ...ARAYUZ, fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', color: renk, fontWeight: 800, marginBottom: 3 }}>Düşün</div>
+        <div style={{ ...ARAYUZ, fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', color: renk, fontWeight: 800, marginBottom: 3 }}>{tt("Düşün")}</div>
         <p lang="tr" style={{ margin: 0, fontFamily: FONT.govde, fontStyle: 'italic', fontSize: 13.5, lineHeight: '20px', color: KITAP.murekkep }}>{b.x}</p>
       </div>
     </div>
@@ -252,8 +260,9 @@ function Dusun({ b, renk }) {
 }
 
 function DuaMeal({ s, a }) {
+  const tt = useTx();
   const { satirlar, yok, surum, etiket } = useAyet(s, a);
-  if (yok) return <p style={{ margin: '6px 0 0', ...ARAYUZ, fontSize: 11.5, color: KITAP.soluk }}>Meal paketi indirildiğinde anlamı burada görünür.</p>;
+  if (yok) return <p style={{ margin: '6px 0 0', ...ARAYUZ, fontSize: 11.5, color: KITAP.soluk }}>{tt("Meal paketi indirildiğinde anlamı burada görünür.")}</p>;
   if (!satirlar) return null;
   return (
     <>
@@ -284,18 +293,19 @@ function Not({ b }) {
 }
 
 function Yanlis({ b }) {
+  const tt = useTx();
   return (
     <div style={{ borderRadius: 12, overflow: 'hidden', border: '1px solid #E4C9BE' }}>
       <div style={{ background: '#FBEDE7', padding: '10px 13px 8px' }}>
         <div style={{ ...ARAYUZ, display: 'flex', justifyContent: 'space-between', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 800, color: KITAP.kiremit, marginBottom: 4 }}>
-          <span>Hadis sanılan söz</span>
+          <span>{tt("Hadis sanılan söz")}</span>
           <span style={{ letterSpacing: 0, background: KITAP.kiremit, color: '#fff', borderRadius: 999, padding: '1px 8px', fontSize: 9.5 }}>{b.hukum}</span>
         </div>
         <p lang="tr" style={{ margin: 0, fontFamily: FONT.govde, fontStyle: 'italic', fontSize: 14, lineHeight: '20px', color: KITAP.murekkep }}>“{b.soz}”</p>
         <p lang="tr" style={{ margin: '5px 0 0', ...ARAYUZ, fontSize: 11.5, lineHeight: '17px', color: KITAP.soluk }}>{b.aciklama}</p>
       </div>
       <div style={{ background: '#EAF3EE', padding: '8px 13px 9px' }}>
-        <div style={{ ...ARAYUZ, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 800, color: KITAP.zumrut, marginBottom: 2 }}>Doğrusu</div>
+        <div style={{ ...ARAYUZ, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 800, color: KITAP.zumrut, marginBottom: 2 }}>{tt("Doğrusu")}</div>
         <p lang="tr" style={{ margin: 0, fontFamily: FONT.govde, fontSize: 13, lineHeight: '19px', color: KITAP.murekkep }}>{b.dogrusu}</p>
       </div>
     </div>
@@ -317,13 +327,14 @@ function Kutu({ b, renk }) {
 
 /** Kavram kartı: kelime, kök harfleri ve aynı kökten gelen kelimeler. */
 function Kavram({ b, renk }) {
+  const tt = useTx();
   const harfler = b.kok.split('-');
   return (
     <div style={{ position: 'relative', borderRadius: 14, padding: '12px 14px 11px 16px', background: `linear-gradient(135deg, ${renk}10, ${KITAP.kagit} 70%)`, boxShadow: `inset 0 0 0 1px ${renk}33` }}>
       <div aria-hidden style={{ position: 'absolute', left: 0, top: 12, bottom: 12, width: 3, borderRadius: 3, background: renk }} />
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
         <div>
-          <div style={{ ...ARAYUZ, fontSize: 9.5, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 800, color: renk }}>Kavram</div>
+          <div style={{ ...ARAYUZ, fontSize: 9.5, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 800, color: renk }}>{tt("Kavram")}</div>
           <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 25, lineHeight: '30px', color: KITAP.murekkep, letterSpacing: '-0.01em' }}>{b.kelime}</div>
         </div>
         <div aria-label={`Kök: ${b.kok}`} style={{ display: 'flex', gap: 4 }}>
@@ -352,6 +363,37 @@ function Buyuk({ b, renk }) {
   );
 }
 
+/** Kilitli bölüm sayfası: yüksekliği sabittir (dizgi bozulmasın), puan değişse de ölçü aynı kalır. */
+function Kilit({ b, renk }) {
+  const tt = useTx();
+  const navigate = useNavigate();
+  const p = useErisim();
+  const oran = Math.min(1, p.toplam / b.esik);
+  const kalan = Math.max(0, b.esik - p.toplam);
+  return (
+    <div data-testid={`kilit-${b.bolumId}`} style={{ height: 330, boxSizing: 'border-box', borderRadius: 18, padding: '22px 18px', textAlign: 'center', background: `linear-gradient(170deg, ${renk}14, ${renk}05)`, border: `1px dashed ${renk}66`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden>
+        <circle cx="32" cy="32" r="30" fill={`${renk}14`} />
+        <rect x="19" y="29" width="26" height="20" rx="4" fill={renk} />
+        <path d="M24 29 v-6 a8 8 0 0 1 16 0 v6" fill="none" stroke={renk} strokeWidth="3.4" />
+        <circle cx="32" cy="38" r="2.6" fill="#FFF7E2" /><path d="M32 39 v5" stroke="#FFF7E2" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+      <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 19, color: KITAP.murekkep }}>{b.baslik}</div>
+      <p lang="tr" style={{ margin: 0, fontFamily: FONT.govde, fontStyle: 'italic', fontSize: 13.5, lineHeight: '20px', color: KITAP.soluk, maxWidth: 270 }}>
+        {tt("Bu bölüm")} {b.esik} {tt("erişim puanında açılır. Uygulamayı kullandıkça ya da Ödül Köşesi’nde biriktirdikçe kendiliğinden açılır.")}
+      </p>
+      <div style={{ width: '82%', height: 7, borderRadius: 7, background: `${renk}22`, overflow: 'hidden' }}>
+        <div style={{ height: '100%', width: `${oran * 100}%`, background: renk, borderRadius: 7 }} />
+      </div>
+      <div style={{ ...ARAYUZ, fontSize: 12, fontWeight: 800, color: renk }}>{p.toplam} / {b.esik} · {kalan} {tt("puan kaldı")}</div>
+      <button type="button" onClick={(e) => { e.stopPropagation(); navigate('/odul?bicim=hazine&odul=anahtar'); }} onPointerDown={(e) => e.stopPropagation()}
+        style={{ ...ARAYUZ, height: 38, padding: '0 16px', borderRadius: 12, border: 0, background: renk, color: '#fff', fontSize: 12.5, fontWeight: 800, cursor: 'pointer' }}>
+        {tt("Ödül Köşesi’ne git")}
+      </button>
+    </div>
+  );
+}
+
 /** Bir bloğu tipine göre çizer. */
 export function Blok({ b, tema, renk, dilim }) {
   switch (b.t) {
@@ -370,6 +412,7 @@ export function Blok({ b, tema, renk, dilim }) {
     case 'kutu': return <Kutu b={b} renk={renk} />;
     case 'buyuk': return <Buyuk b={b} renk={renk} />;
     case 'kavram': return <Kavram b={b} renk={renk} />;
+    case 'kilit': return <Kilit b={b} renk={renk || KITAP.zumrut} />;
     default: return null;
   }
 }
@@ -392,6 +435,7 @@ export function blokMetni(b, dilim, ayetMetni) {
     case 'kutu': return `${b.baslik || 'Sen de dene'}: ${b.x}`;
     case 'buyuk': return `${b.x}. ${b.alt}`;
     case 'kavram': return `Kavram: ${b.kelime}. ${b.x}`;
+    case 'kilit': return `${b.baslik} bölümü henüz kilitli.`;
     default: return '';
   }
 }

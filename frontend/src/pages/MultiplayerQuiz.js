@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import OdaKodu, { KodGirisi } from '../components/oyun/OdaKodu';
@@ -8,6 +9,7 @@ import { db } from '../services/firebase';
 import { collection, doc, setDoc, getDoc, updateDoc, onSnapshot, arrayUnion, query, where, getDocs, deleteDoc } from 'firebase/firestore';
 
 export default function MultiplayerQuiz() {
+  const tt = useTx();
   const { user } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
@@ -159,8 +161,8 @@ export default function MultiplayerQuiz() {
         <div className="flex items-center gap-3 mb-3">
           <button onClick={() => navigate(-1)} className="p-2 rounded-xl" style={{ background: theme.inputBg }}><ArrowLeft size={18} style={{ color: theme.textPrimary }} /></button>
           <div>
-            <h1 className="text-lg font-bold" style={{ color: theme.textPrimary }}>Multiplayer Quiz</h1>
-            <p className="text-xs" style={{ color: theme.textSecondary }}>Arkadaşlarınla canlı yarış!</p>
+            <h1 className="text-lg font-bold" style={{ color: theme.textPrimary }}>{tt("Multiplayer Quiz")}</h1>
+            <p className="text-xs" style={{ color: theme.textSecondary }}>{tt("Arkadaşlarınla canlı yarış!")}</p>
           </div>
           <Users size={24} className="ms-auto" style={{ color: theme.gold }} />
         </div>
@@ -170,45 +172,45 @@ export default function MultiplayerQuiz() {
         {error && <div className="p-3 bg-red-500/20 text-red-400 rounded-xl text-sm font-semibold">{error}</div>}
         
         <div className="rounded-xl p-4 border" style={{ background: theme.cardBg, borderColor: theme.cardBorder }}>
-          <h3 className="text-sm font-semibold mb-3" style={{ color: theme.gold }}>Oda koduyla katıl</h3>
+          <h3 className="text-sm font-semibold mb-3" style={{ color: theme.gold }}>{tt("Oda koduyla katıl")}</h3>
           <KodGirisi deger={kod} onDegis={setKod} theme={theme} />
           <button onClick={() => joinRoom('room_' + kod)} disabled={loading || kod.length !== 5} data-testid="kodla-katil"
             className="w-full mt-3 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2"
             style={{ background: kod.length === 5 ? theme.gold : theme.inputBg, color: kod.length === 5 ? '#000' : theme.textSecondary }}>
-            Katıl
+            {tt("Katıl")}
           </button>
         </div>
 
         <div className="rounded-xl p-4 border" style={{ background: theme.cardBg, borderColor: theme.cardBorder }}>
-          <h3 className="text-sm font-semibold mb-3" style={{ color: theme.gold }}>Yeni Oda Oluştur</h3>
-          <input value={roomName} onChange={e => setRoomName(e.target.value)} placeholder="Oda adı..."
+          <h3 className="text-sm font-semibold mb-3" style={{ color: theme.gold }}>{tt("Yeni Oda Oluştur")}</h3>
+          <input value={roomName} onChange={e => setRoomName(e.target.value)} placeholder={tt("Oda adı...")}
             className="w-full rounded-lg px-3 py-2 text-sm mb-3 outline-none"
             style={{ background: theme.inputBg, border: `1px solid ${theme.inputBorder}`, color: theme.textPrimary }} />
           <label className="flex items-center gap-2 text-xs mb-3" style={{ color: theme.textSecondary, minHeight: 32 }}>
             <input type="checkbox" checked={ozel} onChange={(e) => setOzel(e.target.checked)} />
-            Özel oda: listede görünmesin, yalnız kodu paylaştıklarım katılsın
+            {tt("Özel oda: listede görünmesin, yalnız kodu paylaştıklarım katılsın")}
           </label>
           <button onClick={createRoom} disabled={loading}
             className="w-full py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all"
             style={{ background: theme.gold, color: '#000' }}>
-            {loading ? <Loader size={16} className="animate-spin" /> : <Plus size={16} />} Oda Oluştur
+            {loading ? <Loader size={16} className="animate-spin" /> : <Plus size={16} />} {tt("Oda Oluştur")}
           </button>
         </div>
 
-        <h3 className="text-sm font-bold mt-6" style={{ color: theme.textSecondary }}>Açık Odalar</h3>
+        <h3 className="text-sm font-bold mt-6" style={{ color: theme.textSecondary }}>{tt("Açık Odalar")}</h3>
         {rooms.filter((r) => !r.ozel).length === 0 ? (
-          <p className="text-center text-sm py-8" style={{ color: theme.textSecondary }}>Henüz açık bir oda yok.</p>
+          <p className="text-center text-sm py-8" style={{ color: theme.textSecondary }}>{tt("Henüz açık bir oda yok.")}</p>
         ) : rooms.filter((r) => !r.ozel).map(r => (
           <div key={r.id} className="flex items-center justify-between p-4 rounded-xl border" style={{ background: theme.cardBg, borderColor: theme.cardBorder }}>
             <div>
               <p className="font-bold text-sm" style={{ color: theme.textPrimary }}>{r.name}</p>
               <p className="text-xs flex items-center gap-1" style={{ color: theme.textSecondary }}>
-                <Users size={12}/> {Object.keys(r.players || {}).length} Oyuncu
+                <Users size={12}/> {Object.keys(r.players || {}).length} {tt("Oyuncu")}
               </p>
             </div>
             <button onClick={() => joinRoom(r.id)} disabled={loading}
               className="px-4 py-1.5 rounded-lg text-sm font-bold"
-              style={{ background: 'rgba(46, 204, 113, 0.2)', color: '#2ECC71' }}>Katıl</button>
+              style={{ background: 'rgba(46, 204, 113, 0.2)', color: '#2ECC71' }}>{tt("Katıl")}</button>
           </div>
         ))}
       </div>
@@ -222,12 +224,12 @@ export default function MultiplayerQuiz() {
       <div className="mb-8 w-full max-w-sm"><OdaKodu kod={String(currentRoom).replace('room_', '')} oda={roomData.name} /></div>
 
       <div className="w-full max-w-sm bg-[var(--bg-surface)] rounded-2xl p-4 mb-8">
-        <h3 className="font-bold text-sm mb-4" style={{ color: theme.gold }}>Katılan Oyuncular</h3>
+        <h3 className="font-bold text-sm mb-4" style={{ color: theme.gold }}>{tt("Katılan Oyuncular")}</h3>
         <div className="space-y-2">
           {Object.entries(roomData.players || {}).map(([id, p]) => (
             <div key={id} className="flex justify-between p-2 rounded-lg bg-[var(--bg-primary)] border border-[color:var(--bg-surface-light)]">
               <span className="font-semibold text-sm" style={{ color: theme.textPrimary }}>{p.name} {id === roomData.hostId && '(Kurucu)'}</span>
-              {id === uid && <span className="text-xs bg-[#10b981] px-2 py-0.5 rounded-full text-black font-bold">Sen</span>}
+              {id === uid && <span className="text-xs bg-[#10b981] px-2 py-0.5 rounded-full text-black font-bold">{tt("Sen")}</span>}
             </div>
           ))}
         </div>
@@ -235,10 +237,10 @@ export default function MultiplayerQuiz() {
 
       {roomData.hostId === uid ? (
         <button onClick={startGame} className="w-full max-w-sm py-3 rounded-xl font-bold shadow-lg" style={{ background: theme.gold, color: '#000' }}>
-          Oyunu Başlat
+          {tt("Oyunu Başlat")}
         </button>
       ) : (
-        <p className="text-sm animate-pulse" style={{ color: theme.gold }}>Kurucunun oyunu başlatması bekleniyor...</p>
+        <p className="text-sm animate-pulse" style={{ color: theme.gold }}>{tt("Kurucunun oyunu başlatması bekleniyor...")}</p>
       )}
     </div>
   );
@@ -304,7 +306,7 @@ export default function MultiplayerQuiz() {
     return (
       <div className="min-h-screen flex flex-col p-6 items-center justify-center text-center" style={{ background: theme.bg }}>
         <Trophy size={80} className="mb-6" style={{ color: theme.gold }} />
-        <h2 className="text-3xl font-bold mb-8" style={{ color: theme.textPrimary }}>Sonuçlar</h2>
+        <h2 className="text-3xl font-bold mb-8" style={{ color: theme.textPrimary }}>{tt("Sonuçlar")}</h2>
         
         <div className="w-full max-w-sm space-y-4 mb-8">
           {sortedPlayers.map(([id, p], index) => (
@@ -315,13 +317,13 @@ export default function MultiplayerQuiz() {
                 </div>
                 <span className="font-bold text-lg text-white">{p.name} {id === uid && '(Sen)'}</span>
               </div>
-              <span className="font-bold text-xl text-[#10b981]">{p.score} XP</span>
+              <span className="font-bold text-xl text-[#10b981]">{p.score} {tt("XP")}</span>
             </div>
           ))}
         </div>
 
         <button onClick={() => { setView('lobby'); setCurrentRoom(null); }} className="w-full max-w-sm py-3 rounded-xl font-bold shadow-lg" style={{ background: theme.gold, color: '#000' }}>
-          Lobiye Dön
+          {tt("Lobiye Dön")}
         </button>
       </div>
     );

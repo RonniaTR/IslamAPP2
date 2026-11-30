@@ -67,7 +67,7 @@ export default function ClueGame({ theme, onXP, items, accent = '#D4AF37', quest
   return (
     <div className="px-4 py-4 flex flex-col gap-3 max-w-xl mx-auto" data-testid="clue-game">
       <div className="flex justify-between text-[12px]" style={{ color: theme.textSecondary }}>
-        <span>{idx + 1} / {rounds.length}</span><span style={{ color: accent, fontWeight: 700 }}>{score.xp} XP</span>
+        <span>{idx + 1} / {rounds.length}</span><span style={{ color: accent, fontWeight: 700 }}>{score.xp} {tt("XP")}</span>
       </div>
       <h2 className="text-lg font-extrabold" style={{ color: theme.textPrimary }}>{tt(question)}</h2>
 
@@ -81,7 +81,7 @@ export default function ClueGame({ theme, onXP, items, accent = '#D4AF37', quest
       {!picked && open < maxClues && (
         <button onClick={() => setOpen(open + 1)} className="flex items-center justify-center gap-2"
           style={{ minHeight: 40, borderRadius: 20, border: `1px dashed ${theme.cardBorder}`, color: theme.textSecondary, fontSize: 13 }}>
-          <Lightbulb size={15} /> {tt('Bir ipucu daha')} ({XP[open] || 5} XP)
+          <Lightbulb size={15} /> {tt('Bir ipucu daha')} ({XP[open] || 5} {tt("XP)")}
         </button>
       )}
 

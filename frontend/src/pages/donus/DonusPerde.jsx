@@ -270,6 +270,9 @@ export default function DonusPerde() {
               <p className="text-[13px] leading-relaxed" style={{ color: p.dim }}>
                 {perde.dua.meal}
               </p>
+              {perde.dua.kunye && (
+                <p className="text-[10px] mt-1.5 leading-snug" style={{ color: p.dim, opacity: 0.75 }}>{perde.dua.kunye}</p>
+              )}
             </div>
           )}
         </motion.div>

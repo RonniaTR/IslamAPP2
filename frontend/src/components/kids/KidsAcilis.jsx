@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import KidsScene from './KidsScene';
@@ -36,6 +37,7 @@ function pickFresh(len, key) {
 export const shouldShowAcilis = () => { try { return !sessionStorage.getItem('kids_acilis_gosterildi'); } catch { return false; } };
 
 export default function KidsAcilis({ onDone }) {
+  const tt = useTx();
   const dua = useMemo(() => DUALAR[pickFresh(DUALAR.length, 'dua')], []);
   const ayet = useMemo(() => KIDS_AYETLER[pickFresh(KIDS_AYETLER.length, 'ayet')], []);
   const [step, setStep] = useState(0);
@@ -77,7 +79,7 @@ export default function KidsAcilis({ onDone }) {
                   <motion.path d="M52 22 l2.5 5 5.5 .6 -4 3.8 1.2 5.4 -5.2 -3 -5.2 3 1.2 -5.4 -4 -3.8 5.5 -.6z" fill="#F2B33D" animate={{ rotate: [0, 20, 0] }} transition={{ duration: 3, repeat: Infinity }} style={{ transformOrigin: '52px 30px' }} />
                 </svg>
               </motion.div>
-              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} style={{ fontSize: 24, fontWeight: 900, color: '#2D8A4E', margin: 0 }}>Bismillâhirrahmânirrahîm</motion.p>
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} style={{ fontSize: 24, fontWeight: 900, color: '#2D8A4E', margin: 0 }}>{tt("Bismillâhirrahmânirrahîm")}</motion.p>
               <p style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.4, margin: 0, maxWidth: 360 }}>
                 {words.map((w, i) => (
                   <motion.span key={i} initial={{ opacity: 0, y: 12, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.4 + i * 0.14 }} style={{ display: 'inline-block', marginInlineEnd: 8 }}>{w}</motion.span>
@@ -86,12 +88,12 @@ export default function KidsAcilis({ onDone }) {
               <motion.button type="button" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.4, type: 'spring' }}
                 whileTap={{ scale: 0.92 }} onClick={() => { sfx.claim(); setStep(1); }}
                 style={{ minHeight: 64, padding: '0 46px', borderRadius: 32, background: '#2D8A4E', color: '#fff', fontSize: 24, fontWeight: 900, border: 'none', cursor: 'pointer', boxShadow: '0 10px 0 #1B6B3A' }}>
-                Âmin
+                {tt("Âmin")}
               </motion.button>
             </motion.div>
           ) : (
             <motion.div key="ayet" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 140, damping: 18 }} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <p style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4A90D9', margin: 0, letterSpacing: 1 }}>BUGÜNÜN AYETİ</p>
+              <p style={{ textAlign: 'center', fontSize: 15, fontWeight: 800, color: '#4A90D9', margin: 0, letterSpacing: 1 }}>{tt("BUGÜNÜN AYETİ")}</p>
               <div style={{ borderRadius: 30, overflow: 'hidden', boxShadow: '0 14px 30px -14px rgba(36,54,74,0.5)', border: '4px solid #FFFFFF' }}>
                 <KidsScene id={ayet.scene} height={210} />
               </div>
@@ -106,9 +108,9 @@ export default function KidsAcilis({ onDone }) {
               </motion.div>
               <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => { sfx.levelUp(); finish(); }}
                 style={{ alignSelf: 'center', minHeight: 62, padding: '0 40px', borderRadius: 31, background: '#FF9F43', color: '#fff', fontSize: 21, fontWeight: 900, boxShadow: '0 9px 0 #D97A1C', marginTop: 6 }}>
-                Hadi başlayalım!
+                {tt("Hadi başlayalım!")}
               </motion.button>
-              <p style={{ textAlign: 'center', fontSize: 10, color: '#9AA5B1', margin: 0 }}>Meal: {MEAL_CREDIT}</p>
+              <p style={{ textAlign: 'center', fontSize: 10, color: '#9AA5B1', margin: 0 }}>{tt("Meal:")} {MEAL_CREDIT}</p>
             </motion.div>
           )}
         </AnimatePresence>

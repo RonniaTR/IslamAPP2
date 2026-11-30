@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, Star, Award, Lock } from 'lucide-react';
@@ -23,6 +24,7 @@ const REWARDS = [
 ];
 
 export default function KidsRewards() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { activeChildProfile } = useAppMode();
   const [activeTab, setActiveTab] = useState('badges');
@@ -41,7 +43,7 @@ export default function KidsRewards() {
           <ChevronLeft size={24} color={COLORS.kids.text} />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: COLORS.kids.text, fontFamily: TYPOGRAPHY.fonts.kids }}>
-          Ödüller
+          {tt("Ödüller")}
         </h1>
       </div>
 
@@ -61,17 +63,17 @@ export default function KidsRewards() {
         }}
       >
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontFamily: TYPOGRAPHY.fonts.kids, fontWeight: 600 }}>Puanım</p>
+          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontFamily: TYPOGRAPHY.fonts.kids, fontWeight: 600 }}>{tt("Puanım")}</p>
           <p style={{ fontSize: '24px', fontWeight: 900, color: '#FFFFFF', fontFamily: TYPOGRAPHY.fonts.kids }}>{profile.xp}</p>
         </div>
         <div style={{ width: '1px', height: '40px', background: 'rgba(255,255,255,0.2)' }} />
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontFamily: TYPOGRAPHY.fonts.kids, fontWeight: 600 }}>Seviye</p>
+          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontFamily: TYPOGRAPHY.fonts.kids, fontWeight: 600 }}>{tt("Seviye")}</p>
           <p style={{ fontSize: '24px', fontWeight: 900, color: '#FFFFFF', fontFamily: TYPOGRAPHY.fonts.kids }}>{profile.level}</p>
         </div>
         <div style={{ width: '1px', height: '40px', background: 'rgba(255,255,255,0.2)' }} />
         <div style={{ textAlign: 'center' }}>
-          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontFamily: TYPOGRAPHY.fonts.kids, fontWeight: 600 }}>Rozet</p>
+          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.7)', fontFamily: TYPOGRAPHY.fonts.kids, fontWeight: 600 }}>{tt("Rozet")}</p>
           <p style={{ fontSize: '24px', fontWeight: 900, color: '#FFFFFF', fontFamily: TYPOGRAPHY.fonts.kids }}>{BADGES.filter(b => b.earned).length}</p>
         </div>
       </motion.div>
@@ -173,7 +175,7 @@ export default function KidsRewards() {
                   {reward.name}
                 </p>
                 <p style={{ fontSize: '12px', color: COLORS.kids.textSecondary, fontFamily: TYPOGRAPHY.fonts.kids }}>
-                  {reward.cost} puan
+                  {reward.cost} {tt("puan")}
                 </p>
               </div>
               <button style={{
@@ -183,7 +185,7 @@ export default function KidsRewards() {
                 border: 'none', cursor: profile.xp >= reward.cost ? 'pointer' : 'default',
                 fontSize: '12px', fontWeight: 700, fontFamily: TYPOGRAPHY.fonts.kids,
               }}>
-                Al
+                {tt("Al")}
               </button>
             </motion.div>
           ))}

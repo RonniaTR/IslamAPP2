@@ -1,3 +1,4 @@
+import { T } from '../i18n';
 import React from 'react';
 import { logError } from '../services/diagnostics';
 import { parcaHatasiMi, birKezYenile } from '../services/lazyRetry';
@@ -28,8 +29,8 @@ export class ErrorBoundary extends React.Component {
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
           </div>
-          <h2 className="text-lg font-bold text-[color:var(--text-primary)] mb-2">Bir hata oluştu</h2>
-          <p className="text-sm text-[color:var(--text-secondary)] mb-2">Uygulama beklenmedik bir hata ile karşılaştı.</p>
+          <h2 className="text-lg font-bold text-[color:var(--text-primary)] mb-2"><T>Bir hata oluştu</T></h2>
+          <p className="text-sm text-[color:var(--text-secondary)] mb-2"><T>Uygulama beklenmedik bir hata ile karşılaştı.</T></p>
           {this.state.errorMsg && <p className="text-xs text-red-400/70 mb-4 break-all max-w-xs">{this.state.errorMsg}</p>}
           <button
             onClick={async () => {
@@ -46,7 +47,7 @@ export class ErrorBoundary extends React.Component {
             className="px-6 py-3 rounded-xl text-sm font-bold text-[color:var(--bg-primary)]"
             style={{ background: 'linear-gradient(135deg, #D4AF37, #B8860B)' }}
             data-testid="error-retry">
-            Yeniden Başlat
+            <T>Yeniden Başlat</T>
           </button>
         </div>
       );

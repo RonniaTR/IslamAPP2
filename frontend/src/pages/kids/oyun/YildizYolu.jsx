@@ -1,3 +1,4 @@
+import { useTx } from '../../../i18n';
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Lock } from 'lucide-react';
@@ -32,6 +33,7 @@ function egri(pts) {
 }
 
 export default function YildizYolu({ duraklar, adim, yolNo, onDurak }) {
+  const tt = useTx();
   const pts = useMemo(() => Array.from({ length: DURAK_SAYISI }, (_, i) => nokta(i)), []);
   const d = useMemo(() => egri(pts), [pts]);
   const H = UST + (DURAK_SAYISI - 1) * ADIM_Y + 70;
@@ -64,7 +66,7 @@ export default function YildizYolu({ duraklar, adim, yolNo, onDurak }) {
             {simdi && (
               <motion.div aria-hidden data-rehber="ok" animate={{ y: [0, -10, 0] }} transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
                 style={{ position: 'absolute', bottom: '100%', marginBottom: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' }}>
-                <span style={{ whiteSpace: 'nowrap', padding: '6px 12px', borderRadius: 14, background: '#1B4D2E', color: '#fff', fontSize: 13, fontWeight: 900, boxShadow: '0 4px 0 #0F3320' }}>Buradan devam!</span>
+                <span style={{ whiteSpace: 'nowrap', padding: '6px 12px', borderRadius: 14, background: '#1B4D2E', color: '#fff', fontSize: 13, fontWeight: 900, boxShadow: '0 4px 0 #0F3320' }}>{tt("Buradan devam!")}</span>
                 <svg width="26" height="20" viewBox="0 0 26 20"><path d="M13 19 L3 5 H9 V0 H17 V5 H23 Z" fill="#F2B33D" stroke="#B9821B" strokeWidth="1.5" strokeLinejoin="round" /></svg>
               </motion.div>
             )}
@@ -91,7 +93,7 @@ export default function YildizYolu({ duraklar, adim, yolNo, onDurak }) {
 
       {/* yolun sonu: bahçe kapısı */}
       <div style={{ position: 'absolute', left: `${(pts[DURAK_SAYISI - 1].x / W) * 100}%`, top: `${((pts[DURAK_SAYISI - 1].y + 62) / H) * 100}%`, transform: 'translateX(-50%)', fontSize: 12, fontWeight: 900, color: '#2D8A4E', whiteSpace: 'nowrap' }}>
-        {yolNo}. yolun sonu · bahçe kapısı
+        {yolNo}{tt(". yolun sonu · bahçe kapısı")}
       </div>
     </div>
   );

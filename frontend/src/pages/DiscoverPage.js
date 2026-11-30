@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DiscoverHeader } from '../components/discover/DiscoverHeader';
@@ -7,6 +8,8 @@ import { ChallengeAndBadgeSection } from '../components/discover/ChallengeAndBad
 import IlimModulleri from '../components/discover/IlimModulleri';
 import { useDiscoverContent } from '../hooks/useDiscoverContent';
 import { getDailyHadith } from '../data/dailyHadith';
+import { useGununHadisi } from '../services/hadisKaynagi';
+import { useLang } from '../contexts/LangContext';
 import { getHistory } from '../services/pathEngine';
 import { getCachedStats } from '../services/gamification';
 import { useTheme } from '../contexts/ThemeContext';
@@ -109,6 +112,7 @@ const GAME_PREVIEWS = [
 ];
 
 export default function DiscoverPage() {
+  const tt = useTx();
   useDiscoverContent();
   const { theme } = useTheme();
   const { setAppMode } = useAppMode();
@@ -120,7 +124,9 @@ export default function DiscoverPage() {
   const [isPlayingHadith, setIsPlayingHadith] = useState(false);
   const [copiedHadith, setCopiedHadith] = useState(false);
 
-  const dailyHadith = getDailyHadith();
+  const { lang } = useLang() || {};
+  // Doğrulanmış paket varsa günün hadisi HadeethEnc'ten; yoksa eski seçki
+  const dailyHadith = useGununHadisi(lang, getDailyHadith());
   const linkColor = theme.isDark ? theme.gold : theme.primary;
 
   useEffect(() => { setLoaded(true); }, []);
@@ -206,12 +212,14 @@ export default function DiscoverPage() {
               <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold"
                 style={{ background: `${theme.gold}18`, color: theme.gold, border: `1px solid ${theme.gold}35` }}>
                 <Scroll size={14} />
-                <span>Günün Hadis-i Şerifi</span>
+                <span>{tt("Günün Hadis-i Şerifi")}</span>
               </div>
+              {dailyHadith.narrator && (
               <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md"
                 style={{ background: theme.surfaceLight, color: theme.textSecondary }}>
-                Ravi: {dailyHadith.narrator}
+                {tt("Ravi:")} {dailyHadith.narrator}
               </span>
+              )}
             </div>
 
             {/* Arabic Text */}
@@ -228,7 +236,7 @@ export default function DiscoverPage() {
 
             {/* Source & Actions */}
             <div className="flex justify-between items-center pt-3" style={{ borderTop: `1px solid ${theme.cardBorder}` }}>
-              <span className="text-[11px] font-semibold" style={{ color: theme.gold }}>{dailyHadith.source}</span>
+              <span className="text-[11px] font-semibold" style={{ color: theme.gold }}>{dailyHadith.source}{dailyHadith.kunye ? ' · HadeethEnc.com' : ''}</span>
 
               <div className="flex gap-2">
                 <button
@@ -265,7 +273,7 @@ export default function DiscoverPage() {
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2">
               <Sparkles size={18} style={{ color: theme.gold }} />
-              <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>Öne Çıkan İlim Modülleri</h2>
+              <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>{tt("Öne Çıkan İlim Modülleri")}</h2>
             </div>
           </div>
 
@@ -275,7 +283,7 @@ export default function DiscoverPage() {
         {/* ── Hızlı Erişim Grid ── */}
         <FadeIn delay={600} className="mt-10 px-4">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>Hızlı Erişim</h2>
+            <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>{tt("Hızlı Erişim")}</h2>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -321,14 +329,14 @@ export default function DiscoverPage() {
           <div className="flex items-center justify-between px-4 mb-4">
             <div className="flex items-center gap-2">
               <Gamepad2 size={18} style={{ color: theme.gold }} />
-              <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>Oyun Dünyası</h2>
+              <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>{tt("Oyun Dünyası")}</h2>
             </div>
             <button 
               onClick={() => navigate('/games')} 
               className="text-xs font-bold flex items-center gap-1 transition-colors"
               style={{ color: linkColor }}
             >
-              Tümü <ChevronRight size={14} />
+              {tt("Tümü")} <ChevronRight size={14} />
             </button>
           </div>
 
@@ -364,7 +372,7 @@ export default function DiscoverPage() {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1">
                         <Zap size={10} style={{ color: theme.gold }} />
-                        <span className="text-[9px] font-bold" style={{ color: theme.gold }}>{game.xp} XP</span>
+                        <span className="text-[9px] font-bold" style={{ color: theme.gold }}>{game.xp} {tt("XP")}</span>
                       </div>
                       <div 
                         className="w-6 h-6 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform"

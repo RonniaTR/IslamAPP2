@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Star } from 'lucide-react';
@@ -81,6 +82,7 @@ function Garden() {
 }
 
 export default function KidsGames() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [ekran, setEkran] = useState('ana'); // ana | oyun | yarisma | aile-kur | aile
   const [active, setActive] = useState(null);
@@ -136,7 +138,7 @@ export default function KidsGames() {
       <div style={{ position: 'relative' }}>
         <Garden />
         <div style={{ position: 'absolute', insetInline: 16, top: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <button onClick={() => (ekran !== 'ana' ? geri() : navigate('/kids'))} aria-label="Geri"
+          <button onClick={() => (ekran !== 'ana' ? geri() : navigate('/kids'))} aria-label={tt("Geri")}
             style={{ width: 46, height: 46, borderRadius: 23, background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
             <ChevronLeft size={26} color={K.text} />
           </button>
@@ -153,8 +155,8 @@ export default function KidsGames() {
           <motion.div key="ana" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ padding: '0 16px', marginTop: -30, position: 'relative', display: 'flex', flexDirection: 'column', gap: 18 }}>
             <ModKartlari onSec={modSec} />
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '0 4px' }}>
-              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: '#1B4D2E' }}>Yıldız Yolu</h2>
-              <span style={{ fontSize: 13, fontWeight: 800, color: '#2D8A4E' }}>{yol.yol}. yol · {yol.adim}/{DURAK_SAYISI} durak</span>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900, color: '#1B4D2E' }}>{tt("Yıldız Yolu")}</h2>
+              <span style={{ fontSize: 13, fontWeight: 800, color: '#2D8A4E' }}>{yol.yol}{tt(". yol ·")} {yol.adim}/{DURAK_SAYISI} {tt("durak")}</span>
             </div>
             <YildizYolu duraklar={DURAKLAR} adim={yol.adim} yolNo={yol.yol} onDurak={durakAc} />
           </motion.div>
@@ -174,18 +176,18 @@ export default function KidsGames() {
 
         {ekran === 'aile-kur' && (
           <motion.div key="aile-kur" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <p style={{ margin: 0, fontWeight: 800, color: '#5B7065' }}>Telefonu ortaya koyun, sırayla cevaplayın. Herkesin kendi üç jokeri var.</p>
+            <p style={{ margin: 0, fontWeight: 800, color: '#5B7065' }}>{tt("Telefonu ortaya koyun, sırayla cevaplayın. Herkesin kendi üç jokeri var.")}</p>
             {aile.map((ad, i) => (
               <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                 <span style={{ width: 36, height: 36, borderRadius: 18, background: ['#2D8A4E', '#4A90D9', '#FF9F43', '#9B59B6'][i], color: '#fff', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</span>
                 <input value={ad} maxLength={12} aria-label={`${i + 1}. oyuncunun adı`} onChange={(e) => setAile((a) => a.map((x, j) => (j === i ? e.target.value : x)))}
                   style={{ flex: 1, minHeight: 50, borderRadius: 16, border: '3px solid #E1EEFB', padding: '0 14px', fontSize: 17, fontWeight: 800, color: '#1B4D2E', fontFamily: 'inherit' }} />
-                {aile.length > 2 && <button type="button" aria-label="Çıkar" onClick={() => setAile((a) => a.filter((_, j) => j !== i))} style={{ width: 44, height: 44, borderRadius: 22, border: 'none', background: '#FDE5E0', color: '#C0503F', fontWeight: 900, fontSize: 18 }}>×</button>}
+                {aile.length > 2 && <button type="button" aria-label={tt("Çıkar")} onClick={() => setAile((a) => a.filter((_, j) => j !== i))} style={{ width: 44, height: 44, borderRadius: 22, border: 'none', background: '#FDE5E0', color: '#C0503F', fontWeight: 900, fontSize: 18 }}>×</button>}
               </div>
             ))}
-            {aile.length < 4 && <button type="button" onClick={() => setAile((a) => [...a, ['Baba', 'Kardeş', 'Dede'][a.length - 2] || 'Oyuncu'])} style={{ minHeight: 48, borderRadius: 16, border: '3px dashed #C3DBF5', background: 'transparent', color: '#4A90D9', fontWeight: 900, fontSize: 15 }}>+ Oyuncu ekle</button>}
+            {aile.length < 4 && <button type="button" onClick={() => setAile((a) => [...a, ['Baba', 'Kardeş', 'Dede'][a.length - 2] || 'Oyuncu'])} style={{ minHeight: 48, borderRadius: 16, border: '3px dashed #C3DBF5', background: 'transparent', color: '#4A90D9', fontWeight: 900, fontSize: 15 }}>{tt("+ Oyuncu ekle")}</button>}
             <button type="button" data-testid="aile-basla" disabled={aile.some((a) => !a.trim())} onClick={() => { sfx.claim(); setEkran('aile'); }}
-              style={{ minHeight: 56, borderRadius: 28, border: 'none', background: '#4A90D9', color: '#fff', fontWeight: 900, fontSize: 18, boxShadow: '0 5px 0 #2F69A8', marginTop: 6 }}>Masaya oturduk, başla!</button>
+              style={{ minHeight: 56, borderRadius: 28, border: 'none', background: '#4A90D9', color: '#fff', fontWeight: 900, fontSize: 18, boxShadow: '0 5px 0 #2F69A8', marginTop: 6 }}>{tt("Masaya oturduk, başla!")}</button>
           </motion.div>
         )}
 

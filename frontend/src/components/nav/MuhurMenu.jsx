@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, X } from 'lucide-react';
@@ -37,6 +38,7 @@ function Halka({ oran, boyut, kalinlik = 3, iz = 'rgba(224,196,122,0.22)', renk 
 }
 
 function DevamKemeri({ kayit, theme, onAc, onKapat }) {
+  const tt = useTx();
   const koyu = theme.isDark;
   return (
     <motion.div
@@ -80,7 +82,7 @@ function DevamKemeri({ kayit, theme, onAc, onKapat }) {
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 800, color: koyu ? '#E0C47A' : '#9C7A2E' }}>
-            Kaldığın yer · {kayit.etiket}
+            {tt("Kaldığın yer ·")} {kayit.etiket}
           </div>
           <div style={{ fontFamily: FONT.baslik, fontWeight: 600, fontSize: 16, lineHeight: '20px', color: theme.textPrimary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {kayit.baslik}
@@ -88,11 +90,11 @@ function DevamKemeri({ kayit, theme, onAc, onKapat }) {
           </div>
         </div>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, height: 34, padding: '0 10px 0 13px', borderRadius: 999, background: 'linear-gradient(135deg, #E9CB86, #C9A24E)', color: '#2A1E06', fontSize: 13, fontWeight: 800, flex: '0 0 auto' }}>
-          Devam <ChevronRight size={16} />
+          {tt("Devam")} <ChevronRight size={16} />
         </span>
         <button
           type="button"
-          aria-label="Kaldığın yer kartını kapat"
+          aria-label={tt("Kaldığın yer kartını kapat")}
           onClick={(e) => { e.stopPropagation(); onKapat(); }}
           style={{ position: 'absolute', top: -8, right: -6, width: 22, height: 22, borderRadius: 11, border: `1px solid ${theme.cardBorder}`, background: theme.isDark ? '#16241C' : '#fff', color: theme.textSecondary, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, cursor: 'pointer' }}
         >
@@ -212,6 +214,7 @@ function Secili({ bicim, ...p }) {
 }
 
 export default function MuhurMenu({ tabs, pathname, search, navigate, theme, kapali, setKapali }) {
+  const tt = useTx();
   const [kayit, setKayit] = useState(null);
   const bicim = useMenuBicimi();
   const [yelpazeAcik, setYelpazeAcik] = useState(false);
@@ -237,7 +240,7 @@ export default function MuhurMenu({ tabs, pathname, search, navigate, theme, kap
     <nav
       className="md:hidden"
       data-testid="bottom-nav"
-      aria-label="Ana menü"
+      aria-label={tt("Ana menü")}
       style={{ position: 'fixed', insetInline: 0, bottom: 'max(10px, env(safe-area-inset-bottom))', zIndex: yelpaze && yelpazeAcik ? 120 : 50, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, pointerEvents: 'none' }}
     >
       <AnimatePresence>

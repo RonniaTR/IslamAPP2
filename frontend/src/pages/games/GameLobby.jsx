@@ -1,3 +1,4 @@
+import { useTx, yerel } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Play, Trophy, Crown, Medal } from 'lucide-react';
@@ -8,6 +9,7 @@ import { Play, Trophy, Crown, Medal } from 'lucide-react';
  * Kazanılacak Ödüller, mini liderlik, "Oyuna Başla".
  */
 export default function GameLobby({ game, meta = {}, leaderboard = [], theme, onStart }) {
+  const tt = useTx();
   const stats = [
     { label: 'En İyi Skorun', val: meta.best || 0 },
     { label: 'Son Skorun', val: meta.last || 0 },
@@ -38,7 +40,7 @@ export default function GameLobby({ game, meta = {}, leaderboard = [], theme, on
         <div className="grid grid-cols-3 gap-2 mt-5 relative">
           {stats.map((s, i) => (
             <div key={i} className="rounded-xl py-2.5 px-1" style={{ background: `${theme.bg}80`, border: `1px solid ${theme.cardBorder}` }}>
-              <p className="text-lg font-black tabular-nums" style={{ color: theme.textPrimary }}>{s.val.toLocaleString('tr-TR')}</p>
+              <p className="text-lg font-black tabular-nums" style={{ color: theme.textPrimary }}>{s.val.toLocaleString(yerel())}</p>
               <p className="text-[8px] uppercase tracking-wide mt-0.5" style={{ color: theme.textSecondary }}>{s.label}</p>
             </div>
           ))}
@@ -48,7 +50,7 @@ export default function GameLobby({ game, meta = {}, leaderboard = [], theme, on
       {/* Kazanılacak Ödüller */}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 }}
         className="rounded-2xl p-4 mb-4" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
-        <p className="text-xs font-black mb-3" style={{ color: theme.textPrimary }}>Kazanılacak Ödüller</p>
+        <p className="text-xs font-black mb-3" style={{ color: theme.textPrimary }}>{tt("Kazanılacak Ödüller")}</p>
         <div className="grid grid-cols-3 gap-2">
           {rewards.map((r, i) => (
             <div key={i} className="rounded-xl py-3 px-1 text-center" style={{ background: `${game.color}0c`, border: `1px solid ${game.color}30` }}>
@@ -64,14 +66,14 @@ export default function GameLobby({ game, meta = {}, leaderboard = [], theme, on
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
           className="rounded-2xl p-4 mb-5" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
           <p className="text-xs font-black mb-2.5 flex items-center gap-1.5" style={{ color: theme.textPrimary }}>
-            <Trophy size={13} style={{ color: theme.gold }} /> Liderlik Tablosu
+            <Trophy size={13} style={{ color: theme.gold }} /> {tt("Liderlik Tablosu")}
           </p>
           <div className="space-y-1.5">
             {leaderboard.slice(0, 3).map((e, i) => (
               <div key={e.user_id || i} className="flex items-center gap-2.5">
                 {i === 0 ? <Crown size={14} style={{ color: theme.gold }} /> : <Medal size={14} style={{ color: i === 1 ? '#C0C0C0' : '#CD7F32' }} />}
                 <span className="flex-1 text-xs font-bold truncate" style={{ color: theme.textPrimary }}>{e.username || 'Anonim'}</span>
-                <span className="text-xs font-black tabular-nums" style={{ color: theme.gold }}>{(e.total_points ?? e.points ?? 0).toLocaleString('tr-TR')}</span>
+                <span className="text-xs font-black tabular-nums" style={{ color: theme.gold }}>{(e.total_points ?? e.points ?? 0).toLocaleString(yerel())}</span>
               </div>
             ))}
           </div>
@@ -83,7 +85,7 @@ export default function GameLobby({ game, meta = {}, leaderboard = [], theme, on
         onClick={onStart} whileTap={{ scale: 0.97 }}
         className="w-full py-4 rounded-2xl font-black text-base flex items-center justify-center gap-2 mb-3"
         style={{ background: theme.primaryGradient || `linear-gradient(135deg, ${theme.primary}, ${theme.primaryLight || theme.primary})`, color: '#fff', boxShadow: `0 8px 30px ${theme.primary}40` }}>
-        <Play size={18} fill="#fff" /> Oyuna Başla
+        <Play size={18} fill="#fff" /> {tt("Oyuna Başla")}
       </motion.button>
     </div>
   );

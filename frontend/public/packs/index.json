@@ -13,5 +13,15 @@
   "bytes": 1909991,
   "version": "1.0.0",
   "name": "turkish_mokhtasar"
+ },
+ "hadis_tr": {
+  "bytes": 6163593,
+  "version": "2026-11-29",
+  "name": "HadeethEnc.com (tr)"
+ },
+ "hadis_en": {
+  "bytes": 5861889,
+  "version": "2026-11-29",
+  "name": "HadeethEnc.com (en)"
  }
 }

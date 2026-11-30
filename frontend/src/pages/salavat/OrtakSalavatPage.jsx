@@ -1,3 +1,4 @@
+import { useTx, yerel } from '../../i18n';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -14,7 +15,7 @@ import {
 const ZEMIN = 'radial-gradient(120% 80% at 50% 0%, #14523F 0%, #08241B 55%, #04130E 100%)';
 const ALTIN = '#D8B76A';
 const KREM = '#F4EFE3';
-const SAY = (n) => n.toLocaleString('tr-TR');
+const SAY = (n) => n.toLocaleString(yerel());
 
 const SALAVATLAR = [
   {
@@ -67,6 +68,7 @@ function Silsile({ oran }) {
 }
 
 function Muhur({ oran, toplam }) {
+  const tt = useTx();
   const R = 118; const C = 2 * Math.PI * R;
   return (
     <div style={{ position: 'relative', width: 280, height: 280 }}>
@@ -90,18 +92,19 @@ function Muhur({ oran, toplam }) {
         </motion.g>
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-        <span style={{ fontSize: 11, letterSpacing: 2.2, color: ALTIN, fontWeight: 800 }}>BUGÜN</span>
+        <span style={{ fontSize: 11, letterSpacing: 2.2, color: ALTIN, fontWeight: 800 }}>{tt("BUGÜN")}</span>
         <motion.span key={Math.floor(toplam / 10)} initial={{ scale: 1.06 }} animate={{ scale: 1 }}
           style={{ fontFamily: '"Fraunces", serif', fontSize: 40, fontWeight: 800, color: KREM, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
           {SAY(toplam)}
         </motion.span>
-        <span style={{ fontSize: 12.5, color: 'rgba(244,239,227,0.7)', fontVariantNumeric: 'tabular-nums' }}>hedef {SAY(GUNLUK_HEDEF)}</span>
+        <span style={{ fontSize: 12.5, color: 'rgba(244,239,227,0.7)', fontVariantNumeric: 'tabular-nums' }}>{tt("hedef")} {SAY(GUNLUK_HEDEF)}</span>
       </div>
     </div>
   );
 }
 
 export default function OrtakSalavatPage() {
+  const tt = useTx();
   const navigate = useNavigate();
   const gun = bugunAnahtari();
   const [uzak, setUzak] = useState(0);          // sunucudaki toplam
@@ -145,13 +148,13 @@ export default function OrtakSalavatPage() {
   return (
     <div data-testid="ortak-salavat" style={{ minHeight: '100vh', background: ZEMIN, color: KREM, paddingBottom: 120, display: 'flex', flexDirection: 'column' }}>
       <header style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 16px 0' }}>
-        <button type="button" onClick={() => navigate(-1)} aria-label="Geri"
+        <button type="button" onClick={() => navigate(-1)} aria-label={tt("Geri")}
           style={{ width: 44, height: 44, borderRadius: 22, border: '1px solid rgba(216,183,106,0.35)', background: 'rgba(255,255,255,0.05)', color: KREM, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <ChevronLeft size={22} />
         </button>
         <div>
-          <h1 style={{ margin: 0, fontFamily: '"Fraunces", serif', fontSize: 24, fontWeight: 800 }}>Salavât Silsilesi</h1>
-          <p style={{ margin: 0, fontSize: 13, color: 'rgba(244,239,227,0.65)' }}>Bugün hep birlikte · halka halka</p>
+          <h1 style={{ margin: 0, fontFamily: '"Fraunces", serif', fontSize: 24, fontWeight: 800 }}>{tt("Salavât Silsilesi")}</h1>
+          <p style={{ margin: 0, fontSize: 13, color: 'rgba(244,239,227,0.65)' }}>{tt("Bugün hep birlikte · halka halka")}</p>
         </div>
       </header>
 
@@ -159,14 +162,14 @@ export default function OrtakSalavatPage() {
       <div style={{ margin: '0 20px' }}>
         <Silsile oran={oran} />
         <p style={{ margin: '6px 0 0', textAlign: 'center', fontSize: 12, color: 'rgba(244,239,227,0.65)' }}>
-          {Math.min(HALKA, Math.floor(oran * HALKA))} / {HALKA} halka · her halka {SAY(Math.round(GUNLUK_HEDEF / HALKA))} salavat
+          {Math.min(HALKA, Math.floor(oran * HALKA))} / {HALKA} {tt("halka · her halka")} {SAY(Math.round(GUNLUK_HEDEF / HALKA))} {tt("salavat")}
         </p>
       </div>
 
       <AnimatePresence>
         {oran >= 1 && (
           <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} style={{ textAlign: 'center', margin: '0 20px 6px', color: ALTIN, fontWeight: 800 }}>
-            Bugünün hedefi tamamlandı. Elhamdülillah; salavat sürüyor.
+            {tt("Bugünün hedefi tamamlandı. Elhamdülillah; salavat sürüyor.")}
           </motion.p>
         )}
       </AnimatePresence>
@@ -193,12 +196,12 @@ export default function OrtakSalavatPage() {
         <p style={{ margin: 0, fontSize: 12.5, color: 'rgba(244,239,227,0.7)' }}>{aktifSalavat.mana}</p>
       </div>
 
-      <motion.button type="button" data-testid="salavat-dokun" onClick={dokun} whileTap={{ scale: 0.97 }} aria-label="Salavat getir"
+      <motion.button type="button" data-testid="salavat-dokun" onClick={dokun} whileTap={{ scale: 0.97 }} aria-label={tt("Salavat getir")}
         style={{ position: 'relative', overflow: 'hidden', margin: '16px 20px 0', minHeight: 150, borderRadius: '90px 90px 26px 26px', cursor: 'pointer',
           background: 'linear-gradient(180deg, rgba(216,183,106,0.22), rgba(216,183,106,0.08))', border: `1.5px solid ${ALTIN}`, color: KREM,
           display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, WebkitTapHighlightColor: 'transparent' }}>
-        <span style={{ fontFamily: '"Fraunces", serif', fontSize: 22, fontWeight: 800 }}>Dokun, salavat getir</span>
-        <span style={{ fontSize: 13, color: 'rgba(244,239,227,0.7)' }}>Her dokunuş silsileye bir salavat</span>
+        <span style={{ fontFamily: '"Fraunces", serif', fontSize: 22, fontWeight: 800 }}>{tt("Dokun, salavat getir")}</span>
+        <span style={{ fontSize: 13, color: 'rgba(244,239,227,0.7)' }}>{tt("Her dokunuş silsileye bir salavat")}</span>
         <AnimatePresence>
           {kivilcim.map((s) => (
             <motion.span key={s.id} aria-hidden initial={{ opacity: 1, y: 0, scale: 0.8 }} animate={{ opacity: 0, y: -60, scale: 1.2 }} exit={{ opacity: 0 }} transition={{ duration: 0.85 }}
@@ -220,16 +223,16 @@ export default function OrtakSalavatPage() {
 
       {(hata || bekleyenVar()) && (
         <p style={{ margin: '12px 20px 0', display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'center', fontSize: 12.5, color: 'rgba(244,239,227,0.7)' }}>
-          <WifiOff size={14} aria-hidden /> Bağlantı yoksa katkın cihazında bekler, internet gelince eklenir.
+          <WifiOff size={14} aria-hidden /> {tt("Bağlantı yoksa katkın cihazında bekler, internet gelince eklenir.")}
         </p>
       )}
 
       <blockquote style={{ margin: '18px 24px 0', padding: '0 0 0 12px', borderInlineStart: `2px solid ${ALTIN}`, fontSize: 13.5, lineHeight: 1.55, color: 'rgba(244,239,227,0.82)' }}>
-        "Kim bana bir salavat getirirse, Allah da ona on rahmet eder."
-        <footer style={{ marginTop: 4, fontSize: 11.5, color: ALTIN }}>Müslim, Salât 70 (408)</footer>
+        {tt("\"Kim bana bir salavat getirirse, Allah da ona on rahmet eder.\"")}
+        <footer style={{ marginTop: 4, fontSize: 11.5, color: ALTIN }}>{tt("Müslim, Salât 70 (408)")}</footer>
       </blockquote>
       <p style={{ margin: '12px 24px 0', fontSize: 11.5, color: 'rgba(244,239,227,0.5)', lineHeight: 1.5 }}>
-        Silsile, Osmanlıcada birbirine halka halka bağlanan zincir demektir; burada herkesin salavatı aynı zincire eklenir. Sayı bir yarış değildir: kimin ne kadar getirdiği kimseye görünmez, sıralama yoktur. Sunucuya yalnız sayı gider; kimlik ve konum gitmez.
+        {tt("Silsile, Osmanlıcada birbirine halka halka bağlanan zincir demektir; burada herkesin salavatı aynı zincire eklenir. Sayı bir yarış değildir: kimin ne kadar getirdiği kimseye görünmez, sıralama yoktur. Sunucuya yalnız sayı gider; kimlik ve konum gitmez.")}
       </p>
     </div>
   );

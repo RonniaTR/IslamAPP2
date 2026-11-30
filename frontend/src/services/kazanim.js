@@ -90,6 +90,7 @@ function kazanimBirlestir(yerel, uzak) {
   if (!uzak || !uzak.alanlar) return yerel;
   const birlesik = {
     ilk: (!yerel.ilk || (uzak.ilk && uzak.ilk < yerel.ilk)) ? uzak.ilk : yerel.ilk,
+    odul: Math.max(Number(yerel.odul || 0), Number(uzak.odul || 0)),
     alanlar: { ...yerel.alanlar },
     gunler: { ...yerel.gunler },
   };
@@ -147,6 +148,17 @@ export function puanEkle(alan, puan, d = new Date()) {
   v.gunler[g][alan] = (v.gunler[g][alan] || 0) + puan;
   yaz(v); bildir();
 }
+
+// ---- Ödül Puanı (Ödül Köşesi'nde reklam izleyerek) ----
+// Sevap Points'e KARIŞMAZ: reklam izlemek "sevap" diye sayılmaz. Ama kitap/mecmua kilitlerinde
+// ERİŞİM PUANI = Sevap Points + Ödül Puanı kullanılır. İkisi de hiç azalmaz (kilit açmak puan harcatmaz).
+export function odulPuaniEkle(puan) {
+  if (!puan || puan <= 0) return;
+  const v = oku();
+  v.odul = Math.round((Number(v.odul || 0) + puan) * 10) / 10;
+  yaz(v); bildir();
+}
+export function odulPuani() { return Math.round(Number(oku().odul || 0)); }
 
 /** Uygulama açıldığında: bugünü çeteleye işler (puansız giriş). */
 export function gunuIsaretle() {

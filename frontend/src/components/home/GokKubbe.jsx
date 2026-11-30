@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useTx } from '../../i18n';
+import { useTx, yerel } from '../../i18n';
 import { usePrayerTimes } from '../../hooks/usePrayerTimes';
 import { toHijri } from '../../services/islamicCalendar';
 
@@ -191,7 +191,7 @@ export default function GokKubbe() {
           <span style={{ fontFamily: 'var(--font-heading)', fontSize: 72, fontWeight: 600, lineHeight: 0.9, letterSpacing: -2 }}>{h.d || ''}</span>
           <span style={{ display: 'flex', flexDirection: 'column', paddingBottom: 6 }}>
             <span style={{ fontFamily: 'var(--font-heading)', fontSize: 24, fontWeight: 600, lineHeight: 1.1 }}>{tt(HICRI_AY[(h.m || 1) - 1])}</span>
-            <span style={{ fontSize: 13, opacity: 0.78 }}>{h.y} · {now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</span>
+            <span style={{ fontSize: 13, opacity: 0.78 }}>{h.y} · {now.toLocaleDateString(yerel(), { day: 'numeric', month: 'long', weekday: 'long' })}</span>
           </span>
         </div>
       </div>
@@ -214,7 +214,7 @@ export default function GokKubbe() {
           return (
             <motion.p key={secili} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
               style={{ position: 'relative', zIndex: 1, margin: '-124px 16px 96px', padding: '8px 12px', borderRadius: 14, fontSize: 12.5, lineHeight: 1.45, background: dark ? 'rgba(7,11,28,0.55)' : 'rgba(255,255,255,0.55)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}>
-              <b>{d.tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' })}</b>
+              <b>{d.tarih.toLocaleDateString(yerel(), { day: 'numeric', month: 'long', weekday: 'long' })}</b>
               {' · '}
               {d.future ? tt('Henüz gelmedi.') : isaretli.length ? `${isaretli.join(', ')} ${tt('işaretli')}` : tt('İşaret yok; bu senin defterin, puan yok.')}
             </motion.p>

@@ -1,0 +1,154 @@
+{
+  "rotalar": {
+    "rotaSayisi": 121,
+    "baglantiSayisi": 224,
+    "kirik": []
+  },
+  "ceviri": {
+    "ttAnahtar": 1662,
+    "enSozluk": 2947,
+    "arSozluk": 2587,
+    "enEksikSayi": 11,
+    "arEksikSayi": 11,
+    "enEksik": [
+      {
+        "k": "\\\" rozeti + 200 bonus XP!",
+        "f": "pages\\games\\AdventureMode.jsx"
+      },
+      {
+        "k": "\\\" rozeti kazanıldı!",
+        "f": "pages\\games\\BossBattle.jsx"
+      },
+      {
+        "k": "\\\" rozeti kazanıldı! (+",
+        "f": "pages\\games\\StoryMode.jsx"
+      },
+      {
+        "k": "Kur'an bir fen kitabı değil, hidayet kitabıdır. Ancak 14 asır önce inen ayetlerdeki işaretlerin bugünkü bilgiyle örtüşmesi, \\\"Düşünmüyorlar mı?\\\" çağrısının bir karşılığıdır. Her kartta ayet, meal ve modern bilgi birlikte sunulur.",
+        "f": "pages\\HazinePage.js"
+      },
+      {
+        "k": "\\\"Bu cevabı bildir\\\" ile gönderdiğin soru-cevap",
+        "f": "pages\\legal\\GizlilikPage.jsx"
+      },
+      {
+        "k": "Kandil gecesi \\\"ışık yak\\\" sayacı",
+        "f": "pages\\legal\\GizlilikPage.jsx"
+      },
+      {
+        "k": "aynı işlemi web'de yapabilirsin. Silme geri alınamaz; profilin, puanın, geçmişin, yer imlerin, hedeflerin ve yol yedeğin silinir. Telefonundaki veriler için uygulamayı kaldırman ya da aynı ekrandaki \\\"cihazdaki verileri de sil\\\" seçeneği yeterlidir.",
+        "f": "pages\\legal\\GizlilikPage.jsx"
+      },
+      {
+        "k": "Kaynak: Edirne II. Bayezid Darüşşifası (1488) mimari düzeni; TDV İslâm Ansiklopedisi, \\\"Bîmâristan\\\".",
+        "f": "pages\\musluman\\infografik.jsx"
+      },
+      {
+        "k": "Kaynak: TDV İslâm Ansiklopedisi, \\\"Kuş Evleri\\\" maddesi.",
+        "f": "pages\\musluman\\infografik.jsx"
+      },
+      {
+        "k": "Bilim tarihi bilgileri kaynaklarıyla; âyetlere \\\"bilimsel mucize\\\" yüklenmez.",
+        "f": "pages\\musluman\\MuslumanOlmakPage.jsx"
+      },
+      {
+        "k": "\\\"Kim bana bir salavat getirirse, Allah da ona on rahmet eder.\\\"",
+        "f": "pages\\salavat\\OrtakSalavatPage.jsx"
+      }
+    ],
+    "duzMetinSayi": 41,
+    "duzMetinDosya": [
+      [
+        "pages\\oda\\OdaPage.jsx",
+        26
+      ],
+      [
+        "pages\\admin\\CeviriMasasi.jsx",
+        11
+      ],
+      [
+        "components\\ErrorBoundary.js",
+        3
+      ],
+      [
+        "pages\\games\\questionPool.js",
+        1
+      ]
+    ]
+  },
+  "kuran": {
+    "refSayi": 27,
+    "refHata": [],
+    "harekeliArapcaDosya": [
+      [
+        "data\\kuran\\ayetler.generated.js",
+        80
+      ],
+      [
+        "data\\zikirDua.js",
+        23
+      ],
+      [
+        "data\\returnPath.js",
+        20
+      ],
+      [
+        "data\\donusPerde.js",
+        15
+      ],
+      [
+        "data\\dailyHadith.js",
+        11
+      ],
+      [
+        "data\\donusTemeller.js",
+        7
+      ],
+      [
+        "data\\nurHazine.js",
+        4
+      ],
+      [
+        "pages\\salavat\\OrtakSalavatPage.jsx",
+        2
+      ],
+      [
+        "services\\pathEngine.js",
+        2
+      ],
+      [
+        "i18n\\ar.js",
+        1
+      ]
+    ]
+  },
+  "hadis": {
+    "sayi": 500,
+    "alanlar": [
+      "id",
+      "arabic",
+      "turkish",
+      "english",
+      "source",
+      "book",
+      "bookTr",
+      "number",
+      "narrator",
+      "grade",
+      "category",
+      "categoryId",
+      "theme",
+      "authenticity",
+      "explanation"
+    ],
+    "eksikNumara": 0,
+    "eksikKaynak": 0,
+    "dereceAlani": "grade",
+    "kaynakDagilimi": [
+      [
+        "Sahih al-Bukhari",
+        500
+      ]
+    ]
+  }
+}

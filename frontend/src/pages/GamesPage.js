@@ -1,3 +1,4 @@
+import { useTx, yerel } from '../i18n';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -124,6 +125,7 @@ function pickDailyQuestion(dateKey) {
 }
 
 function DailyQuestion({ theme, onXP, onEvent }) {
+  const tt = useTx();
   const dateKey = todayKey();
   const q = useMemo(() => pickDailyQuestion(dateKey), [dateKey]);
   const [answered, setAnswered] = useState(() => load(`dq_${dateKey}`, null));
@@ -155,9 +157,9 @@ function DailyQuestion({ theme, onXP, onEvent }) {
       style={{ background: `linear-gradient(150deg, ${theme.primary}14, ${theme.cardBg})`, border: `1.5px solid ${theme.cardBorder}` }}>
       <div className="flex items-center justify-between mb-2">
         <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: accentColor }}>
-          📌 Günün Sorusu · +30 XP
+          {tt("📌 Günün Sorusu · +30 XP")}
         </p>
-        {streak > 0 && <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: `${theme.gold}22`, color: theme.gold }}>🔁 {streak} gün</span>}
+        {streak > 0 && <span className="text-[9px] font-black px-2 py-0.5 rounded-full" style={{ background: `${theme.gold}22`, color: theme.gold }}>🔁 {streak} {tt("gün")}</span>}
       </div>
       <p className="text-sm font-bold mb-3" style={{ color: theme.textPrimary }}>{q.question}</p>
       <div className="grid grid-cols-2 gap-2">
@@ -199,6 +201,7 @@ function LeagueEmblem({ color, size = 52 }) {
 }
 
 export default function GamesPage() {
+  const tt = useTx();
   const { user } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
@@ -472,7 +475,7 @@ export default function GamesPage() {
             <Confetti count={28} />
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.22em] mb-3"
               style={{ background: 'rgba(212, 175, 55, 0.22)', border: '1px solid rgba(180, 134, 24, 0.4)', color: '#7A5608' }}>
-              ✨ Yeni Seviye Rozeti ✨
+              {tt("✨ Yeni Seviye Rozeti ✨")}
             </div>
             <motion.div
               initial={{ scale: 0, rotate: -15 }}
@@ -485,18 +488,18 @@ export default function GamesPage() {
                 boxShadow: '0 10px 26px rgba(13, 92, 47, 0.35), inset 0 0 14px rgba(212, 175, 55, 0.3)',
                 color: '#FFE89E',
               }}>
-              <span className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: '#E2BC5B' }}>SEVİYE</span>
+              <span className="text-[10px] font-extrabold uppercase tracking-widest" style={{ color: '#E2BC5B' }}>{tt("SEVİYE")}</span>
               <span className="text-4xl font-black leading-none" style={{ color: '#FFFDF5' }}>{levelUp}</span>
             </motion.div>
             <h2 className="text-[26px] font-black leading-tight" style={{ fontFamily: 'Playfair Display, Georgia, serif', color: '#0F291E' }}>
-              {levelUp}. Seviye · {LEVEL_TITLES[Math.min(levelUp - 1, LEVEL_TITLES.length - 1)]}
+              {levelUp}{tt(". Seviye ·")} {LEVEL_TITLES[Math.min(levelUp - 1, LEVEL_TITLES.length - 1)]}
             </h2>
             <p className="text-[13px] font-semibold mt-1.5" style={{ color: '#4A3B22' }}>
-              İlim yolculuğunda yeni bir mertebeye ulaştın! 🌙
+              {tt("İlim yolculuğunda yeni bir mertebeye ulaştın! 🌙")}
             </p>
             <div className="mt-4 inline-flex items-center justify-center px-4 py-1.5 rounded-full text-[11px] font-extrabold"
               style={{ background: '#0D5C2F', color: '#FFFDF7' }}>
-              Devam etmek için dokun
+              {tt("Devam etmek için dokun")}
             </div>
             {/* 2.8 saniyelik otomatik kapanış çubuğu */}
             <div className="absolute bottom-0 left-0 right-0 h-1.5" style={{ background: 'rgba(212, 175, 55, 0.25)' }}>
@@ -526,19 +529,19 @@ export default function GamesPage() {
               <motion.div key={f.id} initial={{ opacity: 0, y: 10, scale: 0.8 }} animate={{ opacity: 1, y: -30, scale: 1 }} exit={{ opacity: 0, y: -60 }}
                 transition={{ duration: 1.2 }} className="px-4 py-1.5 rounded-full font-black text-sm shadow-lg whitespace-nowrap"
                 style={{ background: f.bonus ? 'linear-gradient(135deg, #F59E0B, #EF4444)' : theme.gold, color: f.bonus ? '#fff' : theme.bg }}>
-                +{f.amount} XP {f.bonus ? '🔥 2x' : '⚡'}
+                +{f.amount} {tt("XP")} {f.bonus ? '🔥 2x' : '⚡'}
               </motion.div>
             ))}
           </AnimatePresence>
         </div>
         <div className="px-5 pt-6 pb-4 flex items-center gap-2">
           <button onClick={() => (inPlay ? endPlay(active) : (setActive(null), setStage(lobbyFrom.current)))}
-            className="p-2 -ms-2 rounded-xl active:scale-90" aria-label="Geri">
+            className="p-2 -ms-2 rounded-xl active:scale-90" aria-label={tt("Geri")}>
             <ArrowLeft size={20} style={{ color: theme.gold }} />
           </button>
           <h1 className="text-xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{activeGame.title}</h1>
           {dailyGameId === activeGame.id && (
-            <span className="ms-auto text-[10px] font-black px-2.5 py-1 rounded-full" style={{ background: '#F59E0B22', color: '#F59E0B', border: '1px solid #F59E0B55' }}>🔥 2x XP</span>
+            <span className="ms-auto text-[10px] font-black px-2.5 py-1 rounded-full" style={{ background: '#F59E0B22', color: '#F59E0B', border: '1px solid #F59E0B55' }}>{tt("🔥 2x XP")}</span>
           )}
         </div>
         {inPlay
@@ -558,7 +561,7 @@ export default function GamesPage() {
           <motion.div key={f.id} initial={{ opacity: 0, y: 10, scale: 0.8 }} animate={{ opacity: 1, y: -30, scale: 1 }} exit={{ opacity: 0, y: -60 }}
             transition={{ duration: 1.2 }} className="px-4 py-1.5 rounded-full font-black text-sm shadow-lg whitespace-nowrap"
             style={{ background: f.bonus ? 'linear-gradient(135deg, #F59E0B, #EF4444)' : theme.gold, color: f.bonus ? '#fff' : theme.bg }}>
-            +{f.amount} XP {f.bonus ? '🔥 2x' : ''}
+            +{f.amount} {tt("XP")} {f.bonus ? '🔥 2x' : ''}
           </motion.div>
         ))}
       </AnimatePresence>
@@ -574,7 +577,7 @@ export default function GamesPage() {
       <div className="min-h-screen pb-28" style={{ background: theme.bg, color: theme.textPrimary }}>
         {levelUpOverlay}{xpBar}
         <div style={{ maxWidth: 560, margin: '0 auto', padding: '16px 18px 0' }}>
-          <button onClick={() => { setStage('hub'); setMod(null); }} aria-label="Geri" style={{ width: 44, height: 44, borderRadius: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', background: theme.surface, border: `1px solid ${theme.cardBorder}` }}>
+          <button onClick={() => { setStage('hub'); setMod(null); }} aria-label={tt("Geri")} style={{ width: 44, height: 44, borderRadius: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', background: theme.surface, border: `1px solid ${theme.cardBorder}` }}>
             <ArrowLeft size={20} style={{ color: theme.textPrimary }} />
           </button>
           <motion.div layoutId={`mod-${module.id}`} style={{ marginTop: 14, borderRadius: 30, overflow: 'hidden', position: 'relative', boxShadow: '0 22px 44px -22px rgba(8,10,25,0.8)' }}>
@@ -587,15 +590,15 @@ export default function GamesPage() {
           </motion.div>
           <p style={{ fontSize: 15, lineHeight: 1.6, color: theme.textSecondary, margin: '16px 2px' }}>{module.desc}</p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <motion.button type="button" whileTap={{ scale: 0.95 }} onClick={() => playModule(module)} style={{ ...goldBtn, minHeight: 58, fontSize: 17, flex: 1, justifyContent: 'center' }}>▶ Oyna</motion.button>
+            <motion.button type="button" whileTap={{ scale: 0.95 }} onClick={() => playModule(module)} style={{ ...goldBtn, minHeight: 58, fontSize: 17, flex: 1, justifyContent: 'center' }}>{tt("▶ Oyna")}</motion.button>
             <div style={{ textAlign: 'end' }}>
-              <p style={{ fontSize: 11, color: theme.textSecondary, margin: 0 }}>En iyi</p>
+              <p style={{ fontSize: 11, color: theme.textSecondary, margin: 0 }}>{tt("En iyi")}</p>
               <p style={{ ...serif, fontSize: 22, margin: 0, color: theme.gold }}>{best}</p>
             </div>
           </div>
           <p style={{ fontSize: 12, color: theme.textMuted, margin: '8px 2px 0' }}>{plays ? `${plays} kez oynadın` : 'Henüz oynamadın'}</p>
 
-          <h2 style={{ ...serif, fontSize: 22, margin: '28px 2px 12px' }}>Turlar</h2>
+          <h2 style={{ ...serif, fontSize: 22, margin: '28px 2px 12px' }}>{tt("Turlar")}</h2>
           <div className="stagger" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {module.rounds.map((id) => {
               const g = modeOf(id);
@@ -650,11 +653,11 @@ export default function GamesPage() {
         )}
         <div style={{ position: 'relative', maxWidth: 560, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.4, color: headerAccent }}>BİLGİ MEYDANI</span>
+            <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.4, color: headerAccent }}>{tt("BİLGİ MEYDANI")}</span>
             <button type="button" onClick={() => { const v = !sfxOn; setSfxOn(v); setSfxEnabled(v); }} aria-label={sfxOn ? 'Sesi kapat' : 'Sesi aç'}
               style={{ minHeight: 34, padding: '0 12px', borderRadius: 17, background: theme.cardBg, border: `1px solid ${theme.cardBorder}`, color: theme.textPrimary, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{sfxOn ? '♪ Ses açık' : '♪ Ses kapalı'}</button>
           </div>
-          <h1 style={{ ...serif, fontSize: 34, margin: '10px 0 16px', lineHeight: 1.1, color: theme.textPrimary }}>Bil, yüksel,<br />ışığını yak.</h1>
+          <h1 style={{ ...serif, fontSize: 34, margin: '10px 0 16px', lineHeight: 1.1, color: theme.textPrimary }}>{tt("Bil, yüksel,")}<br />{tt("ışığını yak.")}</h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <div style={{ position: 'relative', width: 64, height: 64, flexShrink: 0 }}>
               <svg width="64" height="64" viewBox="0 0 64 64" style={{ transform: 'rotate(-90deg)' }} aria-hidden>
@@ -665,8 +668,8 @@ export default function GamesPage() {
               <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...serif, fontSize: 24, color: theme.textPrimary }}>{initial}</span>
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: theme.textPrimary }}>{levelTitle} · {lvl}. seviye</p>
-              <p style={{ margin: '2px 0 0', fontSize: 13, color: theme.textSecondary }}>{totalXP.toLocaleString('tr-TR')} / {next.toLocaleString('tr-TR')} XP</p>
+              <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: theme.textPrimary }}>{levelTitle} · {lvl}{tt(". seviye")}</p>
+              <p style={{ margin: '2px 0 0', fontSize: 13, color: theme.textSecondary }}>{totalXP.toLocaleString(yerel())} / {next.toLocaleString(yerel())} {tt("XP")}</p>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <LeagueEmblem color={league.cur.color} size={40} />
@@ -682,7 +685,7 @@ export default function GamesPage() {
             ))}
           </div>
           {week.xp >= WEEK_GOAL && !week.claimed && (
-            <button type="button" onClick={claimWeek} style={{ ...goldBtn, marginTop: 12, width: '100%', justifyContent: 'center' }}>Haftalık ödülü al · +{WEEK_BONUS} XP</button>
+            <button type="button" onClick={claimWeek} style={{ ...goldBtn, marginTop: 12, width: '100%', justifyContent: 'center' }}>{tt("Haftalık ödülü al · +")}{WEEK_BONUS} {tt("XP")}</button>
           )}
         </div>
       </header>
@@ -692,7 +695,7 @@ export default function GamesPage() {
           <motion.button type="button" whileTap={{ scale: 0.97 }} onClick={() => openGame(dailyGame)}
             style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px 12px 12px', borderRadius: 999, background: theme.surface, border: `1px solid ${theme.gold}55`, textAlign: 'start', color: theme.textPrimary }}>
             <motion.span animate={{ rotate: [0, -10, 10, 0] }} transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 2 }} style={{ width: 40, height: 40, borderRadius: 20, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `${theme.gold}22`, fontSize: 20 }}>{dailyGame.emoji}</motion.span>
-            <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: 1.4, color: theme.gold }}>GÜNÜN OYUNU · 2x XP</span><span style={{ fontWeight: 700 }}>{dailyGame.title}</span><span style={{ color: theme.textSecondary }}> · {dailyMod.title}</span></span>
+            <span style={{ flex: 1 }}><span style={{ display: 'block', fontSize: 11, fontWeight: 800, letterSpacing: 1.4, color: theme.gold }}>{tt("GÜNÜN OYUNU · 2x XP")}</span><span style={{ fontWeight: 700 }}>{dailyGame.title}</span><span style={{ color: theme.textSecondary }}> · {dailyMod.title}</span></span>
             <ChevronRight size={18} style={{ color: theme.textMuted }} />
           </motion.button>
         )}
@@ -717,17 +720,17 @@ export default function GamesPage() {
                 <h2 style={{ ...serif, fontSize: i === 0 ? 26 : 22, margin: '2px 0 4px', lineHeight: 1.15, color: theme.textPrimary }}>{m.title}</h2>
                 <p style={{ margin: 0, fontSize: 12.5, color: theme.textSecondary, lineHeight: 1.4 }}>{m.desc}</p>
               </div>
-              <motion.button type="button" whileTap={{ scale: 0.93 }} onClick={() => playModule(m)} style={{ ...goldBtn, minHeight: 46, padding: '0 20px', flexShrink: 0 }}>▶ Oyna</motion.button>
+              <motion.button type="button" whileTap={{ scale: 0.93 }} onClick={() => playModule(m)} style={{ ...goldBtn, minHeight: 46, padding: '0 20px', flexShrink: 0 }}>{tt("▶ Oyna")}</motion.button>
             </div>
           </motion.article>
         ))}
 
-        <h2 style={{ ...serif, fontSize: 24, margin: '12px 2px 0' }}>Günün sorusu</h2>
+        <h2 style={{ ...serif, fontSize: 24, margin: '12px 2px 0' }}>{tt("Günün sorusu")}</h2>
         <DailyQuestion theme={theme} onXP={handleXP} onEvent={handleEvent} />
 
         {/* GÖREVLER + SANDIKLAR */}
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '12px 2px 0' }}>
-          <h2 style={{ ...serif, fontSize: 24, margin: 0 }}>Bugünün görevleri</h2>
+          <h2 style={{ ...serif, fontSize: 24, margin: 0 }}>{tt("Bugünün görevleri")}</h2>
           <span style={{ fontSize: 12, color: theme.textSecondary, fontVariantNumeric: 'tabular-nums' }}>{midnight}</span>
         </div>
         <div style={{ borderRadius: 24, background: theme.cardBg, border: `1px solid ${theme.cardBorder}`, padding: '6px 14px' }}>
@@ -756,16 +759,16 @@ export default function GamesPage() {
               <div key={c.id} style={{ borderRadius: 22, padding: '14px 8px', textAlign: 'center', background: theme.cardBg, border: `1px solid ${ready && !claimed ? c.color : theme.cardBorder}` }}>
                 <motion.div animate={ready && !claimed ? { rotate: [-5, 5, -5], y: [0, -3, 0] } : {}} transition={{ duration: 0.9, repeat: Infinity }} style={{ fontSize: 28 }}>{claimed ? '📭' : '🎁'}</motion.div>
                 <p style={{ fontSize: 12, fontWeight: 700, color: c.color, margin: '4px 0 2px' }}>{c.name}</p>
-                {claimed ? <p style={{ fontSize: 11, color: '#2F8F6B', margin: 0 }}>Alındı</p>
-                  : ready ? <button type="button" onClick={() => claimReward('chest', c.id, c.xp)} style={{ minHeight: 30, padding: '0 10px', borderRadius: 15, background: c.color, color: '#1A1205', fontSize: 11, fontWeight: 800 }}>+{c.xp} Aç</button>
-                    : <p style={{ fontSize: 11, color: theme.textSecondary, margin: 0 }}>{Math.min(daily.wins, c.need)}/{c.need} galibiyet</p>}
+                {claimed ? <p style={{ fontSize: 11, color: '#2F8F6B', margin: 0 }}>{tt("Alındı")}</p>
+                  : ready ? <button type="button" onClick={() => claimReward('chest', c.id, c.xp)} style={{ minHeight: 30, padding: '0 10px', borderRadius: 15, background: c.color, color: '#1A1205', fontSize: 11, fontWeight: 800 }}>+{c.xp} {tt("Aç")}</button>
+                    : <p style={{ fontSize: 11, color: theme.textSecondary, margin: 0 }}>{Math.min(daily.wins, c.need)}/{c.need} {tt("galibiyet")}</p>}
               </div>
             );
           })}
         </div>
 
         {/* NİŞANLAR */}
-        <h2 style={{ ...serif, fontSize: 24, margin: '12px 2px 0' }}>Nişanlar</h2>
+        <h2 style={{ ...serif, fontSize: 24, margin: '12px 2px 0' }}>{tt("Nişanlar")}</h2>
         <div className="scrollbar-hide" style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
           {ACHIEVEMENTS.map((a) => {
             const p = Math.min(100, Math.round((a.cur / a.max) * 100));
@@ -783,19 +786,19 @@ export default function GamesPage() {
         {/* SIRALAMA */}
         {leaderboard.length > 0 && (
           <>
-            <h2 style={{ ...serif, fontSize: 24, margin: '12px 2px 0' }}>Sıralama</h2>
+            <h2 style={{ ...serif, fontSize: 24, margin: '12px 2px 0' }}>{tt("Sıralama")}</h2>
             <div style={{ borderRadius: 24, background: theme.cardBg, border: `1px solid ${theme.cardBorder}`, padding: 8 }}>
               {leaderboard.map((e, k) => (
                 <div key={e.user_id || k} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 8px', borderRadius: 16, background: k === 0 ? `${theme.gold}12` : 'transparent' }}>
                   {k === 0 ? <Crown size={18} style={{ color: theme.gold }} /> : k < 3 ? <Medal size={18} style={{ color: k === 1 ? '#A8A8A8' : '#CD7F32' }} /> : <span style={{ width: 18, textAlign: 'center', fontSize: 12, color: theme.textMuted }}>{k + 1}</span>}
                   <span style={{ flex: 1, fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.username || 'Anonim'}</span>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: theme.gold, fontVariantNumeric: 'tabular-nums' }}>{(e.total_points ?? e.points ?? 0).toLocaleString('tr-TR')}</span>
+                  <span style={{ fontSize: 13, fontWeight: 800, color: theme.gold, fontVariantNumeric: 'tabular-nums' }}>{(e.total_points ?? e.points ?? 0).toLocaleString(yerel())}</span>
                 </div>
               ))}
             </div>
           </>
         )}
-        <button type="button" onClick={() => navigate('/leaderboard')} style={{ alignSelf: 'center', minHeight: 40, padding: '0 16px', color: theme.textSecondary, fontSize: 13 }}>Bütün sıralama ›</button>
+        <button type="button" onClick={() => navigate('/leaderboard')} style={{ alignSelf: 'center', minHeight: 40, padding: '0 16px', color: theme.textSecondary, fontSize: 13 }}>{tt("Bütün sıralama ›")}</button>
       </div>
     </div>
   );

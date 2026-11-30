@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { memo, useMemo, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Map, Award, Heart, Settings } from 'lucide-react';
@@ -104,6 +105,7 @@ const KidsNavTab = memo(function KidsNavTab({ icon: Icon, label, active, isCente
 const iconMap = { Home, Map, Award, Heart, Settings };
 
 export default memo(function KidsLayout({ children }) {
+  const tt = useTx();
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -141,17 +143,17 @@ export default memo(function KidsLayout({ children }) {
       <OfflineIndicator />
       {acilis && <KidsAcilis onDone={() => setAcilis(false)} />}
       {limitHit && (
-        <div role="dialog" aria-label="Bugünlük süre doldu" style={{ position: 'fixed', inset: 0, zIndex: 110, background: 'linear-gradient(180deg, #1D2B5A 0%, #3B4F8A 100%)', color: '#FFFFFF', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center', fontFamily: TYPOGRAPHY.fonts.kids }}>
+        <div role="dialog" aria-label={tt("Bugünlük süre doldu")} style={{ position: 'fixed', inset: 0, zIndex: 110, background: 'linear-gradient(180deg, #1D2B5A 0%, #3B4F8A 100%)', color: '#FFFFFF', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 28, textAlign: 'center', fontFamily: TYPOGRAPHY.fonts.kids }}>
           <div style={{ fontSize: 80 }}>🌙</div>
-          <h2 style={{ fontSize: 28, fontWeight: 900, margin: '12px 0 6px' }}>Bugünlük bu kadar!</h2>
-          <p style={{ fontSize: 18, fontWeight: 700, margin: 0, opacity: 0.9 }}>Harika çalıştın. Şimdi biraz dinlenme, oyun ve aile zamanı. Yarın yine buradayız!</p>
+          <h2 style={{ fontSize: 28, fontWeight: 900, margin: '12px 0 6px' }}>{tt("Bugünlük bu kadar!")}</h2>
+          <p style={{ fontSize: 18, fontWeight: 700, margin: 0, opacity: 0.9 }}>{tt("Harika çalıştın. Şimdi biraz dinlenme, oyun ve aile zamanı. Yarın yine buradayız!")}</p>
           {!gate ? (
-            <button type="button" onClick={() => setGate({ ...gateQuestion(), v: '' })} style={{ marginTop: 26, minHeight: 46, padding: '0 18px', borderRadius: 23, background: 'rgba(255,255,255,0.14)', color: '#FFFFFF', fontWeight: 800 }}>Büyükler için: süre ekle</button>
+            <button type="button" onClick={() => setGate({ ...gateQuestion(), v: '' })} style={{ marginTop: 26, minHeight: 46, padding: '0 18px', borderRadius: 23, background: 'rgba(255,255,255,0.14)', color: '#FFFFFF', fontWeight: 800 }}>{tt("Büyükler için: süre ekle")}</button>
           ) : (
             <div style={{ marginTop: 22, display: 'flex', gap: 8, alignItems: 'center' }}>
               <span style={{ fontSize: 22, fontWeight: 900 }}>{gate.text}</span>
-              <input inputMode="numeric" value={gate.v} onChange={(e) => setGate({ ...gate, v: e.target.value.replace(/\D/g, '') })} aria-label="Cevap" style={{ width: 80, minHeight: 46, borderRadius: 14, border: 'none', textAlign: 'center', fontSize: 20, fontWeight: 900 }} />
-              <button type="button" onClick={() => { if (Number(gate.v) === gate.answer) { extendToday(15); setLimitHit(false); setGate(null); } else setGate(null); }} style={{ minHeight: 46, padding: '0 14px', borderRadius: 14, background: '#5DBB63', color: '#FFFFFF', fontWeight: 900 }}>+15 dk</button>
+              <input inputMode="numeric" value={gate.v} onChange={(e) => setGate({ ...gate, v: e.target.value.replace(/\D/g, '') })} aria-label={tt("Cevap")} style={{ width: 80, minHeight: 46, borderRadius: 14, border: 'none', textAlign: 'center', fontSize: 20, fontWeight: 900 }} />
+              <button type="button" onClick={() => { if (Number(gate.v) === gate.answer) { extendToday(15); setLimitHit(false); setGate(null); } else setGate(null); }} style={{ minHeight: 46, padding: '0 14px', borderRadius: 14, background: '#5DBB63', color: '#FFFFFF', fontWeight: 900 }}>{tt("+15 dk")}</button>
             </div>
           )}
         </div>

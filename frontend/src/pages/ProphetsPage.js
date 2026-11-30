@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -5,6 +6,7 @@ import { ArrowLeft, Search, Sparkles, BookOpen, Heart, Shield, Star, X, ChevronR
 import { PROPHETS } from '../data/prophets';
 
 export default function ProphetsPage() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProphet, setSelectedProphet] = useState(null);
@@ -31,21 +33,21 @@ export default function ProphetsPage() {
             className="flex items-center gap-2 text-sm font-bold text-gray-300 hover:text-white transition-colors"
           >
             <ArrowLeft size={18} />
-            <span>Keşfet'e Dön</span>
+            <span>{tt("Keşfet'e Dön")}</span>
           </button>
           <div className="flex items-center gap-1.5 bg-[#10b981]/10 text-[#10b981] px-3 py-1 rounded-full border border-[#10b981]/20 text-xs font-bold">
             <Sparkles size={14} />
-            <span>Kur'an'da Geçen 25 Peygamber</span>
+            <span>{tt("Kur'an'da Geçen 25 Peygamber")}</span>
           </div>
         </div>
 
         {/* Title */}
         <div className="text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-2">
-            Peygamberler Tarihi 🌟
+            {tt("Peygamberler Tarihi 🌟")}
           </h1>
           <p className="text-gray-300 text-sm max-w-xl mx-auto leading-relaxed">
-            Kur'an-ı Kerim'de isimleri ve kıssaları zikredilen peygamberlerin hayatları, mucizeleri ve insanlığa bıraktıkları ibretler.
+            {tt("Kur'an-ı Kerim'de isimleri ve kıssaları zikredilen peygamberlerin hayatları, mucizeleri ve insanlığa bıraktıkları ibretler.")}
           </p>
         </div>
 
@@ -54,14 +56,14 @@ export default function ProphetsPage() {
           <Search size={18} className="text-gray-400 me-2" />
           <input 
             type="text" 
-            placeholder="Peygamber ismi veya mucize ara..." 
+            placeholder={tt("Peygamber ismi veya mucize ara...")} 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="flex-1 bg-transparent border-none text-white outline-none text-sm placeholder-gray-500"
           />
           {searchQuery && (
             <button onClick={() => setSearchQuery('')} className="text-gray-400 text-xs font-bold hover:text-white">
-              Temizle
+              {tt("Temizle")}
             </button>
           )}
         </div>
@@ -107,9 +109,9 @@ export default function ProphetsPage() {
 
               {/* Card Footer */}
               <div className="pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-gray-400 font-medium">
-                <span className="truncate pe-2">Ayet: {prophet.quranVerses}</span>
+                <span className="truncate pe-2">{tt("Ayet:")} {prophet.quranVerses}</span>
                 <span className="text-[#10b981] font-bold flex items-center group-hover:translate-x-1 transition-transform">
-                  Detay <ChevronRight size={14} />
+                  {tt("Detay")} <ChevronRight size={14} />
                 </span>
               </div>
             </motion.div>
@@ -151,7 +153,7 @@ export default function ProphetsPage() {
               {/* Summary Section */}
               <div className="bg-[#132A1D]/80 border border-[color:var(--bg-surface-light)] rounded-2xl p-4 mb-5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#10b981] mb-2 flex items-center gap-1.5">
-                  <BookOpen size={14} /> Hayatı ve Daveti
+                  <BookOpen size={14} /> {tt("Hayatı ve Daveti")}
                 </h4>
                 <p className="text-sm text-gray-200 leading-relaxed">{selectedProphet.summary}</p>
               </div>
@@ -159,7 +161,7 @@ export default function ProphetsPage() {
               {/* Miracles Section */}
               <div className="bg-[#132A1D]/80 border border-[color:var(--bg-surface-light)] rounded-2xl p-4 mb-5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-[#f59e0b] mb-2 flex items-center gap-1.5">
-                  <Sparkles size={14} /> Öne Çıkan Mucizeleri
+                  <Sparkles size={14} /> {tt("Öne Çıkan Mucizeleri")}
                 </h4>
                 <ul className="space-y-1.5">
                   {selectedProphet.miracles.map((m, i) => (
@@ -174,14 +176,14 @@ export default function ProphetsPage() {
               {/* Key Lessons Section */}
               <div className="bg-[#132A1D]/80 border border-[color:var(--bg-surface-light)] rounded-2xl p-4 mb-5">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-purple-400 mb-2 flex items-center gap-1.5">
-                  <Heart size={14} /> Bizlere İbretlik Dersler
+                  <Heart size={14} /> {tt("Bizlere İbretlik Dersler")}
                 </h4>
                 <p className="text-xs text-gray-300 leading-relaxed">{selectedProphet.keyLessons}</p>
               </div>
 
               {/* Quran Verses */}
               <div className="text-xs text-gray-400 font-medium text-center pt-2">
-                Kur'an-ı Kerim Geçtiği Ayetler: <span className="text-white font-bold">{selectedProphet.quranVerses}</span>
+                {tt("Kur'an-ı Kerim Geçtiği Ayetler:")} <span className="text-white font-bold">{selectedProphet.quranVerses}</span>
               </div>
 
             </motion.div>

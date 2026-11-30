@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Navigation, Map, Compass } from 'lucide-react';
@@ -8,6 +9,7 @@ import { useLang } from '../contexts/LangContext';
 import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
 export default function QiblaPage() {
+  const tt = useTx();
   const { theme } = useTheme();
   const navigate = useNavigate();
   const { selectedCity } = useLang();
@@ -79,7 +81,7 @@ export default function QiblaPage() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 transition-opacity hover:opacity-70">
           <ChevronLeft size={24} style={{ color: theme.textPrimary }} />
           <span className="font-extrabold text-xl tracking-tight" style={{ color: theme.textPrimary, fontFamily: TYPOGRAPHY.fonts.heading }}>
-            Kıble Pusulası
+            {tt("Kıble Pusulası")}
           </span>
         </button>
         <div className="w-10 h-10 rounded-full flex items-center justify-center shadow-sm" style={{ background: theme.surface, border: `1px solid ${theme.cardBorder}` }}>
@@ -122,7 +124,7 @@ export default function QiblaPage() {
         {/* Info */}
         <div className="mt-12 text-center">
           <p className="text-lg font-bold mb-1" style={{ color: theme.textPrimary, fontFamily: TYPOGRAPHY.fonts.heading }}>
-            Kıble
+            {tt("Kıble")}
           </p>
           <p className="text-3xl font-extrabold mb-2" style={{ color: theme.primary }}>
             {qiblaAngle}°
@@ -137,7 +139,7 @@ export default function QiblaPage() {
               className="mt-6 px-6 py-3 rounded-xl font-bold text-white shadow-lg transition-transform active:scale-95"
               style={{ background: theme.primary }}
             >
-              Pusula Sensörünü Başlat
+              {tt("Pusula Sensörünü Başlat")}
             </button>
           )}
         </div>

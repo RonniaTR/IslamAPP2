@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ChevronRight, ChevronDown, Copy, Check, RotateCcw, Sparkles, Share2, Search, Swords, X } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTx } from '../i18n';
+import { useLang } from '../contexts/LangContext';
+import { meal as kuranMeal, kaynak as kuranKaynak, kaynakVeKunye } from '../data/kuran';
 import { useAuth } from '../contexts/AuthContext';
 import { awardXPOnce } from '../services/gamification';
 import { HIDAYET_DUALARI, TESBIHAT_SETS, TARIH_DONEMLERI, TARIH_TOPLAM, MUCIZELER, HAZINE_BOLUMLERI } from '../data/nurHazine';
@@ -27,6 +29,7 @@ const todayKey = () => new Date().toISOString().slice(0, 10);
 
 // ─── ✨ SVG infografikler — her mucize için elle çizilmiş minik sahne ───
 function MiracleArt({ type, color }) {
+  const tt = useTx();
   const c = color; const dim = `${color}55`;
   const common = { fill: 'none', stroke: c, strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round' };
   return (
@@ -52,7 +55,7 @@ function MiracleArt({ type, color }) {
         <path {...common} stroke={dim} strokeDasharray="4 4" d="M80 30 C68 42 56 50 44 58" />
         <circle cx="34" cy="64" r="10" {...common} />
         <path {...common} stroke={dim} d="M28 62 a10 10 0 0 1 6 -5" />
-        <text x="34" y="68" textAnchor="middle" fontSize="8.5" fontWeight="900" fill={c} stroke="none" fontFamily="sans-serif">Fe</text>
+        <text x="34" y="68" textAnchor="middle" fontSize="8.5" fontWeight="900" fill={c} stroke="none" fontFamily="sans-serif">{tt("Fe")}</text>
       </g>)}
       {type === 'embryo' && (<g>
         <path {...common} d="M72 22 C50 18 36 32 38 48 c2 12 14 18 24 14 8 -3 12 -12 8 -19 -3 -6 -11 -7 -15 -2" />
@@ -67,16 +70,16 @@ function MiracleArt({ type, color }) {
         <line x1="60" y1="22" x2="60" y2="66" stroke={c} strokeWidth="2" strokeDasharray="3 5" />
         <path {...common} d="M22 52 q5 4 10 0 M30 60 q5 4 10 0" opacity="0.7" />
         <path {...common} stroke={dim} d="M80 52 q5 4 10 0 M88 60 q5 4 10 0" opacity="0.7" />
-        <text x="30" y="20" textAnchor="middle" fontSize="7" fontWeight="800" fill={c} stroke="none" fontFamily="sans-serif">TUZLU</text>
-        <text x="92" y="20" textAnchor="middle" fontSize="7" fontWeight="800" fill={dim} stroke="none" fontFamily="sans-serif">TATLI</text>
+        <text x="30" y="20" textAnchor="middle" fontSize="7" fontWeight="800" fill={c} stroke="none" fontFamily="sans-serif">{tt("TUZLU")}</text>
+        <text x="92" y="20" textAnchor="middle" fontSize="7" fontWeight="800" fill={dim} stroke="none" fontFamily="sans-serif">{tt("TATLI")}</text>
       </g>)}
       {type === 'mountain' && (<g>
         <line x1="8" y1="40" x2="112" y2="40" stroke={dim} strokeWidth="2" />
         <path {...common} d="M36 40 L60 12 L84 40" />
         <path {...common} strokeDasharray="4 4" d="M40 40 L60 68 L80 40" />
         <path {...common} stroke={dim} d="M54 20 L60 26 L66 18" opacity="0.8" />
-        <text x="97" y="34" fontSize="7" fontWeight="800" fill={c} stroke="none" fontFamily="sans-serif">DAĞ</text>
-        <text x="94" y="56" fontSize="7" fontWeight="800" fill={dim} stroke="none" fontFamily="sans-serif">KÖK</text>
+        <text x="97" y="34" fontSize="7" fontWeight="800" fill={c} stroke="none" fontFamily="sans-serif">{tt("DAĞ")}</text>
+        <text x="94" y="56" fontSize="7" fontWeight="800" fill={dim} stroke="none" fontFamily="sans-serif">{tt("KÖK")}</text>
       </g>)}
       {type === 'shield' && (<g>
         <path {...common} d="M14 70 a52 52 0 0 1 92 0" />
@@ -316,7 +319,7 @@ function MiniQuiz({ title, color, theme, user, makeRounds, xpKey, onExit }) {
   return (
     <div className="px-5">
       <div className="flex items-center gap-3 mb-3">
-        <button onClick={onExit} className="w-8 h-8 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${color}12` }} aria-label="Çık">
+        <button onClick={onExit} className="w-8 h-8 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${color}12` }} aria-label={tt("Çık")}>
           <X size={14} style={{ color }} />
         </button>
         <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: `${color}18` }}>
@@ -369,9 +372,10 @@ function MiniQuiz({ title, color, theme, user, makeRounds, xpKey, onExit }) {
 
 // ─── Ortak başlık ───
 function Head({ title, sub, onBack, theme }) {
+  const tt = useTx();
   return (
     <div className="px-5 pt-6 pb-3 flex items-center gap-3">
-      <button onClick={onBack} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90 shrink-0" style={{ background: `${theme.gold}10` }} aria-label="Geri">
+      <button onClick={onBack} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90 shrink-0" style={{ background: `${theme.gold}10` }} aria-label={tt("Geri")}>
         <ArrowLeft size={17} style={{ color: theme.gold }} />
       </button>
       <div className="min-w-0">
@@ -385,6 +389,10 @@ function Head({ title, sub, onBack, theme }) {
 // ─── 🤲 DUALAR ───
 function DualarSection({ theme, onBack }) {
   const tt = useTx();
+  const { lang } = useLang();
+  const dil = lang === 'tr' ? 'tr' : 'en';
+  // Kur'an duası: meal ve kaynak arayüz dilinde, resmî veriden (data/kuran); diğer dualar olduğu gibi
+  const yerel = (d) => (d.ayet ? { ...d, tr: kuranMeal(d.ayet, dil), source: kuranKaynak(d.ayet, dil), kunye: kaynakVeKunye(d.ayet, dil) } : d);
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState(null);
   const openDua = (id) => {
@@ -394,14 +402,14 @@ function DualarSection({ theme, onBack }) {
   };
   const copy = (d, e) => {
     e.stopPropagation();
-    navigator.clipboard?.writeText(`${d.ar}\n\n"${d.tr}"\n— ${d.source}`).catch(() => {});
+    navigator.clipboard?.writeText(`${d.ar}\n\n"${d.tr}"\n— ${d.kunye || d.source}`).catch(() => {});
     setCopied(d.id); setTimeout(() => setCopied(null), 1500);
   };
   return (
     <div className="max-w-2xl mx-auto">
       <Head title={tt("🤲 Hidayet Duaları")} sub={tt("Doğru yolu istemenin ve yolda kalmanın duaları")} onBack={onBack} theme={theme} />
       <div className="px-5 space-y-2.5">
-        {HIDAYET_DUALARI.map((d, i) => {
+        {HIDAYET_DUALARI.map(yerel).map((d, i) => {
           const isOpen = open === d.id;
           return (
             <motion.button key={d.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}
@@ -421,6 +429,7 @@ function DualarSection({ theme, onBack }) {
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
                     <p className="text-[11px] mt-2 italic" style={{ color: theme.textSecondary }}>{d.read}</p>
                     <p className="text-[13.5px] mt-2.5 leading-relaxed" style={{ fontFamily: 'var(--font-okuma)', color: theme.textPrimary }}>"{d.tr}"</p>
+                    {d.kunye && <p className="text-[10px] mt-1.5" style={{ color: theme.textSecondary }}>{d.kunye}</p>}
                     <p className="text-[11px] mt-2.5 leading-relaxed ps-2.5" style={{ borderInlineStart: `2px solid ${theme.gold}50`, color: theme.textSecondary }}>{d.note}</p>
                     <span onClick={(e) => copy(d, e)} role="button"
                       className="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-xl text-[10px] font-black active:scale-95"
@@ -492,7 +501,7 @@ function TesbihatSection({ theme, user, onBack }) {
               <p className="text-[10.5px] mt-1" style={{ color: theme.textSecondary }}>{step.mean}</p>
             </div>
             {/* Dev sayaç */}
-            <button onClick={tap} className="mx-auto mt-6 block active:scale-95 transition-transform" aria-label="Say">
+            <button onClick={tap} className="mx-auto mt-6 block active:scale-95 transition-transform" aria-label={tt("Say")}>
               <div className="relative" style={{ width: 180, height: 180 }}>
                 <svg width="180" height="180" viewBox="0 0 180 180" className="-rotate-90">
                   <circle cx="90" cy="90" r={R} fill="none" stroke={`${active.color}20`} strokeWidth="10" />
@@ -636,7 +645,7 @@ function TarihSection({ theme, user, onBack }) {
                   <span role="button" onClick={(e) => { e.stopPropagation(); shareText(`💡 Biliyor muydun?\n${it.year} — ${it.title}\n\n${it.desc}\n\n${it.detail}\n\n🏛️ Dünya Tarihinde Müslümanlar · İslami Yaşam Asistanı`); }}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[9px] font-black active:scale-95"
                     style={{ background: `${color}14`, color, border: `1px solid ${color}35` }}>
-                    <Share2 size={10} /> Paylaş
+                    <Share2 size={10} /> {tt("Paylaş")}
                   </span>
                   {isRead && <span className="text-[9px] font-black" style={{ color }}>{tt('✓ Okundu · +6 XP')}</span>}
                 </span>
@@ -652,7 +661,7 @@ function TarihSection({ theme, user, onBack }) {
     return (
       <div className="max-w-2xl mx-auto">
         <Head title={tt("🎯 Zaman Yolcusu")} sub={tt("Buluş bilgini sına — sorular her seferinde farklı tarzda gelir")} onBack={() => setQuiz(false)} theme={theme} />
-        <MiniQuiz title="Zaman Yolcusu" color="#A78BFA" theme={theme} user={user}
+        <MiniQuiz title={tt("Zaman Yolcusu")} color="#A78BFA" theme={theme} user={user}
           makeRounds={makeTarihRounds} xpKey="tarihquiz" onExit={() => setQuiz(false)} />
       </div>
     );
@@ -741,9 +750,7 @@ function MucizelerSection({ theme, user, onBack }) {
       <div className="px-5 mb-4">
         <div className="rounded-2xl p-3.5" style={{ background: `${theme.gold}0a`, border: `1px solid ${theme.gold}30` }}>
           <p className="text-[10.5px] leading-relaxed" style={{ color: theme.textSecondary }}>
-            <span className="font-black" style={{ color: theme.gold }}>{tt('Ölçümüz:')}</span> Kur'an bir fen kitabı değil, hidayet kitabıdır.
-            Ancak 14 asır önce inen ayetlerdeki işaretlerin bugünkü bilgiyle örtüşmesi, "Düşünmüyorlar mı?" çağrısının bir karşılığıdır.
-            Her kartta ayet, meal ve modern bilgi birlikte sunulur.
+            <span className="font-black" style={{ color: theme.gold }}>{tt('Ölçümüz:')}</span> {tt("Kur'an bir fen kitabı değil, hidayet kitabıdır. Ancak 14 asır önce inen ayetlerdeki işaretlerin bugünkü bilgiyle örtüşmesi, \"Düşünmüyorlar mı?\" çağrısının bir karşılığıdır. Her kartta ayet, meal ve modern bilgi birlikte sunulur.")}
           </p>
         </div>
       </div>
@@ -852,7 +859,7 @@ function EsmaSection({ theme, user, onBack }) {
     return (
       <div className="max-w-2xl mx-auto">
         <Head title={tt("🎯 Esma Ezberi")} sub={tt("4 farklı soru tarzı — hat, anlam ve tefekkürden")} onBack={() => setQuiz(false)} theme={theme} />
-        <MiniQuiz title="Esma Ezberi" color="#E8C56C" theme={theme} user={user}
+        <MiniQuiz title={tt("Esma Ezberi")} color="#E8C56C" theme={theme} user={user}
           makeRounds={makeEsmaRounds} xpKey="esmaquiz" onExit={() => setQuiz(false)} />
       </div>
     );
@@ -946,7 +953,7 @@ function EsmaSection({ theme, user, onBack }) {
                 <button onClick={() => shareText(`🌟 Esmaül Hüsna · ${active.n}/99\n\n${active.ar}\n${active.name} — ${active.mean}\n\n💭 ${active.tef}\n\nİslami Yaşam Asistanı`)}
                   className="flex-1 py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95"
                   style={{ background: `${theme.gold}14`, border: `1px solid ${theme.gold}40`, color: theme.gold }}>
-                  <Share2 size={12} /> Paylaş
+                  <Share2 size={12} /> {tt("Paylaş")}
                 </button>
                 <button onClick={() => { const i = ESMA.findIndex(x => x.n === active.n); openEsma(ESMA[(i + 1) % ESMA.length]); }}
                   className="w-10 py-2.5 rounded-xl text-xs font-black active:scale-95" style={{ background: theme.gold, color: '#06231A' }}>→</button>
@@ -1017,7 +1024,7 @@ export default function HazinePage() {
         <div className="max-w-3xl mx-auto">
           <div className="px-5 pt-6 pb-4">
             <div className="flex items-center gap-3">
-              <button onClick={() => navigate('/yol')} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label="Nur Yolu">
+              <button onClick={() => navigate('/yol')} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label={tt("Nur Yolu")}>
                 <ArrowLeft size={17} style={{ color: theme.gold }} />
               </button>
               <div>

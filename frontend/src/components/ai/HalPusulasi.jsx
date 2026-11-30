@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CloudRain, Wind, UserRound, Flame, Undo2, Sun, BatteryLow, HelpCircle, ArrowUpRight, BookOpen } from 'lucide-react';
@@ -43,6 +44,7 @@ function Yildiz({ boyut, renk, dolgu = 'none', kalinlik = 1.4 }) {
 }
 
 export default function HalPusulasi({ onSor }) {
+  const tt = useTx();
   const [secili, setSecili] = useState(null);
   const [ayet, setAyet] = useState(null);
   const [mesgul, setMesgul] = useState(false);
@@ -60,7 +62,7 @@ export default function HalPusulasi({ onSor }) {
   };
 
   return (
-    <section data-testid="hal-pusulasi" aria-label="Kalbinden ne geçiyor?" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+    <section data-testid="hal-pusulasi" aria-label={tt("Kalbinden ne geçiyor?")} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
       <div style={{ position: 'relative', width: 2 * R + 92, height: 2 * R + 64, maxWidth: '100%' }}>
         {/* yörünge */}
         <svg aria-hidden width="100%" height="100%" viewBox={`0 0 ${2 * R + 92} ${2 * R + 64}`} style={{ position: 'absolute', inset: 0 }}>
@@ -89,7 +91,7 @@ export default function HalPusulasi({ onSor }) {
               </motion.span>
             ) : (
               <motion.span key="soru" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ fontFamily: '"Fraunces", serif', fontSize: 13.5, fontWeight: 700, lineHeight: 1.2 }}>
-                Kalbinden<br />ne geçiyor?
+                {tt("Kalbinden")}<br />{tt("ne geçiyor?")}
               </motion.span>
             )}
           </AnimatePresence>
@@ -142,7 +144,7 @@ export default function HalPusulasi({ onSor }) {
               <motion.article initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                 style={{ background: '#FBF8F0', color: '#1A1A1A', borderRadius: 18, padding: '14px 16px', border: '1px solid #D9CDAE' }}>
                 {ayet.yok ? (
-                  <p style={{ margin: 0, fontSize: 13, color: '#5C4B2A' }}>Meal paketi henüz cihaza inmedi. İnternet varken bir kez Kur'an bölümünü açman yeterli.</p>
+                  <p style={{ margin: 0, fontSize: 13, color: '#5C4B2A' }}>{tt("Meal paketi henüz cihaza inmedi. İnternet varken bir kez Kur'an bölümünü açman yeterli.")}</p>
                 ) : (<>
                   <p style={{ margin: 0, fontFamily: '"Literata", serif', fontSize: 15.5, lineHeight: 1.6 }}>{ayet.meal}</p>
                   <p style={{ margin: '8px 0 0', fontSize: 11.5, color: '#5C4B2A' }}>{ayet.ref}</p>
@@ -150,7 +152,7 @@ export default function HalPusulasi({ onSor }) {
               </motion.article>
             )}
             <p style={{ margin: '2px 2px 0', fontSize: 11, color: 'rgba(255,255,255,0.5)', lineHeight: 1.45 }}>
-              Asistan hüküm vermez, kaynak gösterir. İçinden çıkamadığın bir durumdaysan bir yakınınla, bir hocayla ya da bir uzmanla konuş.
+              {tt("Asistan hüküm vermez, kaynak gösterir. İçinden çıkamadığın bir durumdaysan bir yakınınla, bir hocayla ya da bir uzmanla konuş.")}
             </p>
           </motion.div>
         )}

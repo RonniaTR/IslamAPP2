@@ -1,4 +1,5 @@
-// 🖼️ AYET TABLOSU — tuvale çizim. Dört özgün stil: Çini, Gece, Bahar, Kemer.
+// 🖼️ AYET TABLOSU — tuvale çizim. Dört özgün stil: Çini, Gece, Bahar, Kemer
+// + erişim puanıyla açılan üç paket çerçevesi: Tezhip, Şemse, Mihrap (services/paketler.js).
 // Meal metni DEĞİŞTİRİLMEZ, kısaltılmaz: uzun metinde yalnız yazı küçülür. Altta sure·âyet ve meal kaynağı yazılır.
 // Hiçbir çizim başka bir hesaptan/uygulamadan alınmadı; hepsi buradaki geometriyle üretilir.
 
@@ -7,6 +8,9 @@ export const STILLER = [
   { id: 'gece', ad: 'Gece' },
   { id: 'bahar', ad: 'Bahar' },
   { id: 'kemer', ad: 'Kemer' },
+  { id: 'tezhip', ad: 'Tezhip', paket: true },
+  { id: 'semse', ad: 'Şemse', paket: true },
+  { id: 'mihrap', ad: 'Mihrap', paket: true },
 ];
 export const BOYUTLAR = [
   { id: 'gonderi', ad: 'Gönderi 4:5', w: 1080, h: 1350 },
@@ -75,13 +79,13 @@ function metinYerlestir(ctx, paragraflar, kutu, { font, renk, maks = 72, min = 2
   return { boyut, sigdi: duzen.yukseklik <= kutu.h };
 }
 
-function altBilgi(ctx, { w, h, ref, etiket, renk, ikincil, y, isimY }) {
+function altBilgi(ctx, { w, h, ref, etiket, renk, ikincil, y, isimY, isimRenk }) {
   ctx.textAlign = 'center';
   ctx.fillStyle = renk; ctx.font = `700 38px ${BASLIK_FONT}`;
   ctx.fillText(ref, w / 2, y);
   ctx.fillStyle = ikincil; ctx.font = `400 22px ${GOVDE_FONT}`;
   ctx.fillText(etiket, w / 2, y + 40);
-  ctx.font = `700 22px ${BASLIK_FONT}`; ctx.globalAlpha = 0.75;
+  ctx.font = `700 22px ${BASLIK_FONT}`; ctx.globalAlpha = 0.75; if (isimRenk) ctx.fillStyle = isimRenk;
   ctx.fillText('İslamiApp', w / 2, isimY || h - 46);
   ctx.globalAlpha = 1;
 }
@@ -192,7 +196,113 @@ function kemer(ctx, w, h) {
   return { metin: '#163A2E', ref: '#0F5C46', ikincil: '#6A6A5E', kutu: { x: kx + 90, y: ly + 110, w: kw - 180, h: kh - (ly - ky) - 400 }, altY: ky + kh - 190 };
 }
 
-const CIZICI = { cini, gece, bahar, kemer };
+// ---------- Paket çerçeveleri ----------
+/** Sekiz yapraklı gül (tezhip köşe süsü). */
+function gul(ctx, x, y, r, dis, ic) {
+  for (let k = 0; k < 8; k++) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate((k * Math.PI) / 4);
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.55, r * 0.26, r * 0.5, 0, 0, Math.PI * 2); ctx.fillStyle = dis; ctx.fill(); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, Math.PI * 2); ctx.fillStyle = ic; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r * 0.12, 0, Math.PI * 2); ctx.fillStyle = dis; ctx.fill();
+}
+/** Rûmî kıvrım: çift kıvrımlı yaprak. */
+function rumi(ctx, x, y, s, aci, renk) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(aci); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(10, -14, 26, -14, 30, 0); ctx.bezierCurveTo(24, -6, 16, -4, 14, 4); ctx.bezierCurveTo(10, -2, 4, -2, 0, 0); ctx.closePath();
+  ctx.fillStyle = renk; ctx.fill(); ctx.restore();
+}
+
+function tezhip(ctx, w, h) {
+  const LAC = '#16295E'; const ALT = '#D4AF5C'; const ALT2 = '#F3DC9A';
+  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#1C3272'); g.addColorStop(1, '#0F1D45');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  // dış cetveller
+  ctx.strokeStyle = ALT; ctx.lineWidth = 6; ctx.strokeRect(30, 30, w - 60, h - 60);
+  ctx.lineWidth = 1.5; ctx.strokeRect(44, 44, w - 88, h - 88);
+  // kenar bordürü: noktalı altın gül dizisi
+  for (let x = 90; x < w - 60; x += 64) { gul(ctx, x, 70, 13, ALT, LAC); gul(ctx, x, h - 70, 13, ALT, LAC); }
+  for (let y = 134; y < h - 100; y += 64) { gul(ctx, 70, y, 13, ALT, LAC); gul(ctx, w - 70, y, 13, ALT, LAC); }
+  // kâğıt pano
+  const px = 110; const py = 110; const pw = w - 220; const ph = h - 220;
+  ctx.fillStyle = '#F8F1DE'; ctx.fillRect(px, py, pw, ph);
+  ctx.strokeStyle = ALT; ctx.lineWidth = 4; ctx.strokeRect(px, py, pw, ph);
+  ctx.lineWidth = 1; ctx.strokeRect(px + 12, py + 12, pw - 24, ph - 24);
+  // köşe gülleri ve rûmîler
+  for (const [cx, cy, a] of [[px, py, 0], [px + pw, py, Math.PI / 2], [px + pw, py + ph, Math.PI], [px, py + ph, -Math.PI / 2]]) {
+    gul(ctx, cx, cy, 34, ALT, LAC); gul(ctx, cx, cy, 16, ALT2, ALT);
+    rumi(ctx, cx, cy, 1.6, a + 0.15, ALT); rumi(ctx, cx, cy, 1.6, a + Math.PI / 2 - 0.15 - Math.PI / 2 + Math.PI / 2, ALT);
+  }
+  // başlık tepeliği
+  ctx.save(); ctx.translate(w / 2, py + 64);
+  ctx.beginPath(); ctx.moveTo(-130, 20); ctx.bezierCurveTo(-90, -40, -40, -40, 0, -48); ctx.bezierCurveTo(40, -40, 90, -40, 130, 20); ctx.closePath();
+  ctx.fillStyle = LAC; ctx.fill(); ctx.strokeStyle = ALT; ctx.lineWidth = 3; ctx.stroke();
+  gul(ctx, 0, -6, 20, ALT, LAC); rumi(ctx, -30, 6, 1.4, Math.PI, ALT2); rumi(ctx, 30, 6, 1.4, 0, ALT2);
+  ctx.restore();
+  return { metin: '#1E2747', ref: LAC, ikincil: '#6D6550', kutu: { x: px + 70, y: py + 140, w: pw - 140, h: ph - 400 }, altY: py + ph - 170, isimY: py + ph - 40 };
+}
+
+function semse(ctx, w, h) {
+  const DERI = '#4A1F18'; const ALT = '#D8B262'; const ALT2 = '#F2D898';
+  const g = ctx.createRadialGradient(w / 2, h / 2, 100, w / 2, h / 2, h * 0.8); g.addColorStop(0, '#6A2C22'); g.addColorStop(1, '#2E110C');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = ALT; ctx.lineWidth = 3; ctx.strokeRect(36, 36, w - 72, h - 72);
+  ctx.setLineDash([2, 10]); ctx.lineWidth = 2; ctx.strokeRect(52, 52, w - 104, h - 104); ctx.setLineDash([]);
+  // köşebentler (çeyrek şemse)
+  for (const [cx, cy, a] of [[52, 52, 0], [w - 52, 52, Math.PI / 2], [w - 52, h - 52, Math.PI], [52, h - 52, -Math.PI / 2]]) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(150, 0); ctx.bezierCurveTo(130, 60, 60, 130, 0, 150); ctx.closePath();
+    ctx.fillStyle = 'rgba(216,178,98,0.22)'; ctx.fill(); ctx.strokeStyle = ALT; ctx.lineWidth = 2; ctx.stroke();
+    rumi(ctx, 30, 30, 2.2, Math.PI / 4, ALT); ctx.restore();
+  }
+  // kâğıt pano
+  const px = 120; const py = 230; const pw = w - 240; const ph = h - 400;
+  ctx.fillStyle = '#F6EEDB'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, py, pw, ph, 24) : ctx.rect(px, py, pw, ph); ctx.fill();
+  ctx.strokeStyle = ALT; ctx.lineWidth = 3; ctx.stroke();
+  // üstte şemse madalyon
+  ctx.save(); ctx.translate(w / 2, py);
+  ctx.beginPath(); ctx.ellipse(0, 0, 150, 92, 0, 0, Math.PI * 2); ctx.fillStyle = DERI; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = ALT; ctx.stroke();
+  for (let k = 0; k < 16; k++) { const a = (k * Math.PI) / 8; ctx.beginPath(); ctx.arc(Math.cos(a) * 150, Math.sin(a) * 92, 7, 0, Math.PI * 2); ctx.fillStyle = ALT; ctx.fill(); }
+  ctx.beginPath(); ctx.ellipse(0, 0, 112, 64, 0, 0, Math.PI * 2); ctx.strokeStyle = ALT2; ctx.lineWidth = 1.5; ctx.stroke();
+  rumi(ctx, -14, 0, 2.4, Math.PI, ALT); rumi(ctx, 14, 0, 2.4, 0, ALT); gul(ctx, 0, 0, 22, ALT2, DERI);
+  ctx.restore();
+  // alt süs
+  sekizYildiz(ctx, w / 2, py + ph, 26, DERI, ALT, 3);
+  return { metin: '#3A1E16', ref: '#7A3022', ikincil: '#7A6552', kutu: { x: px + 60, y: py + 130, w: pw - 120, h: ph - 360 }, altY: py + ph - 150, isimY: h - 92, isimRenk: ALT2 };
+}
+
+function mihrap(ctx, w, h) {
+  const TAS = '#EADFC8'; const YESIL = '#14574A'; const ALT = '#C9A24E';
+  ctx.fillStyle = TAS; ctx.fillRect(0, 0, w, h);
+  // taş doku: yatay sıralar
+  ctx.strokeStyle = 'rgba(120,96,60,0.12)'; ctx.lineWidth = 2;
+  for (let y = 60; y < h; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  // kat kat kemerler
+  const katlar = [[60, 70, '#0F4539'], [96, 112, ALT], [112, 130, YESIL], [150, 176, '#FBF6EA']];
+  katlar.forEach(([pay, ust, renk]) => { kemerYolu(ctx, pay, ust, w - 2 * pay, h - ust - 60); ctx.fillStyle = renk; ctx.fill(); });
+  // mukarnas: kemer tepesinin altında küçük kemer dizileri
+  const iy = 176; const iw = w - 300;
+  for (let sira = 0; sira < 3; sira++) {
+    const n = 5 + sira * 2; const bw = iw / n; const y = iy + Math.min(iw * 0.42, h * 0.16) + sira * 46;
+    for (let k = 0; k < n; k++) {
+      const x = 150 + k * bw;
+      ctx.beginPath(); ctx.moveTo(x, y + 40); ctx.lineTo(x, y + 18); ctx.quadraticCurveTo(x, y, x + bw / 2, y - 6); ctx.quadraticCurveTo(x + bw, y, x + bw, y + 18); ctx.lineTo(x + bw, y + 40);
+      ctx.fillStyle = sira % 2 ? 'rgba(20,87,74,0.12)' : 'rgba(201,162,78,0.18)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(20,87,74,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+  // sütunçeler
+  for (const x of [128, w - 128]) { ctx.fillStyle = ALT; ctx.fillRect(x - 8, h * 0.45, 16, h * 0.5 - 70); }
+  // asılı kandil
+  const taban = iy + Math.min(iw * 0.42, h * 0.16); const ly = taban + 180; const lx = w / 2;
+  ctx.strokeStyle = ALT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, taban + 140); ctx.lineTo(lx, ly - 20); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(lx - 18, ly - 20); ctx.lineTo(lx + 18, ly - 20); ctx.lineTo(lx + 11, ly + 16); ctx.lineTo(lx - 11, ly + 16); ctx.closePath(); ctx.fillStyle = ALT; ctx.fill();
+  const p = ctx.createRadialGradient(lx, ly, 0, lx, ly, 90); p.addColorStop(0, 'rgba(255,224,150,0.5)'); p.addColorStop(1, 'rgba(255,224,150,0)'); ctx.fillStyle = p; ctx.beginPath(); ctx.arc(lx, ly, 90, 0, Math.PI * 2); ctx.fill();
+  const ky = ly + 70;
+  return { metin: '#163A30', ref: YESIL, ikincil: '#6A6250', kutu: { x: 210, y: ky, w: w - 420, h: h - ky - 270 }, altY: h - 196, isimY: h - 96 };
+}
+
+const CIZICI = { cini, gece, bahar, kemer, tezhip, semse, mihrap };
 
 /** Tabloyu çizer. `paragraflar`: meal metinleri (değiştirilmeden), `ref`: "Ra'd Sûresi · 28", `etiket`: meal kaynağı. */
 export function tabloCiz(canvas, { stil, boyut, paragraflar, ref, etiket }) {
@@ -205,6 +315,6 @@ export function tabloCiz(canvas, { stil, boyut, paragraflar, ref, etiket }) {
   ctx.strokeStyle = d.ref; ctx.globalAlpha = 0.55; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(w / 2 - 70, d.altY - 62); ctx.lineTo(w / 2 + 70, d.altY - 62); ctx.stroke(); ctx.globalAlpha = 1;
   sekizYildiz(ctx, w / 2, d.altY - 62, 7, d.ref, null);
-  altBilgi(ctx, { w, h, ref, etiket, renk: d.ref, ikincil: d.ikincil, y: d.altY, isimY: d.isimY });
+  altBilgi(ctx, { w, h, ref, etiket, renk: d.ref, ikincil: d.ikincil, y: d.altY, isimY: d.isimY, isimRenk: d.isimRenk });
   return sonuc;
 }

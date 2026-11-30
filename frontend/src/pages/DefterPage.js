@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Trash2 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
-import { useTx } from '../i18n';
+import { useTx, yerel } from '../i18n';
 
 // 📓 HAYAT AYETLERİ DEFTERİ (docs/YENI_OZELLIKLER.md 8.9)
 // Mushaf'ta bir ayete dokunup "Defterime ekle" denince buraya düşer: ayet + tarih + isteğe bağlı tek cümle.
@@ -48,7 +48,7 @@ export default function DefterPage() {
               onChange={(e) => persist(list.map((y) => (y === x ? { ...y, note: e.target.value } : y)))}
               style={{ width: '100%', marginTop: 8, minHeight: 38, borderRadius: 10, padding: '0 10px', background: '#FFFDF6', border: '1px solid #D6C79E', fontSize: 13, color: '#1A1A1A' }} />
             <div className="flex items-center justify-between mt-2" style={{ fontSize: 11, color: '#8A7A55' }}>
-              <button onClick={() => navigate(`/quran/${x.surah}`)}>{x.surah}:{x.ayah} · {new Date(x.at).toLocaleDateString('tr-TR')} ›</button>
+              <button onClick={() => navigate(`/quran/${x.surah}`)}>{x.surah}:{x.ayah} · {new Date(x.at).toLocaleDateString(yerel())} ›</button>
               <button onClick={() => persist(list.filter((y) => y !== x))} aria-label={tt('Defterden çıkar')}><Trash2 size={14} /></button>
             </div>
           </div>

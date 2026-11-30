@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, MoreVertical } from 'lucide-react';
@@ -8,6 +9,7 @@ import api from '../api';
 import { fetchWithCache } from '../services/cache';
 
 export default function GamificationPage() {
+  const tt = useTx();
   const { theme } = useTheme();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('all');
@@ -92,7 +94,7 @@ export default function GamificationPage() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 transition-opacity hover:opacity-70">
           <ChevronLeft size={24} style={{ color: theme.textPrimary }} />
           <span className="font-extrabold text-xl tracking-tight" style={{ color: theme.textPrimary, fontFamily: TYPOGRAPHY.fonts.heading }}>
-            Rozetlerim
+            {tt("Rozetlerim")}
           </span>
         </button>
         <button className="p-2 transition-colors rounded-full" style={{ background: theme.surface, border: `1px solid ${theme.cardBorder}` }}>
@@ -131,7 +133,7 @@ export default function GamificationPage() {
               <>
                 <BadgeGrid items={earnedBadges} />
                 <div className="mt-10 mb-6 flex items-center gap-4">
-                  <h2 className="text-sm font-bold whitespace-nowrap" style={{ color: theme.textPrimary }}>Yakında Kazanılacak</h2>
+                  <h2 className="text-sm font-bold whitespace-nowrap" style={{ color: theme.textPrimary }}>{tt("Yakında Kazanılacak")}</h2>
                   <div className="h-px w-full" style={{ background: theme.cardBorder }} />
                 </div>
                 <BadgeGrid items={lockedBadges} lockedState={true} />

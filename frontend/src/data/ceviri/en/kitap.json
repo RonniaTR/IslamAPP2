@@ -1,0 +1,1194 @@
+{
+ "_not": "Çeviri Masası çıktısı (/admin/ceviri). Elle düzenleme yerine paneli kullan.",
+ "kume": "kitap",
+ "dil": "en",
+ "guncelleme": "2026-11-30",
+ "segmentler": {
+  "yayin/baslik": {
+   "en": "Being Muslim",
+   "durum": "taslak",
+   "ozet": "1spq2o1",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/alt": {
+   "en": "Eight chapters from the heart to nature",
+   "durum": "taslak",
+   "ozet": "1vnvyym",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/kisaAd": {
+   "en": "Being Muslim",
+   "durum": "taslak",
+   "ozet": "1spq2o1",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/arkaSoz": {
+   "en": "This book is not an ending but a beginning. Try to live each chapter for a week; then open it again. The book stays the same; you are the one who changes.",
+   "durum": "taslak",
+   "ozet": "c3yji2",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/acilisDuasi/not": {
+   "en": "We open these pages in the name of our Lord who increases knowledge. Let no line you read remain mere information; let it become a habit, a day, a lifetime.",
+   "durum": "taslak",
+   "ozet": "1sno4ck",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/baslik": {
+   "en": "Before You Begin",
+   "durum": "taslak",
+   "ozet": "fe3e5a",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/alt": {
+   "en": "How to read this book",
+   "durum": "taslak",
+   "ozet": "1qmydqd",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/kisa": {
+   "en": "How to read",
+   "durum": "taslak",
+   "ozet": "hax737",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/0/x": {
+   "en": "Being Muslim is not just a line on an identity card; it is a walk that lasts from waking in the morning to lying down at night. Prayer and wudu are the pillars of this walk. But a road is not made of pillars alone: a greeting given to a neighbor, an honest scale in trade, a moment of swallowing anger, a sapling watered — these too are stones of the same road.",
+   "durum": "taslak",
+   "ozet": "ew02l8",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/1/x": {
+   "en": "This book gathers those stones into eight chapters: *Heart, Tongue, Hand, Home, Community, Knowledge, Nature* and the one that carries them all, *Strength.* Each chapter opens with a verse, then authentic sayings of the Prophet (peace be upon him), followed by a scene from the Age of Bliss. At the end of each chapter there are two small stops: *Today, you* and *Reflect.*",
+   "durum": "taslak",
+   "ozet": "ppwcso",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/2/baslik": {
+   "en": "Map of the book",
+   "durum": "taslak",
+   "ozet": "153d4bw",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/3/x": {
+   "en": "Our source principle",
+   "durum": "taslak",
+   "ozet": "99l5ux",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/4/x/0": {
+   "en": "Hadiths are taken only from narrations accepted as authentic (sahih) or hasan-sahih, with their book and number.",
+   "durum": "taslak",
+   "ozet": "jgt61q",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/4/x/1": {
+   "en": "Verse translations are shown from the translation pack on your device, without a single word changed.",
+   "durum": "taslak",
+   "ozet": "13jg9nx",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/4/x/2": {
+   "en": "Sayings popularly thought to be hadith but which are not are marked in a separate chapter.",
+   "durum": "taslak",
+   "ozet": "1ud7mbd",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/4/x/3": {
+   "en": "Facts about the history of science are given with their sources; instead of loading verses with \"scientific miracles\", we read them as invitations to reflection.",
+   "durum": "taslak",
+   "ozet": "16ykslf",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/5/x": {
+   "en": "How to read?",
+   "durum": "taslak",
+   "ozet": "1f7sqdh",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/6/x": {
+   "en": "Don't hurry. Read a chapter, pick one item from the *Today, you* list and do it during the day. In the evening, answer the *Reflect* question briefly. When you finish the book, start again; on a second reading the same lines will tell you different things.",
+   "durum": "taslak",
+   "ozet": "1keii1e",
+   "kaynak": "claude-taslak"
+  },
+  "b:giris/7/x": {
+   "en": "To turn the page, tap the right edge or drag the page. With the microphone in the menu you can give spoken commands such as \"skip five pages\", \"back\" or \"contents\".",
+   "durum": "taslak",
+   "ozet": "1jhhhej",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/baslik": {
+   "en": "Islam, Iman, Ihsan",
+   "durum": "taslak",
+   "ozet": "kjtuo8",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/alt": {
+   "en": "The three levels of the religion",
+   "durum": "taslak",
+   "ozet": "1xxv0tf",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/kisa": {
+   "en": "The three levels of the religion",
+   "durum": "taslak",
+   "ozet": "1xxv0tf",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/0/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "10ia5s3",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:temel/0/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "187jvql",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:temel/1/x": {
+   "en": "The traveler asked three questions and after each answer said, \"You have spoken the truth.\" The Companions were amazed: he was both asking and confirming. These three questions sum up the whole building of the religion in three levels.",
+   "durum": "taslak",
+   "ozet": "lj5chi",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/2/baslik": {
+   "en": "Three questions, three answers",
+   "durum": "taslak",
+   "ozet": "1nag4g9",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/2/x/0": {
+   "en": "*Islam:* to bear witness that there is no god but Allah and that Muhammad is His messenger, to pray, to give zakat, to fast in Ramadan, and to perform the pilgrimage for whoever is able.",
+   "durum": "taslak",
+   "ozet": "1i99gg7",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/2/x/1": {
+   "en": "*Iman:* to believe in Allah, His angels, His books, His messengers, the Last Day, and destiny, its good and its bad.",
+   "durum": "taslak",
+   "ozet": "12oyaej",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/2/x/2": {
+   "en": "*Ihsan:* to worship Allah as though you see Him.",
+   "durum": "taslak",
+   "ozet": "1wqq3bh",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/4/baslik": {
+   "en": "The three levels of the religion",
+   "durum": "taslak",
+   "ozet": "1xxv0tf",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/5/x": {
+   "en": "Islam asks what you do, iman asks what you believe, and ihsan asks *how* you do it. Two people offer the same prayer; one rushes through the time, the other knows he is in the Divine presence. An onlooker sees the same movements; the difference lies on the third level.",
+   "durum": "taslak",
+   "ozet": "1oi9w7v",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/6/x": {
+   "en": "Words from the same root form a chain of meaning: the one who submits (teslim) reaches safety (selâmet) and spreads peace (selâm) around him. A Muslim is the one from whose hand and tongue people are safe (Bukhari 10).",
+   "durum": "taslak",
+   "ozet": "jjue3p",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/6/kelime": {
+   "en": "Islam",
+   "durum": "taslak",
+   "ozet": "10f4meh",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/7/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "c98k3s",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:temel/7/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1n3ta8",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:temel/8/x": {
+   "en": "The eight chapters of this book are what these three levels look like in daily life: iman in the heart, Islam in the hand and on the tongue, and ihsan over them all. As you read, ask yourself the same question in every chapter: *How am I doing this?*",
+   "durum": "taslak",
+   "ozet": "zllwbo",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/9/x/0": {
+   "en": "Today, do one task in the best way, aware that \"He sees me.\"",
+   "durum": "taslak",
+   "ozet": "1rl6ith",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/9/x/1": {
+   "en": "Read the six pillars of faith again and memorize one while reflecting on it.",
+   "durum": "taslak",
+   "ozet": "1k118zr",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/9/x/2": {
+   "en": "Give a greeting sincerely, looking the other person in the face.",
+   "durum": "taslak",
+   "ozet": "13qmbck",
+   "kaynak": "claude-taslak"
+  },
+  "b:temel/10/x": {
+   "en": "In which area of your life is the gap between \"what I do\" and \"how I do it\" the widest?",
+   "durum": "taslak",
+   "ozet": "i4nipl",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/baslik": {
+   "en": "Heart",
+   "durum": "taslak",
+   "ozet": "1810x6d",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/alt": {
+   "en": "Intention, faith and the inner compass",
+   "durum": "taslak",
+   "ozet": "uf28ms",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/kisa": {
+   "en": "Intention and faith",
+   "durum": "taslak",
+   "ozet": "19mfvgo",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/1/x": {
+   "en": "Everything begins in the heart. The Prophet says this in a single sentence. Hadith scholars placed this saying on the first page of many works, because everything written after it is built upon it:",
+   "durum": "taslak",
+   "ozet": "42mt9r",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/3/x": {
+   "en": "Intention is the inner compass that gives direction to what you do. Two people buy bread from the same bakery. One thinks only of filling his stomach; the other also intends caring for his family, lawful food and gratitude. An onlooker sees two identical purchases; yet in the heart two different journeys have taken place.",
+   "durum": "taslak",
+   "ozet": "1lhr5nv",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/5/x": {
+   "en": "This hadith changes how a person sees himself. Appearance and wealth are not unimportant, but they are not the measure. The measure is the direction of the heart and what the hand does. Notice that the heart and deeds are mentioned *together*: intention alone is not enough, and deeds do not remain without intention.",
+   "durum": "taslak",
+   "ozet": "cyi6n7",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/6/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "t8dkzc",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:kalp/6/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1uisjcl",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:kalp/7/x": {
+   "en": "Everything Khadija listed while reassuring him is good character. Faith in the heart first shows itself outwardly like this: toward relatives, the poor, the guest, and those in hardship.",
+   "durum": "taslak",
+   "ozet": "y70zzd",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/8/baslik": {
+   "en": "Small but constant",
+   "durum": "taslak",
+   "ozet": "7jir9f",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/10/x": {
+   "en": "The heart is trained not by great leaps but by small, constant steps. Rather than doing a lot one day and then stopping, doing a little but regularly every day takes root in both the heart and life.",
+   "durum": "taslak",
+   "ozet": "nbablj",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/11/x": {
+   "en": "Iman (faith) shares its root with emn (security, trust). In his youth the Prophet was called \"al-Amin\", the trustworthy. The one who believes both finds security himself and gives security to those around him; amanah (trust) is also a fruit of this root.",
+   "durum": "taslak",
+   "ozet": "9uxnky",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/11/kelime": {
+   "en": "Iman",
+   "durum": "taslak",
+   "ozet": "6w5l0k",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/12/x/0": {
+   "en": "As you start the day, state your intention for one task in a single sentence.",
+   "durum": "taslak",
+   "ozet": "x4o8cd",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/12/x/1": {
+   "en": "Choose a five-minute time for dhikr or dua at the same hour every day.",
+   "durum": "taslak",
+   "ozet": "16a9hom",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/12/x/2": {
+   "en": "In the evening, remember one good thing from the day and give thanks.",
+   "durum": "taslak",
+   "ozet": "1n4u38o",
+   "kaynak": "claude-taslak"
+  },
+  "b:kalp/13/x": {
+   "en": "Which of the things you did today could have become worship if you had changed your intention?",
+   "durum": "taslak",
+   "ozet": "ooxqxv",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/baslik": {
+   "en": "Tongue",
+   "durum": "taslak",
+   "ozet": "ejij46",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/alt": {
+   "en": "Speech is a trust",
+   "durum": "taslak",
+   "ozet": "1ievm4h",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/kisa": {
+   "en": "Speech is a trust",
+   "durum": "taslak",
+   "ozet": "1ievm4h",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/1/x": {
+   "en": "When the Prophet describes a Muslim, he points first to the tongue. For the tongue reaches a person's heart by the shortest path. A word comes out in a moment; the mark it leaves can last for years. A broken glass can be glued, but the crack shows; words are like that too.",
+   "durum": "taslak",
+   "ozet": "4pxfw0",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/3/x": {
+   "en": "This verse draws a sequence: first comes suspicion, then curiously searching out another's faults, and finally speaking behind their back. Backbiting usually starts with a suspicion. Breaking the chain at the very start, while it is still a thought, is the easiest.",
+   "durum": "taslak",
+   "ozet": "1gx4u6t",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/4/baslik": {
+   "en": "The speech filter",
+   "durum": "taslak",
+   "ozet": "1qvwri1",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/6/x": {
+   "en": "Today a piece of news reaches thousands of people with a single tap. The principle *verify before you share* is this verse's meaning for our age: spreading what you hear without checking leads to wronging people unknowingly and regretting it later.",
+   "durum": "taslak",
+   "ozet": "3fatcp",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/7/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "451bgd",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:dil/7/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "wozf3a",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:dil/8/x": {
+   "en": "Not saying a single hurtful word to a child for ten years… Good speech is tested most with those under our care: the young, employees, those who need help. The beauty of a word shows not the power of the one who speaks it, but his upbringing.",
+   "durum": "taslak",
+   "ozet": "1pe4rqh",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/10/x": {
+   "en": "Ghiba (backbiting) comes from the root meaning \"unseen, absent\"; the word \"in absentia\" (gıyabında) comes from it too. The word carries its own definition: speaking behind the back of someone who is absent and cannot defend themselves.",
+   "durum": "taslak",
+   "ozet": "10q0s5p",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/10/kelime": {
+   "en": "Backbiting (Ghiba)",
+   "durum": "taslak",
+   "ozet": "ijszrn",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/11/x/0": {
+   "en": "When someone is being spoken about behind their back, gently change the subject.",
+   "durum": "taslak",
+   "ozet": "1oqus67",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/11/x/1": {
+   "en": "Check the source of a piece of news before sharing it.",
+   "durum": "taslak",
+   "ozet": "5dpuq3",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/11/x/2": {
+   "en": "Say a sincere sentence of thanks to someone at home today.",
+   "durum": "taslak",
+   "ozet": "1n8samx",
+   "kaynak": "claude-taslak"
+  },
+  "b:dil/12/x": {
+   "en": "Which thing you said in the past week would not have passed the filter \"Is it true, is it good, is it beautiful?\"",
+   "durum": "taslak",
+   "ozet": "6htngc",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/baslik": {
+   "en": "Hand",
+   "durum": "taslak",
+   "ozet": "hf9qx0",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/alt": {
+   "en": "Effort, fair measure and trust",
+   "durum": "taslak",
+   "ozet": "124dyr1",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/kisa": {
+   "en": "Effort and lawful earning",
+   "durum": "taslak",
+   "ozet": "a34ly2",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/0/x": {
+   "en": "In Islam, work is not an occupation cut off from worship. Many of the prophets earned their living by the work of their hands. The hadith especially mentions the Prophet Dawud: though he was a king, he ate from the work of his own hands.",
+   "durum": "taslak",
+   "ozet": "1bdqgfw",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/2/x": {
+   "en": "Effort gives a person dignity. Earning without depending on anyone, and being able to set aside a share of what you earn for others, turns work into a form of worship. That is why doing your job well is, for a Muslim, not only professional ethics but part of faith.",
+   "durum": "taslak",
+   "ozet": "ly0zem",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/3/baslik": {
+   "en": "The three pillars of lawful earning",
+   "durum": "taslak",
+   "ozet": "1wcnyll",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/5/x": {
+   "en": "Fair measure is not only the greengrocer's scale. Working your full hours, delivering a promised job on time and complete, doing your homework with your own effort, issuing an honest invoice… All are pans of the same scale. Even if no one sees, the scale keeps weighing.",
+   "durum": "taslak",
+   "ozet": "xyo4lg",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/7/x": {
+   "en": "Amanah (trust) is everything left in your care: a secret, money, a duty, a position. *Giving it to those worthy of it* means giving the job to the one who knows it and the right to its owner. Appointing someone unqualified to a task is also a betrayal of trust.",
+   "durum": "taslak",
+   "ozet": "jcn3ql",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/8/x": {
+   "en": "Itqan is doing a task soundly, completely and with care. The Qur'an describes the power that makes the mountains move as \"the work of Allah, who perfected all things\" (An-Naml 27:88). This is the measure that befits the work of a Muslim's hands.",
+   "durum": "taslak",
+   "ozet": "lswsk1",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/8/kelime": {
+   "en": "Itqan",
+   "durum": "taslak",
+   "ozet": "1rgf5pq",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/9/x/0": {
+   "en": "Do today's work with the same care even if no one sees it.",
+   "durum": "taslak",
+   "ozet": "7f5elg",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/9/x/1": {
+   "en": "Recall something you borrowed or a debt; pay it today or let the owner know.",
+   "durum": "taslak",
+   "ozet": "4sw8k6",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/9/x/2": {
+   "en": "Knowingly keep the measure (time, money, quantity) right in one task.",
+   "durum": "taslak",
+   "ozet": "1n6qysn",
+   "kaynak": "claude-taslak"
+  },
+  "b:el/10/x": {
+   "en": "What does \"giving short measure\" look like for you at work or school?",
+   "durum": "taslak",
+   "ozet": "4awzbp",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/baslik": {
+   "en": "Home",
+   "durum": "taslak",
+   "ozet": "k75ruq",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/alt": {
+   "en": "The first address of mercy",
+   "durum": "taslak",
+   "ozet": "16bihqx",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/kisa": {
+   "en": "Family and parents",
+   "durum": "taslak",
+   "ozet": "1xjxqp0",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/1/x": {
+   "en": "The Qur'an mentions kindness to parents right after servitude to Allah. That not even *uff* should be said shows that even the smallest impatience is counted. Aging parents are the quietest teachers, testing the character of the child they raised.",
+   "durum": "taslak",
+   "ozet": "12k72nl",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/3/x": {
+   "en": "This Companion wanted to set out for a great task. The Prophet showed him the great task closest to him: serving his mother. The home is the nearest field of worship.",
+   "durum": "taslak",
+   "ozet": "1jusfkm",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/4/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1jya1uf",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:ev/4/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "17ph435",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:ev/6/x": {
+   "en": "Showing love is not weakness; it is sunnah. Kissing a child, helping one's spouse, calling one's parents… These look small but they change the climate of a home.",
+   "durum": "taslak",
+   "ozet": "4cmnsr",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/8/x": {
+   "en": "In Arabic, the womb (rahim) and mercy (rahmah) come from the same root. That is why family ties are called \"silat al-rahim\". The home is where a person first meets mercy.",
+   "durum": "taslak",
+   "ozet": "1xs94qs",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/8/kelime": {
+   "en": "Mercy (Rahmah)",
+   "durum": "taslak",
+   "ozet": "thw4cy",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/9/x/0": {
+   "en": "Take on a task at home without anyone asking.",
+   "durum": "taslak",
+   "ozet": "mz35aw",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/9/x/1": {
+   "en": "Call your mother or father, just to ask how they are.",
+   "durum": "taslak",
+   "ozet": "biofsp",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/9/x/2": {
+   "en": "Tell your children or siblings that you love them, and hug them.",
+   "durum": "taslak",
+   "ozet": "dgwwu8",
+   "kaynak": "claude-taslak"
+  },
+  "b:ev/10/x": {
+   "en": "If the people at home were asked to describe you in three words, which words would they choose?",
+   "durum": "taslak",
+   "ozet": "t9xnua",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/baslik": {
+   "en": "Community",
+   "durum": "taslak",
+   "ozet": "iz0jiu",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/alt": {
+   "en": "Brotherhood and neighborliness",
+   "durum": "taslak",
+   "ozet": "n7d55p",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/kisa": {
+   "en": "Brotherhood and neighborliness",
+   "durum": "taslak",
+   "ozet": "n7d55p",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/2/x": {
+   "en": "This hadith ties faith to a measure: wanting for your brother the good you want for yourself. This measure is the cure for envy, cutthroat rivalry and the feeling \"may he not be better than me.\"",
+   "durum": "taslak",
+   "ozet": "6a5tc4",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/3/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "p2aysh",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:toplum/3/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "155u03y",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:toplum/4/baslik": {
+   "en": "Brotherhood in Medina",
+   "durum": "taslak",
+   "ozet": "1jgcw93",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/5/x": {
+   "en": "Brotherhood runs both ways: Sa'd teaches generosity, Abd al-Rahman dignified effort. One teaches giving, the other standing on one's own feet. When the two come together, the community grows strong.",
+   "durum": "taslak",
+   "ozet": "1lparrg",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/8/x": {
+   "en": "The verse turns difference into an invitation to know one another. Differences of language, color and homeland are not grounds for superiority but a means of getting to know each other. The measure of superiority is taqwa, and only Allah knows it.",
+   "durum": "taslak",
+   "ozet": "172hbxv",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/10/x": {
+   "en": "The word ummah shares its root with \"mother\" (umm); both carry the sense of turning toward a center and gathering around it. The ummah is people bound to one another like the children of one mother.",
+   "durum": "taslak",
+   "ozet": "yvh64u",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/10/kelime": {
+   "en": "Ummah",
+   "durum": "taslak",
+   "ozet": "i8yyb8",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/11/x/0": {
+   "en": "Take your neighbor a greeting or a small treat today.",
+   "durum": "taslak",
+   "ozet": "1vzx0oi",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/11/x/1": {
+   "en": "Rejoice sincerely at a friend's success and tell them so.",
+   "durum": "taslak",
+   "ozet": "176sd8f",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/11/x/2": {
+   "en": "Get to know someone from a different homeland; listen to their story.",
+   "durum": "taslak",
+   "ozet": "ik93tx",
+   "kaynak": "claude-taslak"
+  },
+  "b:toplum/12/x": {
+   "en": "Which good thing that you want for yourself do you find it hard to want for a rival?",
+   "durum": "taslak",
+   "ozet": "1fmm0r3",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/baslik": {
+   "en": "Knowledge",
+   "durum": "taslak",
+   "ozet": "1aijo4n",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/alt": {
+   "en": "The first command: Read!",
+   "durum": "taslak",
+   "ozet": "9u9eqx",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/kisa": {
+   "en": "Reading and learning",
+   "durum": "taslak",
+   "ozet": "w8ul45",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/1/x": {
+   "en": "The first command revealed was *Read!* The Lord who taught by the pen, who taught man what he did not know… The first words of revelation are about knowledge, writing and learning. A Muslim's bond with books begins with this very first command.",
+   "durum": "taslak",
+   "ozet": "f40xld",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/4/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1558c6v",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:ilim/4/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "woxomk",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:ilim/5/baslik": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1k7ezzj",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:ilim/5/x": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "plynom",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:ilim/6/x": {
+   "en": "Two scenes show that knowledge is not a privilege but a right. One devotes himself to learning, leaving everything else; the others ask for time to learn, and time is given. Opening the door to whoever wants to learn is the ethics of knowledge.",
+   "durum": "taslak",
+   "ozet": "jbwg5d",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/7/baslik": {
+   "en": "The tree of knowledge",
+   "durum": "taslak",
+   "ozet": "lzui10",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/8/x": {
+   "en": "Knowledge is like a tree: its roots are in revelation, its trunk in reason and reflection; its branches reach from medicine to astronomy, from mathematics to art. *Hikmet Magazine* tells of some of these branches through the stories of the scholars who grew them.",
+   "durum": "taslak",
+   "ozet": "a8qnz4",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/9/x": {
+   "en": "'Ilm (knowledge), 'alim (scholar), 'alam (world) and 'alamah (sign) come from the same root. Scholars explained that the universe is called \"'alam\" because it is a sign, an indication pointing to the Creator. To learn is to learn to read the signs.",
+   "durum": "taslak",
+   "ozet": "1rnynin",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/9/kelime": {
+   "en": "Knowledge ('Ilm)",
+   "durum": "taslak",
+   "ozet": "1aijo4n",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/10/x/0": {
+   "en": "Today, turn off your phone and read a book for twenty minutes.",
+   "durum": "taslak",
+   "ozet": "eyko16",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/10/x/1": {
+   "en": "Explain something you learned to someone; explaining reinforces learning.",
+   "durum": "taslak",
+   "ozet": "925cqq",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/10/x/2": {
+   "en": "Research the answer to a question you are curious about from a reliable source.",
+   "durum": "taslak",
+   "ozet": "1rckqt6",
+   "kaynak": "claude-taslak"
+  },
+  "b:ilim/11/x": {
+   "en": "On which subject are you putting off saying \"I don't know, I should learn\"?",
+   "durum": "taslak",
+   "ozet": "rh75wi",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/baslik": {
+   "en": "Nature",
+   "durum": "taslak",
+   "ozet": "1d9hpyi",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/alt": {
+   "en": "A world held in trust",
+   "durum": "taslak",
+   "ozet": "10c8bcw",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/kisa": {
+   "en": "Reflection and trust",
+   "durum": "taslak",
+   "ozet": "jomyxw",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/1/x": {
+   "en": "The Qur'an describes looking at the sky, the earth, and the alternation of night and day almost as an act of worship. The name of this way of looking is tafakkur (reflection): to see, to think, and in the end to be able to say, \"Our Lord, You did not create this in vain.\"",
+   "durum": "taslak",
+   "ozet": "1awg1sz",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/3/baslik": {
+   "en": "Four gazes",
+   "durum": "taslak",
+   "ozet": "elkfan",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/6/x": {
+   "en": "Planting a sapling even as the Hour is coming… This saying is not concerned with whether one sees the result of the good. The believer keeps beautifying the world even at its last moment.",
+   "durum": "taslak",
+   "ozet": "r8dngy",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/8/x": {
+   "en": "Today the prohibition of waste covers water, electricity, food and clothing. Using resources in moderation is safeguarding the right of both those living today and the generations who will come after us.",
+   "durum": "taslak",
+   "ozet": "y6ezzz",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/10/x": {
+   "en": "Cleanliness begins first in the body and in worship; from there it extends to your home, your street, and the parks and shores we share. A piece of litter not thrown on the ground is also a living expression of this hadith.",
+   "durum": "taslak",
+   "ozet": "7c8k0j",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/11/x": {
+   "en": "The word ayah is used both for the sentences of the Qur'an and for the signs in the universe. The Qur'an speaks of signs in the heavens, on the earth and within man himself. Reflection is reading two books together: the written one and the created one.",
+   "durum": "taslak",
+   "ozet": "uumzs8",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/11/kelime": {
+   "en": "Sign (Ayah)",
+   "durum": "taslak",
+   "ozet": "1k4f07p",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/12/x/0": {
+   "en": "Water a plant or look for a place to plant a sapling.",
+   "durum": "taslak",
+   "ozet": "1mijhb4",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/12/x/1": {
+   "en": "Don't leave the tap running needlessly while making wudu or brushing your teeth.",
+   "durum": "taslak",
+   "ozet": "1b81rlv",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/12/x/2": {
+   "en": "Pick up a piece of litter you see on the street and put it in a bin.",
+   "durum": "taslak",
+   "ozet": "14ru1oh",
+   "kaynak": "claude-taslak"
+  },
+  "b:tabiat/13/x": {
+   "en": "When did you last look at the sky just to look at it?",
+   "durum": "taslak",
+   "ozet": "5ge5px",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/baslik": {
+   "en": "Strength",
+   "durum": "taslak",
+   "ozet": "apb65n",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/alt": {
+   "en": "The strong believer",
+   "durum": "taslak",
+   "ozet": "1poc72c",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/kisa": {
+   "en": "Body, will, patience",
+   "durum": "taslak",
+   "ozet": "1faj27p",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/1/x": {
+   "en": "Strength here is not only physical: it is the strength of will, knowledge, health and patience. The hadith advises three things: be eager for what benefits you, seek help from Allah, and do not give in to helplessness.",
+   "durum": "taslak",
+   "ozet": "uzcgw3",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/3/x": {
+   "en": "True strength is mastering yourself. Falling silent in a moment of anger, changing your position, stepping away for a while is not weakness; it is strength at its highest.",
+   "durum": "taslak",
+   "ozet": "1mb4mu5",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/5/baslik": {
+   "en": "The ring of a day",
+   "durum": "taslak",
+   "ozet": "1cbz6em",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/6/x": {
+   "en": "The prayer times are like pillars carrying the day. Between them settle work, knowledge, family, friendship and rest. Sleep, movement and moderate eating are the strong believer's preparation; neglecting the body leaves it unable to carry worship too.",
+   "durum": "taslak",
+   "ozet": "f2ebx9",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/9/x": {
+   "en": "Sabr (patience) has at its root the meaning \"to hold, to restrain.\" Patience is not passive waiting; it is an active strength that holds the self back from anger, haste and giving up.",
+   "durum": "taslak",
+   "ozet": "1i6mnq0",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/9/kelime": {
+   "en": "Patience (Sabr)",
+   "durum": "taslak",
+   "ozet": "19uylae",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/10/x/0": {
+   "en": "Walk or move for at least twenty minutes today.",
+   "durum": "taslak",
+   "ozet": "9766wb",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/10/x/1": {
+   "en": "In a moment of anger, wait ten breaths before speaking.",
+   "durum": "taslak",
+   "ozet": "pwzbz8",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/10/x/2": {
+   "en": "Take the first step today on a beneficial task you have been putting off.",
+   "durum": "taslak",
+   "ozet": "1xe0xjj",
+   "kaynak": "claude-taslak"
+  },
+  "b:guc/11/x": {
+   "en": "Which habit weakens you the most, and what could you put in its place?",
+   "durum": "taslak",
+   "ozet": "13sd616",
+   "kaynak": "claude-taslak"
+  },
+  "b:yanlis/baslik": {
+   "en": "Sayings Mistaken for Hadith",
+   "durum": "taslak",
+   "ozet": "1bgno1u",
+   "kaynak": "claude-taslak"
+  },
+  "b:yanlis/alt": {
+   "en": "Beautiful but unsourced",
+   "durum": "taslak",
+   "ozet": "u1rbbj",
+   "kaynak": "claude-taslak"
+  },
+  "b:yanlis/kisa": {
+   "en": "Common mistakes",
+   "durum": "taslak",
+   "ozet": "1hrwllf",
+   "kaynak": "claude-taslak"
+  },
+  "b:yanlis/0/x": {
+   "en": "Some beautiful sayings spread as hadith. Their meanings may be true; but attributing to the Prophet a saying not established as his is a heavy responsibility. The right way is to quote a saying with its source and to know the authentic narration that carries the same meaning.",
+   "durum": "taslak",
+   "ozet": "qr6j3v",
+   "kaynak": "claude-taslak"
+  },
+  "b:yanlis/1/soz": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "nu22d3",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/1/hukum": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1q0bzcd",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/1/aciklama": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "yqgj4j",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/1/dogrusu": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "jcvfpm",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/2/soz": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "2ei2v2",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/2/hukum": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1q0bzcd",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/2/aciklama": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "8b9ac2",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/2/dogrusu": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1ez2bok",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/3/soz": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1xk25jz",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/3/hukum": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1q0bzcd",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/3/aciklama": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "1dc9y6v",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/3/dogrusu": {
+   "en": "",
+   "durum": "taslak",
+   "ozet": "10nwgpp",
+   "not": "Hadis anlatısı/alıntısı: yapay zekâ taslağı yazılmadı. Kaynak (HadeethEnc) İngilizcesiyle bir insan çevirmeli; hoca onayı gerekir.",
+   "kaynak": "bekliyor"
+  },
+  "b:yanlis/4/x": {
+   "en": "Asking \"What is its source?\" when you hear a saying is not disrespect; it is taking care of a trust. The *Guide* and *Hadith* sections of this app also try to give every saying with its source.",
+   "durum": "taslak",
+   "ozet": "1vyjlo7",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/baslik": {
+   "en": "Sources",
+   "durum": "taslak",
+   "ozet": "9frnzx",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/alt": {
+   "en": "For those who want to keep reading",
+   "durum": "taslak",
+   "ozet": "nh1t2t",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/kisa": {
+   "en": "Bibliography",
+   "durum": "taslak",
+   "ozet": "1oiif46",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/0/x": {
+   "en": "Hadith sources",
+   "durum": "taslak",
+   "ozet": "bwaqgj",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/1/x/0": {
+   "en": "Bukhari, al-Jami' al-Sahih — numbers follow the sunnah.com system.",
+   "durum": "taslak",
+   "ozet": "1fb9gwq",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/1/x/1": {
+   "en": "Muslim, al-Jami' al-Sahih.",
+   "durum": "taslak",
+   "ozet": "64v5ro",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/1/x/2": {
+   "en": "Tirmidhi, al-Sunan (with Tirmidhi's grading \"hasan sahih\").",
+   "durum": "taslak",
+   "ozet": "1fcpzhn",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/1/x/3": {
+   "en": "Nasa'i, al-Sunan (Darussalam verification: sahih).",
+   "durum": "taslak",
+   "ozet": "1pukcdp",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/1/x/4": {
+   "en": "Bukhari, al-Adab al-Mufrad (al-Albani's verification: sahih).",
+   "durum": "taslak",
+   "ozet": "1bzkt0e",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/2/x": {
+   "en": "Verse translations",
+   "durum": "taslak",
+   "ozet": "5gkbsq",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/3/x": {
+   "en": "In the English edition, all verse translations in this book are shown from the *English Translation — Rowwad Translation Center*, via QuranEnc.com, without a single word changed. The version of the translation pack is written under each verse.",
+   "durum": "taslak",
+   "ozet": "1hlpzog",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/4/x": {
+   "en": "Sayings mistaken for hadith",
+   "durum": "taslak",
+   "ozet": "1no7oua",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/5/x/0": {
+   "en": "al-Ajluni, Kashf al-Khafa' wa Muzil al-Ilbas.",
+   "durum": "taslak",
+   "ozet": "1xkcawx",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/5/x/1": {
+   "en": "Ibn al-Jawzi, al-Mawdu'at.",
+   "durum": "taslak",
+   "ozet": "ogdave",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/5/x/2": {
+   "en": "al-Bayhaqi, Shu'ab al-Iman.",
+   "durum": "taslak",
+   "ozet": "r8qp6y",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynak/6/x": {
+   "en": "The texts of this book will be submitted for review by the relevant board of Turkey's Presidency of Religious Affairs (Diyanet) before publication. If you spot an error, write to us at the support address on the Settings page.",
+   "durum": "taslak",
+   "ozet": "ayzefc",
+   "kaynak": "claude-taslak"
+  }
+ }
+}

@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
@@ -7,6 +8,7 @@ import api from '../../api';
 import { fetchWithCache } from '../../services/cache';
 
 export default function KidsQuranList() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [surahs, setSurahs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ export default function KidsQuranList() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, margin: 0 }}>
-          Sureler
+          {tt("Sureler")}
         </h1>
       </div>
 
@@ -74,7 +76,7 @@ export default function KidsQuranList() {
           <Search size={20} color="#9CA3AF" />
           <input
             type="text"
-            placeholder="Sure ara..."
+            placeholder={tt("Sure ara...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
@@ -88,7 +90,7 @@ export default function KidsQuranList() {
       {/* List */}
       <div style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
         {loading ? (
-           <div style={{ textAlign: 'center', padding: '40px', color: '#9CA3AF' }}>Yükleniyor...</div>
+           <div style={{ textAlign: 'center', padding: '40px', color: '#9CA3AF' }}>{tt("Yükleniyor...")}</div>
         ) : filteredSurahs.map((surah, i) => (
           <motion.div
             key={surah.id}

@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { APP_NAME } from '../../config/brand';
@@ -15,6 +16,7 @@ export const KAPI_KEY = 'nur_kapi_acildi';
 export const kapiGosterilsinMi = () => { try { return !localStorage.getItem(KAPI_KEY); } catch { return false; } };
 
 export default function GirisKapisi({ onComplete }) {
+  const tt = useTx();
   const [phase, setPhase] = useState('kapali'); // kapali → aciliyor → hosgeldin
   const done = useRef(false);
   const quick = reducedMotion();
@@ -59,7 +61,7 @@ export default function GirisKapisi({ onComplete }) {
       <button type="button" onClick={(e) => { e.stopPropagation(); finish(); }} data-testid="kapi-gec"
         style={{ position: 'absolute', top: 'max(16px, env(safe-area-inset-top))', right: 18, zIndex: 5, minHeight: 40, padding: '0 16px',
           borderRadius: 20, background: 'rgba(255,255,255,0.06)', border: `1px solid ${GECE.line}`, color: GECE.soft, fontWeight: 700, fontSize: 13 }}>
-        Geç
+        {tt("Geç")}
       </button>
 
       {/* Besmele */}
@@ -68,7 +70,7 @@ export default function GirisKapisi({ onComplete }) {
         <p lang="ar" dir="rtl" style={{ margin: 0, fontSize: 26, color: GECE.gold, fontFamily: '"Amiri", "Scheherazade New", "Noto Naskh Arabic", serif' }}>
           بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ
         </p>
-        <p style={{ margin: '6px 0 0', fontSize: 13, letterSpacing: '0.08em', color: GECE.soft }}>Bismillâhirrahmânirrahîm</p>
+        <p style={{ margin: '6px 0 0', fontSize: 13, letterSpacing: '0.08em', color: GECE.soft }}>{tt("Bismillâhirrahmânirrahîm")}</p>
       </motion.div>
 
       {/* Kapı: açılırken kamera içeri yürür */}
@@ -76,7 +78,7 @@ export default function GirisKapisi({ onComplete }) {
         initial={{ opacity: 0, scale: 0.92, y: 20 }}
         animate={opening ? { opacity: 1, scale: quick ? 1 : 2.6, y: quick ? 0 : 60 } : { opacity: 1, scale: 1, y: 0 }}
         transition={opening ? { duration: quick ? 0.2 : 2.2, delay: quick ? 0 : 0.7, ease: [0.55, 0, 0.3, 1] } : { duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        onClick={open} role="button" aria-label="Kapıyı aç" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open()}
+        onClick={open} role="button" aria-label={tt("Kapıyı aç")} tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open()}
         data-testid="kapi"
         style={{ position: 'absolute', left: '50%', top: '50%', width: 'min(62vw, 300px)', height: 'min(86vw, 420px)', marginLeft: 'calc(min(62vw, 300px) / -2)',
           marginTop: 'calc(min(86vw, 420px) / -2 + 3vh)', cursor: opening ? 'default' : 'pointer', zIndex: 2, transformOrigin: '50% 62%' }}>
@@ -94,7 +96,7 @@ export default function GirisKapisi({ onComplete }) {
       {!opening && (
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 2.6, repeat: Infinity, delay: 1 }}
           style={{ position: 'absolute', bottom: 'max(10vh, 60px)', left: 0, right: 0, textAlign: 'center', margin: 0, fontSize: 15, fontWeight: 700, color: GECE.gold, letterSpacing: '0.04em', zIndex: 3 }}>
-          Kapıya dokun
+          {tt("Kapıya dokun")}
         </motion.p>
       )}
 
@@ -108,12 +110,12 @@ export default function GirisKapisi({ onComplete }) {
         {phase === 'hosgeldin' && (
           <motion.div key="hg" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: quick ? 0 : 0.35, duration: 0.7 }}
             style={{ position: 'absolute', inset: 0, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 24, color: '#2B2414' }}>
-            <p style={{ margin: 0, fontSize: 14, letterSpacing: '0.3em', textTransform: 'uppercase', color: '#8A6A2A', fontWeight: 800 }}>Hoş geldin</p>
+            <p style={{ margin: 0, fontSize: 14, letterSpacing: '0.3em', textTransform: 'uppercase', color: '#8A6A2A', fontWeight: 800 }}>{tt("Hoş geldin")}</p>
             <h1 style={{ margin: '10px 0 8px', fontFamily: 'var(--font-heading, "Fraunces", serif)', fontWeight: 800, fontSize: 44, color: '#3A2C10' }}>{APP_NAME}</h1>
             <p style={{ margin: 0, maxWidth: 320, fontSize: 16, lineHeight: 1.55, color: '#5A4A26' }}>
-              Kur'an, namaz, dua ve ilim. Bir kapı; her gün biraz daha içeri.
+              {tt("Kur'an, namaz, dua ve ilim. Bir kapı; her gün biraz daha içeri.")}
             </p>
-            <p style={{ margin: '22px 0 0', fontSize: 12, color: '#8A6A2A' }}>Devam etmek için dokun</p>
+            <p style={{ margin: '22px 0 0', fontSize: 12, color: '#8A6A2A' }}>{tt("Devam etmek için dokun")}</p>
           </motion.div>
         )}
       </AnimatePresence>

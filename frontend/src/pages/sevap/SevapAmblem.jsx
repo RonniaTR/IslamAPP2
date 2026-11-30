@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 
@@ -60,14 +61,15 @@ export function SevapIsaret({ boyut = 120, hareketli = true, id = 'sa' }) {
 }
 
 export function SevapYazi({ boyut = 1 }) {
+  const tt = useTx();
   return (
     <div style={{ textAlign: 'center', lineHeight: 1 }}>
       <div style={{ fontFamily: '"Fraunces", serif', fontWeight: 800, fontSize: 30 * boyut, letterSpacing: '0.18em', backgroundImage: 'linear-gradient(180deg, #FFF1C2 0%, #E9C77E 55%, #A9873C 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-        SEVAP
+        {tt("SEVAP")}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 * boyut, marginTop: 6 * boyut }}>
         <span style={{ width: 26 * boyut, height: 1, background: 'linear-gradient(90deg, transparent, #E9C77E)' }} />
-        <span style={{ fontSize: 11 * boyut, fontWeight: 800, letterSpacing: '0.5em', color: '#E9C77E', paddingInlineStart: '0.5em' }}>POINTS</span>
+        <span style={{ fontSize: 11 * boyut, fontWeight: 800, letterSpacing: '0.5em', color: '#E9C77E', paddingInlineStart: '0.5em' }}>{tt("POINTS")}</span>
         <span style={{ width: 26 * boyut, height: 1, background: 'linear-gradient(90deg, #E9C77E, transparent)' }} />
       </div>
     </div>

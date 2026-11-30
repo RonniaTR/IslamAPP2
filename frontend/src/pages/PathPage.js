@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, Check, RefreshCw, Sparkles, Star, Medal, Share2, Map, ScrollText, Sun, Gem } from 'lucide-react';
 import { HazineCards } from './HazinePage';
 import { useAuth } from '../contexts/AuthContext';
-import { useTx } from '../i18n';
+import { useTx, yerel } from '../i18n';
 import { useLang } from '../contexts/LangContext';
+import { meal as kuranMeal, kaynakVeKunye } from '../data/kuran';
 import { awardXPOnce, getCachedStats } from '../services/gamification';
 import {
   ASSESSMENT, TASK_POOL, STAGES, WEEKLY_THEMES,
@@ -524,7 +525,7 @@ export default function PathPage() {
                   </p>
                   <p className="text-[11px] mt-1" style={{ color: NUR.dim }}>{tt(weekTheme.desc)}</p>
                   <p className="text-[11.5px] italic mt-2 leading-relaxed" style={{ fontFamily: 'var(--font-okuma)', color: `${NUR.text}cc` }}>
-                    {tt(weekTheme.verse)} <span className="not-italic font-bold" style={{ color: NUR.gold }}>· {tt(weekTheme.source)}</span>
+                    {weekTheme.ayet && lang !== 'tr' ? `"${kuranMeal(weekTheme.ayet, 'en')}"` : tt(weekTheme.verse)} <span className="not-italic font-bold" style={{ color: NUR.gold }}>· {weekTheme.ayet ? kaynakVeKunye(weekTheme.ayet, lang === 'tr' ? 'tr' : 'en') : tt(weekTheme.source)}</span>
                   </p>
                   {TASK_POOL[weekTheme.focus] && (
                     <p className="text-[10px] mt-2 font-bold" style={{ color: NUR.green }}>
@@ -871,7 +872,7 @@ export default function PathPage() {
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-black leading-snug" style={{ color: NUR.text }}>{e.title}</p>
                         <p className="text-[9px] mt-0.5" style={{ color: NUR.dim }}>
-                          {new Date(e.ts).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                          {new Date(e.ts).toLocaleDateString(yerel(), { day: 'numeric', month: 'long', year: 'numeric' })}
                         </p>
                       </div>
                     </motion.div>

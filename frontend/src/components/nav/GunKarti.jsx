@@ -1,3 +1,4 @@
+import { useTx, yerel } from '../../i18n';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { toHijri } from '../../services/islamicCalendar';
@@ -19,6 +20,7 @@ function gosterilsinMi() {
 }
 
 export default function GunKarti() {
+  const tt = useTx();
   const [evre, setEvre] = useState('yok'); // yok → kapsul → acik → kapaniyor → yok
   const { nextPrayer, countdown } = usePrayerTimes();
   const [bilgi] = useState(() => cetele());
@@ -69,20 +71,20 @@ export default function GunKarti() {
                 style={{ position: 'absolute', inset: 0, padding: '14px 18px', display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '4px 14px', alignItems: 'center' }}>
                 <div style={{ gridRow: '1 / span 2', textAlign: 'center', paddingInlineEnd: 14, borderInlineEnd: '1px solid rgba(216,183,106,0.25)' }}>
                   <div style={{ fontFamily: '"Fraunces", serif', fontSize: 40, fontWeight: 800, lineHeight: 1 }}>{simdi.getDate()}</div>
-                  <div style={{ fontSize: 12, color: ALTIN, fontWeight: 700, letterSpacing: 1 }}>{simdi.toLocaleDateString('tr-TR', { month: 'short' }).toUpperCase()}</div>
-                  <div style={{ fontSize: 11, color: 'rgba(244,239,227,0.6)' }}>{simdi.toLocaleDateString('tr-TR', { weekday: 'long' })}</div>
+                  <div style={{ fontSize: 12, color: ALTIN, fontWeight: 700, letterSpacing: 1 }}>{simdi.toLocaleDateString(yerel(), { month: 'short' }).toUpperCase()}</div>
+                  <div style={{ fontSize: 11, color: 'rgba(244,239,227,0.6)' }}>{simdi.toLocaleDateString(yerel(), { weekday: 'long' })}</div>
                 </div>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontFamily: '"Fraunces", serif', fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {h.d} {HICRI_AY[(h.m || 1) - 1]} {h.y}
                   </div>
                   <div style={{ fontSize: 12.5, color: 'rgba(244,239,227,0.72)', marginTop: 2 }}>
-                    {nextPrayer ? <>Sıradaki: <b style={{ color: ALTIN }}>{nextPrayer.name}</b> {nextPrayer.time}{kalan ? ` · ${kalan}` : ''}</> : 'Vakitler yükleniyor'}
+                    {nextPrayer ? <>{tt("Sıradaki:")} <b style={{ color: ALTIN }}>{nextPrayer.name}</b> {nextPrayer.time}{kalan ? ` · ${kalan}` : ''}</> : 'Vakitler yükleniyor'}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 11.5, padding: '3px 10px', borderRadius: 999, background: 'rgba(216,183,106,0.16)', color: ALTIN, fontWeight: 700 }}>Seninle {bilgi.kacinciGun}. gün</span>
-                  {bilgi.seri > 1 && <span style={{ fontSize: 11.5, padding: '3px 10px', borderRadius: 999, background: 'rgba(47,163,122,0.18)', color: '#7FD6B0', fontWeight: 700 }}>{bilgi.seri} gün üst üste</span>}
+                  <span style={{ fontSize: 11.5, padding: '3px 10px', borderRadius: 999, background: 'rgba(216,183,106,0.16)', color: ALTIN, fontWeight: 700 }}>{tt("Seninle")} {bilgi.kacinciGun}{tt(". gün")}</span>
+                  {bilgi.seri > 1 && <span style={{ fontSize: 11.5, padding: '3px 10px', borderRadius: 999, background: 'rgba(47,163,122,0.18)', color: '#7FD6B0', fontWeight: 700 }}>{bilgi.seri} {tt("gün üst üste")}</span>}
                 </div>
               </motion.div>
             )}

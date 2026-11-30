@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Volume2, Check, X, ChevronLeft, ChevronRight, RefreshCw, Trophy, Info, GraduationCap } from 'lucide-react';
@@ -36,6 +37,7 @@ function useArabicSpeech() {
 }
 
 export default function ElifBaPage() {
+  const tt = useTx();
   const { theme } = useTheme();
   const { user } = useAuth();
   const { speak } = useArabicSpeech();
@@ -59,9 +61,9 @@ export default function ElifBaPage() {
         <div className="px-5 pt-6 pb-3">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-2xl" style={glyphFont}>ا ب ت</span>
-            <h1 className="text-2xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>Elif Ba</h1>
+            <h1 className="text-2xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{tt("Elif Ba")}</h1>
           </div>
-          <p className="text-xs" style={{ color: theme.textSecondary }}>Kur'an okumayı sıfırdan öğren · {done.length}/{DERSLER.length} ders</p>
+          <p className="text-xs" style={{ color: theme.textSecondary }}>{tt("Kur'an okumayı sıfırdan öğren ·")} {done.length}/{DERSLER.length} {tt("ders")}</p>
         </div>
 
         {/* Tanıtım kartı */}
@@ -69,7 +71,7 @@ export default function ElifBaPage() {
           style={{ background: `linear-gradient(150deg, ${theme.gold}16, ${theme.surface})`, border: `1px solid ${theme.gold}35` }}>
           <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full opacity-20" style={{ background: `radial-gradient(circle, ${theme.gold}, transparent 65%)` }} />
           <p className="text-5xl mb-2 relative" style={glyphFont}>بِسْمِ اللّٰه</p>
-          <p className="text-xs relative" style={{ color: theme.textSecondary }}>Her yolculuk Besmele ile başlar. Harflerden kelimelere, adım adım.</p>
+          <p className="text-xs relative" style={{ color: theme.textSecondary }}>{tt("Her yolculuk Besmele ile başlar. Harflerden kelimelere, adım adım.")}</p>
         </div>
 
         {/* Ders kartları */}
@@ -94,7 +96,7 @@ export default function ElifBaPage() {
         </div>
 
         <p className="text-center text-[10px] mt-6 px-8" style={{ color: theme.textSecondary }}>
-          💡 Sesler cihazının Arapça okuma özelliğiyle çalışır. Sesi duymuyorsan, harfin altındaki Türkçe okunuşu takip edebilirsin.
+          {tt("💡 Sesler cihazının Arapça okuma özelliğiyle çalışır. Sesi duymuyorsan, harfin altındaki Türkçe okunuşu takip edebilirsin.")}
         </p>
       </div>
     );
@@ -103,7 +105,7 @@ export default function ElifBaPage() {
   // ═══════════ DERS İÇİ ÜST BAR ═══════════
   const Header = ({ title }) => (
     <div className="px-5 pt-6 pb-4 flex items-center gap-2 sticky top-0 z-30" style={{ background: `${theme.bg}f5`, backdropFilter: 'blur(10px)' }}>
-      <button onClick={() => { setLesson(null); setDetail(null); }} className="p-2 -ms-2 rounded-xl active:scale-90" aria-label="Geri">
+      <button onClick={() => { setLesson(null); setDetail(null); }} className="p-2 -ms-2 rounded-xl active:scale-90" aria-label={tt("Geri")}>
         <ArrowLeft size={20} style={{ color: theme.gold }} />
       </button>
       <h1 className="text-xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{title}</h1>
@@ -114,8 +116,8 @@ export default function ElifBaPage() {
   if (lesson.type === 'letters') {
     return (
       <div className="min-h-screen pb-24 max-w-3xl mx-auto" style={{ background: theme.bg }}>
-        <Header title="Harfler" />
-        <p className="px-5 text-xs mb-3" style={{ color: theme.textSecondary }}>Bir harfe dokun; şeklini, adını, sesini ve çıkış yerini gör.</p>
+        <Header title={tt("Harfler")} />
+        <p className="px-5 text-xs mb-3" style={{ color: theme.textSecondary }}>{tt("Bir harfe dokun; şeklini, adını, sesini ve çıkış yerini gör.")}</p>
         <div className="px-5 grid grid-cols-4 sm:grid-cols-5 gap-2.5">
           {LETTERS.map((l, i) => (
             <motion.button key={i} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.015 }}
@@ -148,16 +150,16 @@ export default function ElifBaPage() {
                 </button>
                 <p className="text-8xl mb-1" style={{ ...glyphFont, color: theme.gold }}>{detail.ar}</p>
                 <p className="text-xl font-black" style={{ color: theme.textPrimary }}>{detail.name}</p>
-                <p className="text-sm mb-4" style={{ color: theme.textSecondary }}>Ses: <span style={{ color: theme.gold }}>{detail.tr}</span></p>
+                <p className="text-sm mb-4" style={{ color: theme.textSecondary }}>{tt("Ses:")} <span style={{ color: theme.gold }}>{detail.tr}</span></p>
                 <div className="rounded-xl p-3 mb-4 text-start flex items-start gap-2" style={{ background: `${theme.gold}0c`, border: `1px solid ${theme.cardBorder}` }}>
                   <Info size={14} className="mt-0.5 shrink-0" style={{ color: theme.gold }} />
                   <div>
-                    <p className="text-[10px] font-black uppercase" style={{ color: theme.gold }}>Çıkış Yeri (Mahrec)</p>
+                    <p className="text-[10px] font-black uppercase" style={{ color: theme.gold }}>{tt("Çıkış Yeri (Mahrec)")}</p>
                     <p className="text-xs mt-0.5 leading-relaxed" style={{ color: theme.textPrimary }}>{detail.mahrec}</p>
                   </div>
                 </div>
                 <button onClick={() => speak(detail.ar)} className="w-full py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-2" style={{ background: theme.gold, color: theme.bg }}>
-                  <Volume2 size={16} /> Sesi Dinle
+                  <Volume2 size={16} /> {tt("Sesi Dinle")}
                 </button>
                 {/* Gezinme */}
                 <div className="flex justify-between mt-3">
@@ -205,7 +207,7 @@ export default function ElifBaPage() {
           <button onClick={() => markDone(lesson.id)} className="w-full py-3 rounded-2xl font-black text-sm mt-2" style={{ background: done.includes(lesson.id) ? `${theme.gold}16` : 'linear-gradient(135deg,#10B981,#059669)', color: done.includes(lesson.id) ? theme.gold : '#fff', border: done.includes(lesson.id) ? `1px solid ${theme.gold}45` : 'none' }}>
             {done.includes(lesson.id) ? 'Tamamlandı ✓' : `${lesson.title} tamam (+15 XP)`}
           </button>
-          <p className="text-center text-[10px]" style={{ color: theme.textSecondary }}>Örneklere dokunarak sesini dinle</p>
+          <p className="text-center text-[10px]" style={{ color: theme.textSecondary }}>{tt("Örneklere dokunarak sesini dinle")}</p>
         </div>
       </div>
     );
@@ -215,8 +217,8 @@ export default function ElifBaPage() {
   if (lesson.type === 'kelimeler') {
     return (
       <div className="min-h-screen pb-24 max-w-3xl mx-auto" style={{ background: theme.bg }}>
-        <Header title="İlk Kelimeler" />
-        <p className="px-5 text-xs mb-3" style={{ color: theme.textSecondary }}>Tebrikler! Artık harfleri birleştirip kelime okuyabilirsin. Dokun, dinle.</p>
+        <Header title={tt("İlk Kelimeler")} />
+        <p className="px-5 text-xs mb-3" style={{ color: theme.textSecondary }}>{tt("Tebrikler! Artık harfleri birleştirip kelime okuyabilirsin. Dokun, dinle.")}</p>
         <div className="px-5 grid grid-cols-2 gap-3">
           {KELIMELER.map((k, i) => (
             <motion.button key={i} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
@@ -247,6 +249,7 @@ export default function ElifBaPage() {
 
 // ─── Harf tanıma alıştırması ───
 function ElifBaQuiz({ theme, glyphFont, speak, onFinish, onExit }) {
+  const tt = useTx();
   const ROUNDS = 10;
   const rounds = useMemo(() => {
     const shuffled = [...LETTERS].sort(() => Math.random() - 0.5).slice(0, ROUNDS);
@@ -281,9 +284,9 @@ function ElifBaQuiz({ theme, glyphFont, speak, onFinish, onExit }) {
         <Confetti count={30} />
         <Trophy size={48} style={{ color: theme.gold }} className="mb-4" />
         <h2 className="text-3xl font-black mb-1" style={{ color: theme.gold }}>{score}/{rounds.length}</h2>
-        <p className="text-sm mb-6" style={{ color: theme.textSecondary }}>doğru tanıdın! {score >= 8 ? 'Maşallah, harfleri öğrendin 🌟' : 'Güzel gidiyorsun, tekrar dene!'}</p>
+        <p className="text-sm mb-6" style={{ color: theme.textSecondary }}>{tt("doğru tanıdın!")} {score >= 8 ? 'Maşallah, harfleri öğrendin 🌟' : 'Güzel gidiyorsun, tekrar dene!'}</p>
         <button onClick={onExit} className="inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-bold text-sm" style={{ background: theme.gold, color: theme.bg }}>
-          <GraduationCap size={16} /> Derslere Dön
+          <GraduationCap size={16} /> {tt("Derslere Dön")}
         </button>
       </div>
     );
@@ -306,10 +309,10 @@ function ElifBaQuiz({ theme, glyphFont, speak, onFinish, onExit }) {
           <div className="rounded-3xl p-8 mb-6 flex flex-col items-center" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
             <p className="text-8xl leading-none" style={{ ...glyphFont, color: theme.textPrimary }}>{r.correct.ar}</p>
             <button onClick={() => speak(r.correct.ar)} className="mt-4 flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold" style={{ background: `${theme.gold}14`, color: theme.gold, border: `1px solid ${theme.gold}30` }}>
-              <Volume2 size={13} /> Dinle
+              <Volume2 size={13} /> {tt("Dinle")}
             </button>
           </div>
-          <p className="text-center text-xs font-bold mb-3" style={{ color: theme.textSecondary }}>Bu harfin adı nedir?</p>
+          <p className="text-center text-xs font-bold mb-3" style={{ color: theme.textSecondary }}>{tt("Bu harfin adı nedir?")}</p>
           <div className="grid grid-cols-2 gap-3">
             {r.options.map((opt, i) => {
               const chosen = flash === opt.name;

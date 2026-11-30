@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 
@@ -22,6 +23,7 @@ function Limb({ a, b, w, color }) {
 }
 
 export default function PrayerFigure({ pose = 'kiyam', height = 220, cloth = '#4A90D9' }) {
+  const tt = useTx();
   const p = P[pose] || P.kiyam;
   const skin = '#F2C9A0';
   const turn = pose === 'selamSag' ? 1 : pose === 'selamSol' ? -1 : 0;
@@ -35,7 +37,7 @@ export default function PrayerFigure({ pose = 'kiyam', height = 220, cloth = '#4
       <path d="M176 181 l7 -8 l7 8 z" fill="#2D8A4E" />
       {/* kıble işareti */}
       <g transform="translate(196 30)"><rect x="-9" y="-9" width="18" height="18" rx="2" fill="#20242C" /><rect x="-9" y="-5" width="18" height="3" fill="#D9B44A" /></g>
-      <text x="196" y="54" textAnchor="middle" fontSize="9" fontWeight="800" fill="#8A7A55">kıble</text>
+      <text x="196" y="54" textAnchor="middle" fontSize="9" fontWeight="800" fill="#8A7A55">{tt("kıble")}</text>
       {/* gövde ve uzuvlar: arkadaki kol, bacaklar, gövde, öndeki kol */}
       <Limb a={p.S} b={p.E} w={9} color="#3A78B8" />
       <Limb a={p.H} b={p.K} w={15} color="#2F4E7A" />

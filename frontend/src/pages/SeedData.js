@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState } from 'react';
 import { db } from '../services/firebase';
 import { doc, setDoc } from 'firebase/firestore';
@@ -138,6 +139,7 @@ const MOCK_AUDIO = [
 ];
 
 export default function SeedData() {
+  const tt = useTx();
   const [loading, setLoading] = useState(false);
   const [logs, setLogs] = useState([]);
 
@@ -201,8 +203,8 @@ export default function SeedData() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-white p-8">
-      <h1 className="text-3xl font-bold mb-4">Database Seeder</h1>
-      <p className="mb-8 text-gray-300">Click the button below to populate Firestore with high quality mock data (Categories, Articles, Series, Audio).</p>
+      <h1 className="text-3xl font-bold mb-4">{tt("Database Seeder")}</h1>
+      <p className="mb-8 text-gray-300">{tt("Click the button below to populate Firestore with high quality mock data (Categories, Articles, Series, Audio).")}</p>
       
       <button 
         onClick={handleSeed} 
@@ -216,7 +218,7 @@ export default function SeedData() {
         {logs.map((l, i) => (
           <div key={i} className="mb-1">{l}</div>
         ))}
-        {logs.length === 0 && <div className="text-gray-500">Logs will appear here...</div>}
+        {logs.length === 0 && <div className="text-gray-500">{tt("Logs will appear here...")}</div>}
       </div>
     </div>
   );

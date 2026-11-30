@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Swords, RefreshCw, Heart, Shield } from 'lucide-react';
@@ -18,6 +19,7 @@ const loadBadges = () => { try { return JSON.parse(localStorage.getItem('gc_badg
 const addBadge = (b) => { try { const list = loadBadges(); if (!list.includes(b)) localStorage.setItem('gc_badges', JSON.stringify([...list, b])); } catch { /* ignore */ } };
 
 export default function BossBattle({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [phase, setPhase] = useState('pick'); // pick | playing | won | lost
   const [arena, setArena] = useState(ARENAS[0]);
   const [queue, setQueue] = useState([]);
@@ -101,7 +103,7 @@ export default function BossBattle({ theme, onXP, onEvent = () => {} }) {
     return (
       <div className="px-5 w-full max-w-md mx-auto">
         <p className="text-xs text-center mb-4" style={{ color: theme.textSecondary }}>
-          Meydanını seç! Her doğru cevap patrona hasar verir, her yanlış bir kalbini götürür.
+          {tt("Meydanını seç! Her doğru cevap patrona hasar verir, her yanlış bir kalbini götürür.")}
         </p>
         <div className="space-y-3">
           {ARENAS.map(a => {
@@ -114,7 +116,7 @@ export default function BossBattle({ theme, onXP, onEvent = () => {} }) {
                   className="text-4xl" style={{ filter: `drop-shadow(0 4px 12px ${a.color}70)` }}>{a.emoji}</motion.span>
                 <div className="flex-1">
                   <p className="text-sm font-black" style={{ color: a.color }}>{a.name}</p>
-                  <p className="text-[10px]" style={{ color: theme.textSecondary }}>{a.boss} · {a.hp} HP · zafer +{a.bonus} XP</p>
+                  <p className="text-[10px]" style={{ color: theme.textSecondary }}>{a.boss} · {a.hp} {tt("HP · zafer +")}{a.bonus} {tt("XP")}</p>
                   <p className="text-[9px] mt-0.5 font-bold" style={{ color: earned ? '#10B981' : theme.textSecondary }}>
                     🏅 {a.badge} {earned ? '✓ Kazanıldı' : ''}
                   </p>
@@ -139,7 +141,7 @@ export default function BossBattle({ theme, onXP, onEvent = () => {} }) {
         <h2 className="text-2xl font-black mb-1" style={{ color: won ? theme.gold : '#EF4444' }}>
           {won ? `${arena.boss} Devrildi!` : `${arena.boss} Kazandı...`}
         </h2>
-        {won && <p className="text-xs font-black mb-1" style={{ color: '#10B981' }}>🏅 "{arena.badge}" rozeti kazanıldı!</p>}
+        {won && <p className="text-xs font-black mb-1" style={{ color: '#10B981' }}>🏅 "{arena.badge}{tt("\" rozeti kazanıldı!")}</p>}
         <p className="text-sm mb-5" style={{ color: theme.textSecondary }}>
           {won ? `+${xp} XP (zafer bonusu +${arena.bonus} dahil)` : `Teselli: +${Math.round(xp / 2)} XP`}
         </p>
@@ -188,14 +190,14 @@ export default function BossBattle({ theme, onXP, onEvent = () => {} }) {
           <button onClick={useShield} disabled={!jokers.shield || shieldOn}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[9px] font-black disabled:opacity-35 active:scale-95"
             style={{ background: '#10B98115', border: '1px solid #10B98140', color: '#10B981' }}>
-            🛡️ Kalkan
+            {tt("🛡️ Kalkan")}
           </button>
           <button onClick={useHint} disabled={!jokers.hint || q?.type === 'tf'}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[9px] font-black disabled:opacity-35 active:scale-95"
             style={{ background: `${theme.gold}15`, border: `1px solid ${theme.gold}40`, color: theme.gold }}>
-            💡 İpucu
+            {tt("💡 İpucu")}
           </button>
-          <span className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} XP</span>
+          <span className="px-2.5 py-1.5 rounded-lg text-[10px] font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} {tt("XP")}</span>
         </div>
       </div>
 

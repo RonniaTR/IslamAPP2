@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Lightbulb, RefreshCw, Trophy } from 'lucide-react';
@@ -14,6 +15,7 @@ function newPuzzle(prevWord) {
 }
 
 export default function WordGame({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [puzzle, setPuzzle] = useState(() => newPuzzle(null));
   const [guessed, setGuessed] = useState(new Set());
   const [lives, setLives] = useState(MAX_LIVES);
@@ -58,7 +60,7 @@ export default function WordGame({ theme, onXP, onEvent = () => {} }) {
             <Heart key={i} size={16} fill={i < lives ? '#EF4444' : 'transparent'} style={{ color: i < lives ? '#EF4444' : theme.textSecondary }} />
           ))}
         </div>
-        <span className="text-sm font-bold" style={{ color: theme.gold }}>{sessionXP} XP</span>
+        <span className="text-sm font-bold" style={{ color: theme.gold }}>{sessionXP} {tt("XP")}</span>
       </div>
 
       {/* İpucu */}
@@ -90,10 +92,10 @@ export default function WordGame({ theme, onXP, onEvent = () => {} }) {
           className="relative w-full max-w-md rounded-2xl p-5 mb-4 text-center overflow-hidden" style={{ background: status === 'won' ? '#10B98118' : '#EF444418', border: `1px solid ${status === 'won' ? '#10B981' : '#EF4444'}55` }}>
           {status === 'won' && <Confetti count={24} />}
           {status === 'won'
-            ? <div className="flex items-center justify-center gap-2 font-black" style={{ color: '#10B981' }}><Trophy size={20} /> Tebrikler! +{15 + lives * 5} XP</div>
-            : <p className="font-bold" style={{ color: '#EF4444' }}>Kelime: <span style={{ color: theme.gold }}>{puzzle.word}</span></p>}
+            ? <div className="flex items-center justify-center gap-2 font-black" style={{ color: '#10B981' }}><Trophy size={20} /> {tt("Tebrikler! +")}{15 + lives * 5} {tt("XP")}</div>
+            : <p className="font-bold" style={{ color: '#EF4444' }}>{tt("Kelime:")} <span style={{ color: theme.gold }}>{puzzle.word}</span></p>}
           <button onClick={restart} className="mt-3 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-sm" style={{ background: theme.gold, color: theme.bg }}>
-            <RefreshCw size={16} /> Yeni Kelime
+            <RefreshCw size={16} /> {tt("Yeni Kelime")}
           </button>
         </motion.div>
       )}

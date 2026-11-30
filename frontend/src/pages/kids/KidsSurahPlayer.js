@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, Play, Pause, SkipBack, SkipForward, RotateCcw } from 'lucide-react';
@@ -6,6 +7,7 @@ import { TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
 import { fetchMeal, mealCredit } from '../../services/mealService';
 
 export default function KidsSurahPlayer() {
+  const tt = useTx();
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -87,7 +89,7 @@ export default function KidsSurahPlayer() {
 
       <div style={{ flex: 1, padding: '24px 20px', overflowY: 'auto', paddingBottom: '120px' }}>
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '40px', color: '#9CA3AF' }}>Yükleniyor...</div>
+          <div style={{ textAlign: 'center', padding: '40px', color: '#9CA3AF' }}>{tt("Yükleniyor...")}</div>
         ) : (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -120,7 +122,7 @@ export default function KidsSurahPlayer() {
             ))}
             {surah?.mealCredit && (
               <p style={{ fontSize: '11px', color: '#9CA3AF', margin: 0, textAlign: 'center' }}>
-                Meal: {surah.mealCredit}
+                {tt("Meal:")} {surah.mealCredit}
               </p>
             )}
           </motion.div>

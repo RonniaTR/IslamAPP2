@@ -13,12 +13,10 @@ const EN = {
       `Only one thing is asked of you today: stay. Do not plan tomorrow, do not audit yesterday. You are here today — that is enough.`,
     ],
     source: {
-      text: `Say: O My servants who have transgressed against themselves, do not despair of Allah's mercy. Indeed Allah forgives all sins; He is the Most Forgiving, the Most Merciful.`,
-      ref: `Surah az-Zumar, 53`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we shall surely be among the losers.`,
-      ref: `Surah al-A'raf, 23 — the supplication of Adam`,
+      ek: `the supplication of Adam`,
     },
     step: {
       title: `Say one sentence`,
@@ -35,8 +33,7 @@ const EN = {
       `Do not make a list today. Simply accept that you have changed direction. The list shortens on its own as you walk.`,
     ],
     source: {
-      text: `Indeed Allah loves those who turn to Him constantly, and He loves those who purify themselves.`,
-      ref: `Surah al-Baqarah, 222`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `I seek forgiveness from Allah the Magnificent, besides whom there is no god, the Ever-Living, the Sustainer, and I turn to Him.`,
@@ -57,12 +54,10 @@ const EN = {
       `When the Prophet taught his companions, he repeated the same instruction: make things easy, do not make them hard; give glad tidings, do not repel. That command applies to how you treat yourself as much as others.`,
     ],
     source: {
-      text: `Allah does not burden any soul beyond what it can bear.`,
-      ref: `Surah al-Baqarah, 286`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `Our Lord, do not hold us accountable if we forget or make a mistake.`,
-      ref: `Surah al-Baqarah, 286`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Remove one thing`,
@@ -145,8 +140,7 @@ const EN = {
       `The second week begins with prayer. Do not be alarmed; we enter that too one step at a time.`,
     ],
     source: {
-      text: `If you are grateful, I will surely increase you.`,
-      ref: `Surah Ibrahim, 7`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `All praise belongs to Allah by whose favour good things are completed.`,
@@ -189,12 +183,10 @@ const EN = {
       `This is why "how many prayers have I missed" is the wrong question, and "which prayer can I hold today" is the right one. Prayer comes not to rescue the past but to hold up the present.`,
     ],
     source: {
-      text: `Indeed prayer restrains from indecency and wrongdoing.`,
-      ref: `Surah al-Ankabut, 45`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `My Lord, make me one who establishes prayer, and from my descendants as well.`,
-      ref: `Surah Ibrahim, 40`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Learn the times`,
@@ -215,8 +207,7 @@ const EN = {
       ref: `Bukhari, Knowledge 11; Muslim, Jihad 6`,
     },
     dua: {
-      tr: `My Lord, expand my breast for me and make my task easy for me.`,
-      ref: `Surah Ta-Ha, 25-26`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Pray one prayer`,
@@ -233,12 +224,10 @@ const EN = {
       `Today's measure is this: whoever can pray today's prayer will, in time, gather the prayers of the past. But if you crush today under the weight of the past, neither will happen.`,
     ],
     source: {
-      text: `Whoever does an atom's weight of good will see it.`,
-      ref: `Surah az-Zalzalah, 7`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from Yourself.`,
-      ref: `Surah Al-i Imran, 8`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Postpone the worry`,
@@ -255,12 +244,10 @@ const EN = {
       `Then a single request follows: "Guide us to the straight path." That is the only thing asked for in al-Fatihah. Not health, provision or safety — direction.`,
     ],
     source: {
-      text: `You alone we worship, and You alone we ask for help. Guide us to the straight path.`,
-      ref: `Surah al-Fatihah, 5-6`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `Guide us to the straight path.`,
-      ref: `Surah al-Fatihah, 6`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Read it with its meaning`,
@@ -304,7 +291,7 @@ const EN = {
     },
     dua: {
       tr: `I seek refuge in Allah from the accursed Satan.`,
-      ref: `Surah an-Nahl, 98`,
+      ref: `Isti'adha — said in obedience to the command "seek refuge in Allah" in Surah an-Nahl, 98`,
     },
     step: {
       title: `Stay for one unit`,
@@ -365,8 +352,7 @@ const EN = {
       `From today the Qur'an is a fixed part of this path — with the same measure as always: a little, but constant.`,
     ],
     source: {
-      text: `We have certainly made the Qur'an easy to remember. So is there anyone who will take heed?`,
-      ref: `Surah al-Qamar, 17`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, make the Qur'an the spring of my heart and the light of my breast.`,
@@ -391,8 +377,7 @@ const EN = {
       ref: `Bukhari, Tafsir 80; Muslim, Musafirin 244`,
     },
     dua: {
-      tr: `My Lord, increase me in knowledge.`,
-      ref: `Surah Ta-Ha, 114`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Learn one letter`,
@@ -409,12 +394,10 @@ const EN = {
       `If you have not memorised it, begin today. Seven verses fit inside a week.`,
     ],
     source: {
-      text: `We have certainly given you the seven oft-repeated verses and the great Qur'an.`,
-      ref: `Surah al-Hijr, 87`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `All praise belongs to Allah, Lord of the worlds.`,
-      ref: `Surah al-Fatihah, 2`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Revise al-Fatihah`,
@@ -435,8 +418,7 @@ const EN = {
       ref: `Bukhari, Virtues of the Qur'an 13; Muslim, Musafirin 259`,
     },
     dua: {
-      tr: `Say: He is Allah, the One.`,
-      ref: `Surah al-Ikhlas, 1`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Memorise al-Ikhlas`,
@@ -453,12 +435,10 @@ const EN = {
       `Recite a page, then read the translation of that same page. The same text enters twice, through two different doors.`,
     ],
     source: {
-      text: `This is a blessed book We have revealed to you so that they may reflect upon its verses.`,
-      ref: `Surah Sad, 29`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `My Lord, grant me understanding in the religion.`,
-      ref: `Inspired by Bukhari, Knowledge 17`,
+      ek: `the supplication of the Companions of the Cave`,
     },
     step: {
       title: `One page, twice`,
@@ -475,8 +455,7 @@ const EN = {
       `For someone returning, dhikr is the most accessible worship, because it demands neither knowledge nor preparation. Only a tongue and an intention.`,
     ],
     source: {
-      text: `Verily, in the remembrance of Allah do hearts find rest.`,
-      ref: `Surah ar-Ra'd, 28`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `There is no god but Allah alone, without partner.`,
@@ -519,8 +498,7 @@ const EN = {
       `The Prophet said he sought forgiveness more than seventy times a day. If someone without fault does this, then istighfar is not a penalty but a state.`,
     ],
     source: {
-      text: `Seek forgiveness of your Lord; He is Ever-Forgiving. He will send abundant rain upon you, increase you in wealth and children, and grant you gardens and rivers.`,
-      ref: `Surah Nuh, 10-12`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `My Lord, forgive me and accept my repentance. Indeed You are the Accepter of repentance, the Merciful.`,
@@ -541,8 +519,7 @@ const EN = {
       `It is short to say: "Allahumma salli ala Muhammad." On hard days it is the sentence the tongue holds on to most easily.`,
     ],
     source: {
-      text: `Indeed Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace.`,
-      ref: `Surah al-Ahzab, 56`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, send blessings upon Muhammad and upon the family of Muhammad.`,
@@ -585,8 +562,7 @@ const EN = {
       `From today, look for the measure not in how many units you prayed but in how you behaved afterwards.`,
     ],
     source: {
-      text: `Recite what has been revealed to you of the Book and establish prayer. Indeed prayer restrains from indecency and wrongdoing.`,
-      ref: `Surah al-Ankabut, 45`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, purify my heart from hypocrisy and my deeds from showing off.`,
@@ -629,12 +605,10 @@ const EN = {
       `For someone who has been away, returning to one's parents is often the most concrete form of returning to Allah. If they are alive, a phone call; if not, a supplication.`,
     ],
     source: {
-      text: `Your Lord has decreed that you worship none but Him, and that you be good to parents. If one or both of them reach old age with you, do not say "uff" to them.`,
-      ref: `Surah al-Isra, 23`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `My Lord, have mercy on them as they raised me when I was small.`,
-      ref: `Surah al-Isra, 24`,
+      // meal ve künye data/kuran'dan
     },
     step: {
       title: `Call, or pray for them`,
@@ -673,8 +647,7 @@ const EN = {
       `This was said not to frighten but to clear the road for supplication. Examining what you earn is part of worship.`,
     ],
     source: {
-      text: `O people, eat of what is lawful and pure on the earth.`,
-      ref: `Surah al-Baqarah, 168`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, suffice me with what You have made lawful against what You have forbidden, and enrich me by Your grace so I need none besides You.`,
@@ -717,8 +690,7 @@ const EN = {
       `Forgiving is not forgetting; it is leaving the account with Allah. Because these two are confused, forgiving looks impossible.`,
     ],
     source: {
-      text: `Let them pardon and overlook. Do you not love that Allah should forgive you?`,
-      ref: `Surah an-Nur, 22`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, You are Most Pardoning and love to pardon, so pardon me.`,
@@ -743,8 +715,7 @@ const EN = {
       ref: `Tirmidhi, Birr 36`,
     },
     dua: {
-      tr: `O Allah, make me among those who spend in Your way.`,
-      ref: `In the meaning of al-Baqarah 262`,
+      ek: `the supplication of Abraham and Ishmael`,
     },
     step: {
       title: `One charity`,
@@ -783,8 +754,7 @@ const EN = {
       `Two units are enough. You do not need to steal an hour from sleep; praying two units before bed is also a beginning.`,
     ],
     source: {
-      text: `And in a part of the night, rise for prayer as an additional act for you.`,
-      ref: `Surah al-Isra, 79`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, to You belongs all praise; You are the light of the heavens and the earth.`,
@@ -805,8 +775,7 @@ const EN = {
       `One day a week is where the path is renewed. Even if the other six were weak, Friday ties a knot.`,
     ],
     source: {
-      text: `When the call is made for prayer on Friday, hasten to the remembrance of Allah and leave off trade.`,
-      ref: `Surah al-Jumu'ah, 9`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, send blessings and peace upon our Prophet Muhammad.`,
@@ -827,12 +796,10 @@ const EN = {
       `One person is enough. One person who knows what you are doing and who, without even asking, reminds you by being there.`,
     ],
     source: {
-      text: `Be patient alongside those who call upon their Lord morning and evening, seeking His pleasure.`,
-      ref: `Surah al-Kahf, 28`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `O Allah, grant me the company of the righteous.`,
-      ref: `In the meaning of al-Kahf 28`,
+      ek: `the supplication of Abraham`,
     },
     step: {
       title: `Tell someone`,
@@ -849,8 +816,7 @@ const EN = {
       `Keep the answers short. Protect what settled, do not force what is hard, and let what you add be one thing.`,
     ],
     source: {
-      text: `Once you have decided, put your trust in Allah.`,
-      ref: `Surah Al-i Imran, 159`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Allah, I seek the good through Your knowledge and I seek strength through Your power.`,
@@ -871,8 +837,7 @@ const EN = {
       `Remember one thing: the door is still open. Whether you come tomorrow or in a month, it stands in the same place. The Path of Light is waiting — this time you can move to the normal mode, at your own pace.`,
     ],
     source: {
-      text: `Those who strive for Our sake, We shall surely guide them to Our ways.`,
-      ref: `Surah al-Ankabut, 69`,
+      // meal ve künye data/kuran'dan
     },
     dua: {
       tr: `O Turner of hearts, keep my heart firm upon Your religion.`,

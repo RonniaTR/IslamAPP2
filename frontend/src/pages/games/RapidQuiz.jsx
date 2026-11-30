@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Zap, Heart, Flame } from 'lucide-react';
@@ -20,6 +21,7 @@ function estPercent(q) {
 }
 
 export default function RapidQuiz({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [phase, setPhase] = useState('playing'); // playing | done
   const [questions, setQuestions] = useState(() => drawQuestions(MAX_Q));
   const [idx, setIdx] = useState(0);
@@ -135,7 +137,7 @@ export default function RapidQuiz({ theme, onXP, onEvent = () => {} }) {
     const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : '—';
     const fastest = times.length ? Math.min(...times).toFixed(1) : '—';
     return (
-      <ResultScreen theme={theme} title="Blitz Modu" correct={correct} total={questions.length} xp={xp}
+      <ResultScreen theme={theme} title={tt("Blitz Modu")} correct={correct} total={questions.length} xp={xp}
         stats={[
           { val: `x${bestCombo}`, label: 'En Yüksek Combo' },
           { val: `${avg}sn`, label: 'Ortalama Süre' },
@@ -209,7 +211,7 @@ export default function RapidQuiz({ theme, onXP, onEvent = () => {} }) {
             <span className="text-sm">{j.icon}</span> {j.label}
           </button>
         ))}
-        {secondChance && <span className="text-[9px] font-bold self-center" style={{ color: '#10B981' }}>Çift cevap aktif ✓</span>}
+        {secondChance && <span className="text-[9px] font-bold self-center" style={{ color: '#10B981' }}>{tt("Çift cevap aktif ✓")}</span>}
       </div>
     </motion.div>
   );

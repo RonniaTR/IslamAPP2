@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { Search, Mic, Sparkles } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -5,6 +6,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 
 export function DiscoverHeader({ streak = 0, level = 1 }) {
+  const tt = useTx();
   const { user } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
@@ -15,12 +17,12 @@ export function DiscoverHeader({ streak = 0, level = 1 }) {
       {/* Top Row: Welcome + Stats */}
       <div className="flex justify-between items-start mb-6">
         <div>
-          <div className="text-sm mb-1" style={{ color: theme.textSecondary }}>Esselamu Aleyküm</div>
+          <div className="text-sm mb-1" style={{ color: theme.textSecondary }}>{tt("Esselamu Aleyküm")}</div>
           <div className="text-3xl font-bold flex items-center gap-2 mb-1" style={{ color: theme.textPrimary, fontFamily: 'var(--font-heading)' }}>
             {user?.name?.split(' ')[0] || 'Hoş geldin'} <span>👋</span>
           </div>
           <div className="text-sm" style={{ color: theme.gold }}>
-            Bugün ne <span className="font-bold">öğrenmek</span> istersin?
+            {tt("Bugün ne")} <span className="font-bold">{tt("öğrenmek")}</span> {tt("istersin?")}
           </div>
         </div>
         
@@ -31,7 +33,7 @@ export function DiscoverHeader({ streak = 0, level = 1 }) {
             <span className="text-orange-500 text-xl">🔥</span>
             <div className="flex flex-col">
               <span className="font-bold text-sm leading-none" style={{ color: theme.textPrimary }}>{streak}</span>
-              <span className="text-[10px]" style={{ color: theme.textSecondary }}>Yolda gün</span>
+              <span className="text-[10px]" style={{ color: theme.textSecondary }}>{tt("Yolda gün")}</span>
             </div>
           </div>
           
@@ -41,14 +43,14 @@ export function DiscoverHeader({ streak = 0, level = 1 }) {
               style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.gold})` }}>
               <img 
                 src={user?.photoURL || "https://api.dicebear.com/7.x/avataaars/svg?seed=misafir&backgroundColor=2D8A4E"} 
-                alt="Profile" 
+                alt={tt("Profile")} 
                 className="w-full h-full rounded-full border-2 object-cover"
                 style={{ borderColor: theme.bg, background: theme.primary }}
               />
             </div>
             <div className="absolute -bottom-2 text-white text-[10px] font-bold px-2 py-0.5 rounded-full border-2 whitespace-nowrap shadow-md"
               style={{ background: theme.primaryGradient || theme.primary, borderColor: theme.bg }}>
-              Seviye {level}
+              {tt("Seviye")} {level}
             </div>
           </div>
         </div>
@@ -61,7 +63,7 @@ export function DiscoverHeader({ streak = 0, level = 1 }) {
           <Search size={18} className="me-2" style={{ color: theme.textSecondary }} />
           <input 
             type="text" 
-            placeholder="Sure, dua, hadis veya makale ara..." 
+            placeholder={tt("Sure, dua, hadis veya makale ara...")} 
             className="flex-1 bg-transparent border-none outline-none text-sm"
             style={{ color: theme.textPrimary }}
           />
@@ -78,7 +80,7 @@ export function DiscoverHeader({ streak = 0, level = 1 }) {
           }}
         >
           <Sparkles size={18} style={{ color: theme.isDark ? theme.gold : theme.primary }} />
-          <span className="font-bold text-sm whitespace-nowrap">AI Asistan</span>
+          <span className="font-bold text-sm whitespace-nowrap">{tt("AI Asistan")}</span>
         </button>
       </div>
       

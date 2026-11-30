@@ -8,6 +8,7 @@
 // SINIR: Ümmü'l-Kurâ hesabı Diyanet takviminden 1 gün farklı düşebilir. Bu yüzden her kayıt
 // `approx: true` taşır ve ekranda "tahmini" notu gösterilir. Faz 2'de Diyanet'in yıllık dinî günler
 // listesi resmî kaynaktan alınıp bu hesabın önüne konacak.
+import { yerel } from '../i18n';
 
 const HIJRI_FMT = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
   day: 'numeric', month: 'numeric', year: 'numeric',
@@ -68,7 +69,7 @@ function resolve(day, hijriYear) {
  * Bugünden sonraki mübarek günler, tarihe göre sıralı.
  * @returns {Array<{id,name,icon,color,date:Date,daysLeft:number,dateLabel:string,approx:true}>}
  */
-export function getUpcomingDays(limit = 3, from = new Date(), locale = 'tr-TR') {
+export function getUpcomingDays(limit = 3, from = new Date(), locale = yerel()) {
   const today = atNoon(from);
   const hy = toHijri(today).y;
   const out = [];

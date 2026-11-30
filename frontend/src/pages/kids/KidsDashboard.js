@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -98,6 +99,7 @@ function CategoryCard({ category, index, onClick }) {
 
 // ─── Günün Görevi ───
 function DailyTask() {
+  const tt = useTx();
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -126,10 +128,10 @@ function DailyTask() {
       </div>
       <div style={{ flex: 1 }}>
         <p style={{ fontSize: '11px', color: '#166534', fontWeight: 800, fontFamily: TYPOGRAPHY.fonts.kids, letterSpacing: '0.02em' }}>
-          Günün Görevi
+          {tt("Günün Görevi")}
         </p>
         <p style={{ fontSize: '14px', fontWeight: 700, color: '#14532D', fontFamily: TYPOGRAPHY.fonts.kids }}>
-          Besmele ile yemek ye!
+          {tt("Besmele ile yemek ye!")}
         </p>
       </div>
       <div style={{
@@ -187,6 +189,7 @@ function ScenicBackground() {
 
 // ─── Ana Bileşen ───
 export default function KidsDashboard() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { activeChildProfile, setAppMode } = useAppMode();
   // Köşedeki düğme yetişkin moduna döner: önce ebeveyn sorusu (Kids/Families kuralı), sonra kapı geçişi.
@@ -211,7 +214,7 @@ export default function KidsDashboard() {
           <button
             type="button"
             data-testid="kids-yetiskin-don"
-            aria-label="Yetişkin moduna dön (ebeveyn sorusu sorulur)"
+            aria-label={tt("Yetişkin moduna dön (ebeveyn sorusu sorulur)")}
             onClick={() => setKapi(true)}
             style={{
               display: 'flex', alignItems: 'center', gap: '6px',
@@ -224,12 +227,12 @@ export default function KidsDashboard() {
           >
             <ChevronLeft size={18} color={COLORS.kids.text} />
             <span style={{ fontSize: '14px', fontWeight: 800, color: COLORS.kids.text, fontFamily: TYPOGRAPHY.fonts.kids }}>
-              Yetişkin Modu
+              {tt("Yetişkin Modu")}
             </span>
             <Lock size={13} color={COLORS.kids.text} style={{ opacity: 0.55 }} />
           </button>
           {kapi && (
-            <ParentGate modal title="Yetişkin moduna geçiş" onCancel={() => setKapi(false)}
+            <ParentGate modal title={tt("Yetişkin moduna geçiş")} onCancel={() => setKapi(false)}
               onOpen={() => { setKapi(false); setGecis(true); }} />
           )}
           {gecis && (
@@ -283,7 +286,7 @@ export default function KidsDashboard() {
               fontFamily: TYPOGRAPHY.fonts.kids,
               display: 'flex', alignItems: 'center', gap: '8px'
             }}>
-              Merhaba {profile.name}! <motion.span animate={{ rotate: [0, 20, 0, 20, 0] }} transition={{ repeat: Infinity, duration: 2, repeatDelay: 1 }}>👋</motion.span>
+              {tt("Merhaba")} {profile.name}! <motion.span animate={{ rotate: [0, 20, 0, 20, 0] }} transition={{ repeat: Infinity, duration: 2, repeatDelay: 1 }}>👋</motion.span>
             </h1>
             <p style={{
               fontSize: '14px',
@@ -292,7 +295,7 @@ export default function KidsDashboard() {
               fontFamily: TYPOGRAPHY.fonts.kids,
               marginTop: '4px',
             }}>
-              Bugün ne öğrenmek istersin?
+              {tt("Bugün ne öğrenmek istersin?")}
             </p>
           </div>
         </motion.div>
@@ -309,9 +312,9 @@ export default function KidsDashboard() {
             marginBottom: '24px',
           }}
         >
-          <StatBadge icon="⭐" value={getStars()} label="Yıldız" labelColor="#B45309" />
-          <StatBadge icon="🕌" value={`${(loadKidsProgress().namaz || []).length}/7`} label="Namaz Yolu" labelColor="#2563EB" />
-          <StatBadge icon="📖" value={`${(loadKidsProgress().hikaye || []).length}/${KIDS_STORIES.length}`} label="Hikâye" labelColor="#15803D" />
+          <StatBadge icon="⭐" value={getStars()} label={tt("Yıldız")} labelColor="#B45309" />
+          <StatBadge icon="🕌" value={`${(loadKidsProgress().namaz || []).length}/7`} label={tt("Namaz Yolu")} labelColor="#2563EB" />
+          <StatBadge icon="📖" value={`${(loadKidsProgress().hikaye || []).length}/${KIDS_STORIES.length}`} label={tt("Hikâye")} labelColor="#15803D" />
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: '60px', borderRadius: RADIUS.kidsLg,

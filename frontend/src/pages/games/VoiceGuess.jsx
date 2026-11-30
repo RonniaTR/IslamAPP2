@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, RefreshCw, Trophy, Volume2, Loader, Music } from 'lucide-react';
@@ -56,6 +57,7 @@ function pickRound(mode, prevSurah) {
 // Sesli Tahmin: kıraati dinle, hangi sure olduğunu bil.
 // Ses kaynağı: uygulamanın Kur'an bölümüyle aynı CDN (cdn.islamic.network, Alafasy).
 export default function VoiceGuess({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [phase, setPhase] = useState('idle'); // idle | playing | done
   const [mode, setMode] = useState(MODES[0]);
   const [round, setRound] = useState(null);
@@ -127,9 +129,9 @@ export default function VoiceGuess({ theme, onXP, onEvent = () => {} }) {
         <div className="w-20 h-20 rounded-3xl flex items-center justify-center mb-4" style={{ background: '#22C55E20' }}>
           <Music size={36} style={{ color: '#22C55E' }} />
         </div>
-        <h2 className="text-xl font-black mb-1" style={{ color: theme.textPrimary }}>Sesli Tahmin</h2>
+        <h2 className="text-xl font-black mb-1" style={{ color: theme.textPrimary }}>{tt("Sesli Tahmin")}</h2>
         <p className="text-sm mb-6 max-w-xs" style={{ color: theme.textSecondary }}>
-          Kıraati dinle, surenin adını tahmin et! {ROUNDS} tur · Mishary Alafasy tilaveti. İnternet bağlantısı gerekir.
+          {tt("Kıraati dinle, surenin adını tahmin et!")} {ROUNDS} {tt("tur · Mishary Alafasy tilaveti. İnternet bağlantısı gerekir.")}
         </p>
         <div className="flex flex-col gap-3 w-full max-w-xs">
           {MODES.map(m => (
@@ -139,7 +141,7 @@ export default function VoiceGuess({ theme, onXP, onEvent = () => {} }) {
               <Volume2 size={22} style={{ color: m.color }} />
               <div className="flex-1">
                 <p className="text-sm font-black" style={{ color: m.color }}>{m.label}</p>
-                <p className="text-[10px]" style={{ color: theme.textSecondary }}>{m.desc} · doğru başına +{m.xp} XP</p>
+                <p className="text-[10px]" style={{ color: theme.textSecondary }}>{m.desc} {tt("· doğru başına +")}{m.xp} {tt("XP")}</p>
               </div>
             </button>
           ))}
@@ -155,10 +157,10 @@ export default function VoiceGuess({ theme, onXP, onEvent = () => {} }) {
         className="relative flex flex-col items-center justify-center px-6 py-10 text-center overflow-hidden">
         {correct >= 5 && <Confetti count={30} />}
         <Trophy size={44} style={{ color: theme.gold }} className="mb-4" />
-        <h2 className="text-3xl font-black mb-1" style={{ color: theme.gold }}>+{xp} XP</h2>
-        <p className="text-sm mb-5" style={{ color: theme.textSecondary }}>{correct}/{ROUNDS} doğru tahmin · {mode.label} mod</p>
+        <h2 className="text-3xl font-black mb-1" style={{ color: theme.gold }}>+{xp} {tt("XP")}</h2>
+        <p className="text-sm mb-5" style={{ color: theme.textSecondary }}>{correct}/{ROUNDS} {tt("doğru tahmin ·")} {mode.label} {tt("mod")}</p>
         <button onClick={() => setPhase('idle')} className="inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-bold text-sm" style={{ background: theme.gold, color: theme.bg }}>
-          <RefreshCw size={16} /> Tekrar Oyna
+          <RefreshCw size={16} /> {tt("Tekrar Oyna")}
         </button>
       </motion.div>
     );
@@ -173,7 +175,7 @@ export default function VoiceGuess({ theme, onXP, onEvent = () => {} }) {
       <div className="flex items-center justify-between mb-4">
         <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: theme.surface, color: theme.textPrimary }}>{roundNo}/{ROUNDS}</span>
         <span className="text-[10px] font-bold px-2 py-1 rounded-full" style={{ background: `${mode.color}18`, color: mode.color }}>{mode.label}</span>
-        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} XP</span>
+        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} {tt("XP")}</span>
       </div>
 
       {/* Ses oynatıcı */}
@@ -190,8 +192,8 @@ export default function VoiceGuess({ theme, onXP, onEvent = () => {} }) {
         </div>
         {audioState === 'error' ? (
           <div>
-            <p className="text-xs mb-3" style={{ color: '#EF4444' }}>Ses yüklenemedi — bağlantını kontrol et</p>
-            <button onClick={() => playAudio(round.url)} className="px-5 py-2 rounded-xl text-xs font-bold" style={{ background: '#22C55E', color: '#04150d' }}>Tekrar Dene</button>
+            <p className="text-xs mb-3" style={{ color: '#EF4444' }}>{tt("Ses yüklenemedi — bağlantını kontrol et")}</p>
+            <button onClick={() => playAudio(round.url)} className="px-5 py-2 rounded-xl text-xs font-bold" style={{ background: '#22C55E', color: '#04150d' }}>{tt("Tekrar Dene")}</button>
           </div>
         ) : (
           <button onClick={() => (audioState === 'playing' ? stopAudio() : playAudio(round.url))}
@@ -203,7 +205,7 @@ export default function VoiceGuess({ theme, onXP, onEvent = () => {} }) {
         )}
         {answered && (
           <p className="text-xs mt-3 font-bold" style={{ color: theme.gold }}>
-            {round.surah.name} Suresi · {round.ayah}. ayet{round.reciter ? ` · ${round.reciter.name}` : ''}
+            {round.surah.name} {tt("Suresi ·")} {round.ayah}{tt(". ayet")}{round.reciter ? ` · ${round.reciter.name}` : ''}
           </p>
         )}
       </div>

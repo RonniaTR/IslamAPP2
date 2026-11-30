@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, RefreshCw, Share2, RotateCcw, Star } from 'lucide-react';
@@ -30,6 +31,7 @@ export default function ResultScreen({
   title, correct, total, xp, stats = [], wrongCount = 0,
   onReplay, onReplayWrongs, theme,
 }) {
+  const tt = useTx();
   const pctRight = total > 0 ? correct / total : 0;
   const starCount = pctRight >= 0.9 ? 5 : pctRight >= 0.75 ? 4 : pctRight >= 0.55 ? 3 : pctRight >= 0.35 ? 2 : pctRight > 0 ? 1 : 0;
   const animCorrect = useCountUp(correct, 800);
@@ -53,18 +55,18 @@ export default function ResultScreen({
           </motion.span>
         ))}
       </div>
-      <h2 className="text-xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>Tebrikler!</h2>
-      <p className="text-[10px] mb-4" style={{ color: theme.textSecondary }}>{title} tamamlandı</p>
+      <h2 className="text-xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{tt("Tebrikler!")}</h2>
+      <p className="text-[10px] mb-4" style={{ color: theme.textSecondary }}>{title} {tt("tamamlandı")}</p>
 
       {/* Skor paneli */}
       <div className="rounded-2xl p-5 mb-3" style={{ background: `linear-gradient(160deg, ${theme.gold}14, ${theme.surface})`, border: `1.5px solid ${theme.gold}35` }}>
         <p className="text-4xl font-black tabular-nums" style={{ color: theme.gold }}>
           {animCorrect} <span className="text-lg" style={{ color: theme.textSecondary }}>/ {total}</span>
         </p>
-        <p className="text-[10px] uppercase tracking-wider mb-3" style={{ color: theme.textSecondary }}>Doğru Cevap</p>
+        <p className="text-[10px] uppercase tracking-wider mb-3" style={{ color: theme.textSecondary }}>{tt("Doğru Cevap")}</p>
         <div className="flex justify-center gap-2">
-          <span className="text-xs font-black px-3 py-1.5 rounded-full tabular-nums" style={{ background: `${theme.gold}18`, color: theme.gold }}>⚡ +{animXp} XP</span>
-          <span className="text-xs font-black px-3 py-1.5 rounded-full tabular-nums" style={{ background: '#10B98118', color: '#10B981' }}>💎 +{animCorrect} İlmi</span>
+          <span className="text-xs font-black px-3 py-1.5 rounded-full tabular-nums" style={{ background: `${theme.gold}18`, color: theme.gold }}>⚡ +{animXp} {tt("XP")}</span>
+          <span className="text-xs font-black px-3 py-1.5 rounded-full tabular-nums" style={{ background: '#10B98118', color: '#10B981' }}>💎 +{animCorrect} {tt("İlmi")}</span>
         </div>
       </div>
 
@@ -85,19 +87,19 @@ export default function ResultScreen({
         <button onClick={() => shareOrCopy('İslami Bilgi Yarışması', `${title}: ${correct}/${total} doğru, +${xp} XP kazandım! Sen de dene 🏆`)}
           className="w-full py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
           style={{ background: '#10B981', color: '#fff' }}>
-          <Share2 size={15} /> Sonuçları Paylaş
+          <Share2 size={15} /> {tt("Sonuçları Paylaş")}
         </button>
         <div className="flex gap-2.5">
           <button onClick={onReplay}
             className="flex-1 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
             style={{ background: `${theme.gold}16`, border: `1px solid ${theme.gold}40`, color: theme.gold }}>
-            <RefreshCw size={14} /> Tekrar Oyna
+            <RefreshCw size={14} /> {tt("Tekrar Oyna")}
           </button>
           {wrongCount > 0 && onReplayWrongs && (
             <button onClick={onReplayWrongs}
               className="flex-1 py-3 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
               style={{ background: '#EF444414', border: '1px solid #EF444440', color: '#F87171' }}>
-              <RotateCcw size={14} /> Yanlışları Çöz ({wrongCount})
+              <RotateCcw size={14} /> {tt("Yanlışları Çöz (")}{wrongCount})
             </button>
           )}
         </div>

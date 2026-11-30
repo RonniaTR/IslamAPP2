@@ -14,6 +14,8 @@ export const PACKS = [
   { id: 'turkish_rwwad', title: 'Türkçe meal', desc: 'Rowad Tercüme Merkezi · QuranEnc' },
   { id: 'turkish_mokhtasar', title: 'Türkçe kısa tefsir', desc: 'Muhtasar Tefsir · QuranEnc' },
   { id: 'english_rwwad', title: 'İngilizce meal', desc: 'Rowad Translation Center · QuranEnc' },
+  { id: 'hadis_tr', title: 'Hadisler (Türkçe)', desc: 'Arapça asıl, çeviri ve şerh · HadeethEnc.com' },
+  { id: 'hadis_en', title: 'Hadisler (İngilizce)', desc: 'Arabic, translation and explanation · HadeethEnc.com' },
   { id: 'mushaf', title: 'Mushaf (Arapça metin)', desc: 'Tanzil · Osmanî hat', gated: true },
 ];
 

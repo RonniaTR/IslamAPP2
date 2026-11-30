@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Search, MoreVertical, MoreHorizontal, BookOpen } from 'lucide-react';
@@ -11,6 +12,7 @@ import { BookmarkService } from '../services/BookmarkService';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function BookmarksPage() {
+  const tt = useTx();
   const { theme } = useTheme();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -90,7 +92,7 @@ export default function BookmarksPage() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 transition-opacity hover:opacity-70">
           <ChevronLeft size={24} style={{ color: theme.textPrimary }} />
           <span className="font-extrabold text-xl tracking-tight" style={{ color: theme.textPrimary, fontFamily: TYPOGRAPHY.fonts.heading }}>
-            Kaydedilenler
+            {tt("Kaydedilenler")}
           </span>
         </button>
         <div className="flex items-center gap-3">
@@ -133,8 +135,8 @@ export default function BookmarksPage() {
             <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4" style={{ background: `${theme.primary}15`, color: theme.primary }}>
               <BookOpen size={32} />
             </div>
-            <p className="text-[15px] font-bold mb-2" style={{ color: theme.textPrimary }}>Henüz kayıt yok.</p>
-            <p className="text-xs font-medium" style={{ color: theme.textSecondary }}>Kaydettiğiniz sureler, dualar ve yazılar burada listelenir.</p>
+            <p className="text-[15px] font-bold mb-2" style={{ color: theme.textPrimary }}>{tt("Henüz kayıt yok.")}</p>
+            <p className="text-xs font-medium" style={{ color: theme.textSecondary }}>{tt("Kaydettiğiniz sureler, dualar ve yazılar burada listelenir.")}</p>
           </div>
         ) : (
           <AnimatePresence mode="popLayout">

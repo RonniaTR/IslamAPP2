@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, Share2 } from 'lucide-react';
@@ -11,6 +12,7 @@ const TABS = [
 ];
 
 export default function ParentActivity() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('weekly');
 
@@ -42,7 +44,7 @@ export default function ParentActivity() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary, margin: 0 }}>
-          Etkinlik Raporu
+          {tt("Etkinlik Raporu")}
         </h1>
         <button style={{ background: '#F3F4F6', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '20px', display: 'flex', alignItems: 'center' }}>
           <Share2 size={20} color="#4B5563" />
@@ -76,10 +78,10 @@ export default function ParentActivity() {
         <div style={{ background: '#FFFFFF', borderRadius: RADIUS['2xl'], padding: '24px', boxShadow: SHADOWS.sm, marginBottom: '24px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
             <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary, margin: 0 }}>
-              Bu Hafta
+              {tt("Bu Hafta")}
             </h2>
             <span style={{ fontSize: '14px', color: '#6B7280', fontWeight: 600, fontFamily: TYPOGRAPHY.fonts.primary }}>
-              2 - 8 Mayıs
+              {tt("2 - 8 Mayıs")}
             </span>
           </div>
           
@@ -110,7 +112,7 @@ export default function ParentActivity() {
 
         {/* Most Used */}
         <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary, margin: '0 0 16px 0' }}>
-          En Çok Kullanılanlar
+          {tt("En Çok Kullanılanlar")}
         </h2>
         
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>

@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { RefreshCw, Trophy, Link2 } from 'lucide-react';
@@ -31,6 +32,7 @@ function buildRound(pairs = MATCH_PAIRS) {
 }
 
 export default function MatchGame({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [deck, setDeck] = useState(DECKS[0]);
   const [round, setRound] = useState(() => buildRound());
   const [selLeft, setSelLeft] = useState(null);
@@ -92,7 +94,7 @@ export default function MatchGame({ theme, onXP, onEvent = () => {} }) {
   return (
     <div className="px-4 w-full max-w-md mx-auto">
       <div className="text-center mb-4">
-        <p className="text-xs" style={{ color: theme.textSecondary }}>Terimi doğru anlamıyla eşleştir. Ne kadar az hamle, o kadar çok XP!</p>
+        <p className="text-xs" style={{ color: theme.textSecondary }}>{tt("Terimi doğru anlamıyla eşleştir. Ne kadar az hamle, o kadar çok XP!")}</p>
         {/* Deste seçimi */}
         <div className="flex justify-center gap-1.5 mt-2">
           {DECKS.map(d => (
@@ -107,7 +109,7 @@ export default function MatchGame({ theme, onXP, onEvent = () => {} }) {
             </button>
           ))}
         </div>
-        <p className="text-sm font-bold mt-1" style={{ color: theme.gold }}>{matched.size}/{total} eşleşti · {moves} hamle</p>
+        <p className="text-sm font-bold mt-1" style={{ color: theme.gold }}>{matched.size}/{total} {tt("eşleşti ·")} {moves} {tt("hamle")}</p>
       </div>
 
       {done ? (
@@ -115,10 +117,10 @@ export default function MatchGame({ theme, onXP, onEvent = () => {} }) {
           className="relative rounded-2xl p-6 text-center overflow-hidden" style={{ background: '#10B98118', border: '1px solid #10B98155' }}>
           <Confetti count={24} />
           <Trophy size={40} style={{ color: theme.gold }} className="mx-auto mb-3" />
-          <p className="text-xl font-black mb-1" style={{ color: theme.gold }}>+{earned} XP</p>
-          <p className="text-sm mb-5" style={{ color: theme.textSecondary }}>{moves} hamlede tamamladın</p>
+          <p className="text-xl font-black mb-1" style={{ color: theme.gold }}>+{earned} {tt("XP")}</p>
+          <p className="text-sm mb-5" style={{ color: theme.textSecondary }}>{moves} {tt("hamlede tamamladın")}</p>
           <button onClick={() => reset()} className="inline-flex items-center gap-2 px-8 py-3 rounded-2xl font-bold text-sm" style={{ background: theme.gold, color: theme.bg }}>
-            <RefreshCw size={16} /> Yeni Tur
+            <RefreshCw size={16} /> {tt("Yeni Tur")}
           </button>
         </motion.div>
       ) : (
@@ -156,7 +158,7 @@ export default function MatchGame({ theme, onXP, onEvent = () => {} }) {
 
       {!done && (
         <div className="flex items-center justify-center gap-1.5 mt-5 text-[11px]" style={{ color: theme.textSecondary }}>
-          <Link2 size={13} /> Soldan bir terim, sağdan anlamını seç
+          <Link2 size={13} /> {tt("Soldan bir terim, sağdan anlamını seç")}
         </div>
       )}
     </div>

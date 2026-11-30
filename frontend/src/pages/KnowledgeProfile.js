@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Search, MoreVertical } from 'lucide-react';
@@ -8,6 +9,7 @@ import api from '../api';
 import { fetchWithCache } from '../services/cache';
 
 export default function KnowledgeProfile() {
+  const tt = useTx();
   const { theme } = useTheme();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('all');
@@ -77,7 +79,7 @@ export default function KnowledgeProfile() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 transition-opacity hover:opacity-70">
           <ChevronLeft size={24} style={{ color: theme.textPrimary }} />
           <span className="font-extrabold text-xl tracking-tight" style={{ color: theme.textPrimary, fontFamily: TYPOGRAPHY.fonts.heading }}>
-            Hikayeler
+            {tt("Hikayeler")}
           </span>
         </button>
         <div className="flex items-center gap-3">
@@ -147,7 +149,7 @@ export default function KnowledgeProfile() {
                   className="px-6 py-3 rounded-full font-bold text-[13px] transition-transform hover:scale-105"
                   style={{ background: `${theme.primary}15`, color: theme.primary }}
                 >
-                  Daha Fazla Yükle
+                  {tt("Daha Fazla Yükle")}
                 </button>
               </div>
             )}

@@ -1,3 +1,4 @@
+import { useTx, yerel } from '../../i18n';
 import React from 'react';
 import { KITAP, MECMUA, FONT, SAYFA } from './tema';
 import { APP_NAME } from '../../config/brand';
@@ -38,15 +39,16 @@ function Deri({ children, renk = KITAP.zumrut }) {
 }
 
 function KitapKapak({ kitap }) {
+  const tt = useTx();
   return (
     <Deri>
       <div style={{ ...tam, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: 48, color: KITAP.altinAcik }}>
-        <div style={{ ...ARAYUZ, fontSize: 11, letterSpacing: '0.34em', textTransform: 'uppercase', opacity: 0.85 }}>{APP_NAME} Kitaplığı</div>
+        <div style={{ ...ARAYUZ, fontSize: 11, letterSpacing: '0.34em', textTransform: 'uppercase', opacity: 0.85 }}>{APP_NAME} {tt("Kitaplığı")}</div>
         <div style={{ margin: '34px 0 26px', filter: 'drop-shadow(0 0 18px rgba(217,190,126,.35))' }}><Yildiz8 r={58} renk={KITAP.altinAcik} kalinlik={1.6} /></div>
         <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 44, lineHeight: '48px', letterSpacing: '-0.01em', color: '#E9D29C' }}>{kitap.baslik}</div>
         <div style={{ width: 90, height: 1, background: `${KITAP.altinAcik}99`, margin: '18px 0 14px' }} />
         <div style={{ fontFamily: FONT.govde, fontStyle: 'italic', fontSize: 16, lineHeight: '22px', color: '#E8DDBF' }}>{kitap.alt}</div>
-        <div style={{ ...ARAYUZ, position: 'absolute', bottom: 46, left: 0, right: 0, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', opacity: 0.7 }}>Âyet · Hadis · Asr-ı Saadet</div>
+        <div style={{ ...ARAYUZ, position: 'absolute', bottom: 46, left: 0, right: 0, fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', opacity: 0.7 }}>{tt("Âyet · Hadis · Asr-ı Saadet")}</div>
       </div>
     </Deri>
   );
@@ -65,11 +67,12 @@ function KitapArka({ kitap }) {
 }
 
 function DuaSayfasi({ kitap }) {
+  const tt = useTx();
   const d = kitap.acilisDuasi;
   return (
     <div style={{ ...tam, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '60px 44px' }}>
       <Yildiz8 r={20} renk={KITAP.altin} />
-      <div style={{ ...ARAYUZ, marginTop: 18, fontSize: 10.5, letterSpacing: '0.3em', textTransform: 'uppercase', color: KITAP.altin, fontWeight: 700 }}>Okumaya başlarken</div>
+      <div style={{ ...ARAYUZ, marginTop: 18, fontSize: 10.5, letterSpacing: '0.3em', textTransform: 'uppercase', color: KITAP.altin, fontWeight: 700 }}>{tt("Okumaya başlarken")}</div>
       <div style={{ marginTop: 26, fontFamily: FONT.baslik, fontStyle: 'italic', fontWeight: 600, fontSize: 19, lineHeight: '26px', color: KITAP.soluk }}>{d.besmele}</div>
       <div style={{ marginTop: 22, fontFamily: FONT.baslik, fontStyle: 'italic', fontWeight: 800, fontSize: 34, lineHeight: '40px', color: KITAP.zumrut }}>{d.tr}</div>
       <div style={{ marginTop: 10, fontFamily: FONT.govde, fontSize: 17, lineHeight: '24px', color: KITAP.murekkep }}>“{d.anlam}”</div>
@@ -134,6 +137,7 @@ function BabAcilis({ kitap, bol, bi }) {
 /* ——— MECMUA ——— */
 
 function MecmuaKapak({ kitap }) {
+  const tt = useTx();
   return (
     <div style={{ ...tam, background: '#F6F1E6', overflow: 'hidden' }}>
       <svg aria-hidden viewBox="0 0 400 640" width="400" height="640" style={{ position: 'absolute', inset: 0 }}>
@@ -157,11 +161,11 @@ function MecmuaKapak({ kitap }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', ...ARAYUZ, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: MECMUA.murekkep, fontWeight: 800 }}>
           <span>{kitap.sayi}</span><span>{APP_NAME}</span>
         </div>
-        <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 76, lineHeight: '70px', letterSpacing: '-0.04em', color: MECMUA.murekkep, marginTop: 8 }}>Hikmet</div>
-        <div style={{ ...ARAYUZ, fontSize: 13, letterSpacing: '0.62em', textTransform: 'uppercase', color: MECMUA.isik, fontWeight: 800, marginTop: 2 }}>Mecmuası</div>
+        <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 76, lineHeight: '70px', letterSpacing: '-0.04em', color: MECMUA.murekkep, marginTop: 8 }}>{tt("Hikmet")}</div>
+        <div style={{ ...ARAYUZ, fontSize: 13, letterSpacing: '0.62em', textTransform: 'uppercase', color: MECMUA.isik, fontWeight: 800, marginTop: 2 }}>{tt("Mecmuası")}</div>
       </div>
       <div style={{ position: 'absolute', left: 24, right: 24, bottom: 26, color: '#fff' }}>
-        <div style={{ ...ARAYUZ, fontSize: 10.5, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#FFD27A', fontWeight: 800 }}>Bu sayının konusu</div>
+        <div style={{ ...ARAYUZ, fontSize: 10.5, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#FFD27A', fontWeight: 800 }}>{tt("Bu sayının konusu")}</div>
         <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 36, lineHeight: '38px', marginTop: 4 }}>{kitap.konu}</div>
         <div style={{ marginTop: 12, display: 'grid', gap: 5 }}>
           {kitap.kapakSatirlari.map(([renk, s]) => (
@@ -197,9 +201,10 @@ function MakaleAcilis({ bol }) {
 }
 
 function MecmuaArka({ kitap }) {
+  const tt = useTx();
   return (
     <div style={{ ...tam, background: '#14233A', color: '#fff', padding: 36, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-      <div style={{ ...ARAYUZ, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', color: '#FFD27A', fontWeight: 800 }}>Gelecek sayı</div>
+      <div style={{ ...ARAYUZ, fontSize: 11, letterSpacing: '0.24em', textTransform: 'uppercase', color: '#FFD27A', fontWeight: 800 }}>{tt("Gelecek sayı")}</div>
       <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 40, lineHeight: '44px', marginTop: 8 }}>{kitap.gelecek.baslik}</div>
       <p style={{ fontFamily: FONT.govde, fontSize: 15, lineHeight: '24px', opacity: 0.9, margin: '14px 0 0' }}>{kitap.gelecek.x}</p>
       <div style={{ marginTop: 30, opacity: 0.5 }}><Yildiz8 r={18} renk="#FFD27A" /></div>
@@ -209,17 +214,18 @@ function MecmuaArka({ kitap }) {
 
 /** Basılı nüshada boş sayfanın yerine: künye. */
 function Kunye({ kitap }) {
+  const tt = useTx();
   const { etiket, surum } = useAyet(20, 114);
-  const tarih = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const tarih = new Date().toLocaleDateString(yerel(), { day: 'numeric', month: 'long', year: 'numeric' });
   const satir = { margin: '0 0 9px', fontFamily: FONT.arayuz, fontSize: 10.5, lineHeight: '16px', color: KITAP.soluk };
   return (
     <div style={{ ...tam, padding: '0 44px 56px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
       <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 16, color: KITAP.murekkep, marginBottom: 4 }}>{kitap.baslik}</div>
       <p style={satir}>{kitap.alt}{kitap.sayi ? ` · ${kitap.sayi}` : ''}</p>
-      <p style={satir}><b>Baskı provası</b> · {tarih}</p>
-      <p style={satir}>Âyet mealleri: {(etiket || '').replace(/^Meal: /, '')}{surum ? ` (sürüm ${surum})` : ''}. Metin değiştirilmeden alınmıştır.</p>
-      <p style={satir}>Hadis numaraları sunnah.com sistemine göredir.</p>
-      <p style={satir}>Bu nüsha inceleme içindir. Diyanet İşleri Başkanlığı'nın ilgili kurulunun incelemesinden önce çoğaltılıp dağıtılmaz.</p>
+      <p style={satir}><b>{tt("Baskı provası")}</b> · {tarih}</p>
+      <p style={satir}>{tt("Âyet mealleri:")} {(etiket || '').replace(/^Meal: /, '')}{surum ? ` (sürüm ${surum})` : ''}{tt(". Metin değiştirilmeden alınmıştır.")}</p>
+      <p style={satir}>{tt("Hadis numaraları sunnah.com sistemine göredir.")}</p>
+      <p style={satir}>{tt("Bu nüsha inceleme içindir. Diyanet İşleri Başkanlığı'nın ilgili kurulunun incelemesinden önce çoğaltılıp dağıtılmaz.")}</p>
       <p style={{ ...satir, marginTop: 8 }}>© {new Date().getFullYear()} {APP_NAME}</p>
     </div>
   );

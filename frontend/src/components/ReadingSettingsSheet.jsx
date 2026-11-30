@@ -40,7 +40,7 @@ export default function ReadingSettingsSheet({ open, onClose }) {
                 <Palette size={16} style={{ color: rt.accent }} /> {tt('Okuma Ayarları')}
               </p>
               <button onClick={onClose} className="w-8 h-8 rounded-xl flex items-center justify-center active:scale-90"
-                style={{ background: `${rt.secondary}18`, color: rt.secondary }} aria-label="Kapat">
+                style={{ background: `${rt.secondary}18`, color: rt.secondary }} aria-label={tt("Kapat")}>
                 <X size={15} />
               </button>
             </div>
@@ -72,7 +72,7 @@ export default function ReadingSettingsSheet({ open, onClose }) {
               </div>
               <input type="range" min={FONT_MIN} max={FONT_MAX} step="1" value={settings.fontSize}
                 onChange={e => set({ fontSize: parseInt(e.target.value, 10) })}
-                className="w-full" style={{ accentColor: rt.accent }} aria-label="Metin boyutu" />
+                className="w-full" style={{ accentColor: rt.accent }} aria-label={tt("Metin boyutu")} />
               <div className="flex justify-between text-[9px] font-bold" style={{ color: rt.secondary }}>
                 <span>{tt('Daha küçük')}</span><span>{tt('Varsayılan')}</span><span>{tt('Daha büyük')}</span>
               </div>
@@ -104,7 +104,7 @@ export default function ReadingSettingsSheet({ open, onClose }) {
                   </div>
                   <input type="range" min={AR_MIN} max={AR_MAX} step="2" value={settings.arabicSize}
                     onChange={e => set({ arabicSize: parseInt(e.target.value, 10) })}
-                    className="w-full" style={{ accentColor: rt.accent }} aria-label="Arapça boyutu" />
+                    className="w-full" style={{ accentColor: rt.accent }} aria-label={tt("Arapça boyutu")} />
                 </div>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { meal, kaynakVeKunye } from '../data/kuran';
 import React, { useState, useEffect } from 'react';
 import { Moon, Sun, BookOpen, Heart, Volume2, Star } from 'lucide-react';
 import { useLang } from '../contexts/LangContext';
@@ -13,7 +14,7 @@ const DAILY_DUAS = [
 ];
 
 export default function RamadanPage() {
-  const { selectedCity, t } = useLang();
+  const { selectedCity, t, lang } = useLang();
   const { theme } = useTheme();
   const [prayerTimes, setPrayerTimes] = useState(null);
   const [randomVerse, setRandomVerse] = useState(null);
@@ -134,7 +135,7 @@ export default function RamadanPage() {
           <Heart size={16} style={{ color: theme.gold }} />
           <span className="text-sm font-semibold" style={{ color: theme.gold }}>{t.sadaka_reminder || 'Sadaka Hatırlatıcısı'}</span>
         </div>
-        <p className="text-sm leading-relaxed" style={{ color: theme.textSecondary }}>{t.sadaka_hadith || '"Sadaka verin; çünkü sadaka kıyamet günü sahibine gölge olur." - Hz. Muhammed (s.a.v.)'}</p>
+        <p className="text-sm leading-relaxed" style={{ color: theme.textSecondary }}>{meal('2:261', lang === 'tr' ? 'tr' : 'en')} <span style={{ opacity: 0.75 }}>({kaynakVeKunye('2:261', lang === 'tr' ? 'tr' : 'en')})</span></p>
       </div>
 
       {/* Teravih Info */}

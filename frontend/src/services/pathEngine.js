@@ -8,6 +8,7 @@
 // otomatik algılanır (modüllerin localStorage izlerinden), istenirse
 // elle de işaretlenir. Seri (streak) ve mertebe sistemi yolculuğu görünür
 // kılar. Tamamen istemci tarafında çalışır; taşınabilir yapıdadır.
+import { ayet, meal, adres, kaynak, kaynakVeKunye } from '../data/kuran';
 
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* quota */ } };
@@ -170,26 +171,26 @@ export const WEEKLY_THEMES = [
   { id: 'niyet',  emoji: '🌱', title: 'Niyet ve Başlangıç', focus: 'muhasebe',
     verse: '"Ameller ancak niyetlere göredir..."', source: "Buhârî, Bedü'l-Vahy 1",
     desc: 'Bu hafta kalbi ayarlıyoruz: her işin başı niyet.' },
-  { id: 'namaz',  emoji: '🕌', title: 'Namazla Diriliş', focus: 'niyet',
-    verse: '"Şüphesiz namaz, hayâsızlıktan ve kötülükten alıkoyar."', source: 'Ankebût 45',
+  { ayet: adres('29:45'), id: 'namaz',  emoji: '🕌', title: 'Namazla Diriliş', focus: 'niyet',
+    verse: `"${meal('29:45')}"`, source: kaynakVeKunye('29:45'),
     desc: 'Bu hafta vakitlerin etrafında bir hayat kuruyoruz.' },
-  { id: 'quran',  emoji: '📖', title: "Kur'an'la Bağ", focus: 'quran',
-    verse: '"Andolsun biz Kur\'an\'ı, düşünüp öğüt almak için kolaylaştırdık..."', source: 'Kamer 17',
+  { ayet: adres('54:17'), id: 'quran',  emoji: '📖', title: "Kur'an'la Bağ", focus: 'quran',
+    verse: `"${meal('54:17')}"`, source: kaynakVeKunye('54:17'),
     desc: 'Bu hafta her gün Kitab\'ımızla buluşuyoruz.' },
-  { id: 'zikir',  emoji: '📿', title: 'Dilin Zikri', focus: 'zikir',
-    verse: '"...Bilesiniz ki kalpler ancak Allah\'ı anmakla huzur bulur."', source: "Ra'd 28",
+  { ayet: adres('13:28'), id: 'zikir',  emoji: '📿', title: 'Dilin Zikri', focus: 'zikir',
+    verse: `"${meal('13:28')}"`, source: kaynakVeKunye('13:28'),
     desc: 'Bu hafta dili ve kalbi zikirle yumuşatıyoruz.' },
-  { id: 'ahlak',  emoji: '🌿', title: 'Güzel Ahlak', focus: 'kissa',
-    verse: '"Ve sen elbette yüce bir ahlâk üzeresin."', source: 'Kalem 4',
+  { ayet: adres('68:4'), id: 'ahlak',  emoji: '🌿', title: 'Güzel Ahlak', focus: 'kissa',
+    verse: `"${meal('68:4')}"`, source: kaynakVeKunye('68:4'),
     desc: 'Bu hafta kıssalardan karaktere yol çiziyoruz.' },
-  { id: 'sukur',  emoji: '🌸', title: 'Şükür ve Sabır', focus: 'makale',
-    verse: '"...Andolsun, şükrederseniz elbette size (nimetimi) artırırım..."', source: 'İbrâhîm 7',
+  { ayet: adres('14:7'), id: 'sukur',  emoji: '🌸', title: 'Şükür ve Sabır', focus: 'makale',
+    verse: `"${meal('14:7')}"`, source: kaynakVeKunye('14:7'),
     desc: 'Bu hafta nimeti görmeyi ve zorlukta durmayı öğreniyoruz.' },
-  { id: 'ilim',   emoji: '🕯️', title: 'İlim Yolu', focus: 'oyun',
-    verse: '"...De ki: Rabbim, ilmimi artır."', source: 'Tâhâ 114',
+  { ayet: adres('20:114'), id: 'ilim',   emoji: '🕯️', title: 'İlim Yolu', focus: 'oyun',
+    verse: `"${meal('20:114')}"`, source: kaynakVeKunye('20:114'),
     desc: 'Bu hafta bilgiyi tazeliyor, öğrendiğini sınıyorsun.' },
-  { id: 'ezber',  emoji: '💎', title: 'Ezber ve Sebat', focus: 'hifz',
-    verse: '"Andolsun biz Kur\'an\'ı, düşünüp öğüt almak için kolaylaştırdık. Öğüt alan yok mu?"', source: 'Kamer 22',
+  { ayet: adres('54:22'), id: 'ezber',  emoji: '💎', title: 'Ezber ve Sebat', focus: 'hifz',
+    verse: `"${meal('54:22')}"`, source: kaynakVeKunye('54:22'),
     desc: 'Bu hafta ayetleri kalbe nakşediyoruz — az ama devamlı.' },
 ];
 
@@ -220,9 +221,9 @@ export function getDailyQuote() {
 
 // ─── Günün duası (Arapça + okunuş/meal + kaynak) ───
 export const DAILY_DUAS = [
-  { ar: 'رَبِّ زِدْنِي عِلْمًا', tr: 'Rabbim! İlmimi artır.', source: 'Tâhâ 114' },
-  { ar: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ', tr: 'Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver; bizi ateş azabından koru.', source: 'Bakara 201' },
-  { ar: 'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي', tr: 'Rabbim! Göğsüme genişlik ver, işimi kolaylaştır.', source: 'Tâhâ 25-26' },
+  { ayet: adres('20:114#15-17'), kunye: kaynakVeKunye('20:114#15-17'), ar: ayet('20:114#15-17'), tr: meal('20:114#15-17'), source: kaynak('20:114#15-17') },
+  { ayet: adres('2:201#4-14'), kunye: kaynakVeKunye('2:201#4-14'), ar: ayet('2:201#4-14'), tr: meal('2:201#4-14'), source: kaynak('2:201#4-14') },
+  { ayet: adres('20:25#2-26#3'), kunye: kaynakVeKunye('20:25#2-26#3'), ar: ayet('20:25#2-26#3'), tr: meal('20:25#2-26#3'), source: kaynak('20:25#2-26#3') },
   { ar: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ', tr: 'Ey kalpleri evirip çeviren! Kalbimi dinin üzere sabit kıl.', source: 'Tirmizî, Deavât 89' },
   { ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا', tr: "Allah'ım! Senden faydalı ilim, temiz rızık ve kabul olunmuş amel isterim.", source: 'İbn Mâce, İkāmet 32' },
 ];

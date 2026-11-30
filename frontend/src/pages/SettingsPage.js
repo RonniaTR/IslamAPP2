@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import TemaPencereleri from '../components/tema/TemaPencereleri';
 import MenuBicimSecici from '../components/nav/MenuBicimSecici';
+import AnlatimAyari from '../components/anlatim/AnlatimAyari';
+import { KANDIL_TEMALARI } from '../contexts/ThemeContext';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MapPin, Bell, BellOff, Sparkles, Palette, Type, Globe, Volume2, User, Baby, Info, BookOpen, Loader2, ShieldCheck, LogOut, Compass } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Bell, BellOff, Sparkles, Palette, Type, Globe, Volume2, User, Baby, Info, BookOpen, Loader2, ShieldCheck, LogOut, Compass, Gift, Mic, Moon } from 'lucide-react';
 import { useTheme, TEXT_SCALES } from '../contexts/ThemeContext';
 import { useAppMode } from '../contexts/AppModeContext';
 import { useLang } from '../contexts/LangContext';
@@ -135,7 +137,29 @@ export default function SettingsPage() {
             <TemaPencereleri themes={themes} themeList={themeList} themeId={themeId} setTheme={setTheme} tt={tt} />
           </div>
           <p style={{ color: theme.textMuted, fontSize: 11, marginTop: 10 }}>{tt("Mushaf sayfası temadan etkilenmez; Kur'an metni her zaman aynı kâğıt üzerinde görünür.")}</p>
+          <div data-testid="kandil-temalari" style={{ marginTop: 18, paddingTop: 14, borderTop: `1px solid ${theme.cardBorder}`, color: theme.textPrimary }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 800, fontSize: 14 }}><Moon size={16} color={theme.gold} /> {tt('Kandil Geceleri Temaları')}</div>
+            <p style={{ color: theme.textMuted, fontSize: 11.5, margin: '4px 0 6px' }}>{tt('Erişim puanın yetince açılır; mübarek gecelerde uygulama ilgili temayı hatırlatır.')}</p>
+            <TemaPencereleri themes={themes} themeList={KANDIL_TEMALARI.filter((id) => themes[id])} themeId={themeId} setTheme={setTheme} tt={tt} />
+          </div>
         </section>
+
+        {/* SESLİ ANLATIM (Kitap, Kıssa, Siyer — cihaz sesi) */}
+        <section style={card}>
+          <H icon={Mic}>{tt('Sesli anlatım')}</H>
+          <AnlatimAyari theme={theme} tt={tt} />
+        </section>
+
+        {/* ÖDÜL KÖŞESİ (isteğe bağlı ödüllü reklam) */}
+        <button type="button" onClick={() => navigate('/odul')} data-testid="ayar-odul-kosesi"
+          style={{ ...card, width: '100%', textAlign: 'left', display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', border: `1px solid ${theme.gold}55` }}>
+          <span style={{ width: 42, height: 42, borderRadius: 14, display: 'grid', placeItems: 'center', background: `${theme.gold}22`, color: theme.gold, flexShrink: 0 }}><Gift size={20} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', fontWeight: 800, color: theme.textPrimary }}>{tt('Ödül Köşesi')}</span>
+            <span style={{ display: 'block', fontSize: 12, color: theme.textMuted }}>{tt('Kısa reklam izle: reklamsız günler, yeni tesbih görünümleri')}</span>
+          </span>
+          <ChevronRight size={18} color={theme.textMuted} />
+        </button>
 
         {/* MENÜ BİÇİMİ */}
         <section style={card} data-testid="menu-bicimi">
@@ -152,7 +176,7 @@ export default function SettingsPage() {
                 style={{ minHeight: 56, padding: '6px 14px', borderRadius: 16, cursor: 'pointer', textAlign: 'start',
                   background: f.id === fontId ? theme.surfaceLight : 'transparent', border: `1px solid ${f.id === fontId ? theme.gold : theme.cardBorder}` }}>
                 <div style={{ fontFamily: f.heading, color: theme.textPrimary, fontSize: 16, fontWeight: 700 }}>{tt(f.name)}</div>
-                <div style={{ fontFamily: f.body, color: theme.textSecondary, fontSize: 11 }}>Aa Ğğ Şş 123</div>
+                <div style={{ fontFamily: f.body, color: theme.textSecondary, fontSize: 11 }}>{tt("Aa Ğğ Şş 123")}</div>
               </button>
             ))}
           </div>

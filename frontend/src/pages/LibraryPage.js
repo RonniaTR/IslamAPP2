@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Search, Star, Volume2, Pause, Loader, BookOpen, Check, Share2, ChevronRight, Type, Moon, Sun } from 'lucide-react';
@@ -16,18 +17,20 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* quota */ } };
 
 function Cover({ a, h = 130 }) {
+  const tt = useTx();
   return (
     <div className="w-full rounded-t-2xl relative overflow-hidden flex items-center justify-center" style={{ height: h, background: `linear-gradient(140deg, ${a.grad[0]}, ${a.grad[1]})` }}>
       <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full opacity-25" style={{ background: 'radial-gradient(circle, #ffd36960, transparent 65%)' }} />
       <span className="text-5xl" style={{ filter: 'drop-shadow(0 6px 14px rgba(0,0,0,0.45))' }}>{a.emoji}</span>
       <span className="absolute bottom-2 right-2.5 text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: 'rgba(0,0,0,0.35)', color: '#f7e6ae' }}>
-        {readingTime(a)} dk
+        {readingTime(a)} {tt("dk")}
       </span>
     </div>
   );
 }
 
 export default function LibraryPage() {
+  const tt = useTx();
   const { theme } = useTheme();
   const { user } = useAuth();
   const tts = useTTS();
@@ -104,7 +107,7 @@ export default function LibraryPage() {
         <div className="relative overflow-hidden flex items-center justify-center" style={{ height: 140, background: `linear-gradient(140deg, ${article.grad[0]}, ${article.grad[1]})` }}>
           <div className="absolute -top-8 -right-8 w-40 h-40 rounded-full opacity-25" style={{ background: 'radial-gradient(circle, #ffd36960, transparent 65%)' }} />
           <span className="text-6xl" style={{ filter: 'drop-shadow(0 8px 18px rgba(0,0,0,0.4))' }}>{article.emoji}</span>
-          <button onClick={closeArticle} className="absolute top-4 left-4 w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label="Geri">
+          <button onClick={closeArticle} className="absolute top-4 left-4 w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label={tt("Geri")}>
             <ArrowLeft size={18} style={{ color: '#f7e6ae' }} />
           </button>
         </div>
@@ -122,7 +125,7 @@ export default function LibraryPage() {
             <span className="text-xs" style={{ color: rrt.accent }}>✦</span>
             <span className="h-px w-12" style={{ background: `${rrt.accent}50` }} />
           </div>
-          <p className="text-[10px] mt-2" style={{ color: rrt.secondary }}>{readingTime(article)} dakikalık okuma</p>
+          <p className="text-[10px] mt-2" style={{ color: rrt.secondary }}>{readingTime(article)} {tt("dakikalık okuma")}</p>
         </div>
 
         {/* Araç çubuğu */}
@@ -136,25 +139,25 @@ export default function LibraryPage() {
           <button onClick={() => toggleFav(article.id)}
             className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90"
             style={{ background: fav ? `${rrt.accent}18` : `${rrt.secondary}10`, border: `1px solid ${fav ? `${rrt.accent}45` : rrt.border}` }}
-            aria-label="Favorilere ekle">
+            aria-label={tt("Favorilere ekle")}>
             <Star size={15} fill={fav ? rrt.accent : 'transparent'} style={{ color: fav ? rrt.accent : rrt.secondary }} />
           </button>
           <button onClick={() => shareOrCopy(article.title, `${article.excerpt}\n\n(İslami Yaşam Asistanı — Kütüphane)`)}
             className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90"
-            style={{ background: `${rrt.secondary}10`, border: `1px solid ${rrt.border}` }} aria-label="Paylaş">
+            style={{ background: `${rrt.secondary}10`, border: `1px solid ${rrt.border}` }} aria-label={tt("Paylaş")}>
             <Share2 size={15} style={{ color: rrt.secondary }} />
           </button>
           {/* Hızlı kâğıt geçişi + Okuma ayarları */}
           <button onClick={() => setRS({ themeId: rrt.dark ? 'sepya' : 'gece', otomatik: false })}
             className="ms-auto flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-black active:scale-95"
-            style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label="Okuma kâğıdını değiştir">
+            style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label={tt("Okuma kâğıdını değiştir")}>
             {rrt.dark ? <Sun size={13} /> : <Moon size={13} />}
             {rrt.dark ? 'Açık Kâğıt' : 'Gece'}
           </button>
           <button onClick={() => setShowRS(true)}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-[11px] font-black active:scale-95"
-            style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label="Okuma ayarları">
-            <Type size={13} /> Görünüm
+            style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label={tt("Okuma ayarları")}>
+            <Type size={13} /> {tt("Görünüm")}
           </button>
         </div>
 
@@ -174,7 +177,7 @@ export default function LibraryPage() {
 
           {/* Kaynaklar */}
           <div className="rounded-2xl p-4 mt-2 mb-6" style={{ background: rrt.surface, border: `1px solid ${rrt.border}` }}>
-            <p className="text-[10px] font-black uppercase tracking-wider mb-1.5" style={{ color: rrt.accent }}>Kaynaklar</p>
+            <p className="text-[10px] font-black uppercase tracking-wider mb-1.5" style={{ color: rrt.accent }}>{tt("Kaynaklar")}</p>
             <p className="text-xs leading-relaxed" style={{ color: rrt.secondary }}>{article.refs.join(' · ')}</p>
           </div>
 
@@ -198,7 +201,7 @@ export default function LibraryPage() {
                 style={{ background: rrt.surface, border: `1px solid ${rrt.border}` }}>
                 <span className="text-2xl">{next.emoji}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[9px] font-bold uppercase" style={{ color: rrt.secondary }}>Sıradaki</p>
+                  <p className="text-[9px] font-bold uppercase" style={{ color: rrt.secondary }}>{tt("Sıradaki")}</p>
                   <p className="text-xs font-black truncate" style={{ color: rrt.text }}>{next.title}</p>
                 </div>
                 <ChevronRight size={15} style={{ color: rrt.accent }} />
@@ -220,13 +223,13 @@ export default function LibraryPage() {
       <div className="px-5 pt-6 pb-3">
         <div className="flex items-center gap-2 mb-1">
           <BookOpen size={22} style={{ color: theme.gold }} />
-          <h1 className="text-2xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>Kütüphane</h1>
+          <h1 className="text-2xl font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{tt("Kütüphane")}</h1>
         </div>
-        <p className="text-xs mb-3" style={{ color: theme.textSecondary }}>Okudukça derinleşen makaleler · {readIds.length}/{ARTICLES.length} okundu</p>
+        <p className="text-xs mb-3" style={{ color: theme.textSecondary }}>{tt("Okudukça derinleşen makaleler ·")} {readIds.length}/{ARTICLES.length} {tt("okundu")}</p>
         {/* Arama */}
         <div className="flex items-center gap-2 rounded-2xl px-3.5 py-2.5" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
           <Search size={15} style={{ color: theme.textSecondary }} />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Makale ara..."
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder={tt("Makale ara...")}
             className="flex-1 bg-transparent outline-none text-sm" style={{ color: theme.textPrimary }} />
         </div>
       </div>
@@ -234,7 +237,7 @@ export default function LibraryPage() {
       {/* Arama sonuçları */}
       {filtered ? (
         <div className="px-5 grid grid-cols-2 md:grid-cols-3 gap-3">
-          {filtered.length === 0 && <p className="col-span-full text-center text-xs py-8" style={{ color: theme.textSecondary }}>Sonuç bulunamadı</p>}
+          {filtered.length === 0 && <p className="col-span-full text-center text-xs py-8" style={{ color: theme.textSecondary }}>{tt("Sonuç bulunamadı")}</p>}
           {filtered.map(a => (
             <button key={a.id} onClick={() => openArticle(a.id)} className="rounded-2xl overflow-hidden text-start active:scale-97 transition-transform" style={{ background: theme.surface, border: `1px solid ${theme.cardBorder}` }}>
               <Cover a={a} h={100} />
@@ -249,7 +252,7 @@ export default function LibraryPage() {
           {/* Favoriler rafı */}
           {favList.length > 0 && (
             <div className="mb-5">
-              <p className="px-5 text-sm font-black mb-2.5" style={{ color: theme.textPrimary }}>⭐ Kaydettiklerin</p>
+              <p className="px-5 text-sm font-black mb-2.5" style={{ color: theme.textPrimary }}>{tt("⭐ Kaydettiklerin")}</p>
               <div className="flex gap-3 overflow-x-auto scrollbar-hide px-5 pb-1 md:grid md:grid-cols-4 md:overflow-visible">
                 {favList.map(a => (
                   <button key={a.id} onClick={() => openArticle(a.id)} className="shrink-0 w-40 md:w-auto rounded-2xl overflow-hidden text-start active:scale-97 transition-transform" style={{ background: theme.surface, border: `1px solid ${theme.gold}30` }}>

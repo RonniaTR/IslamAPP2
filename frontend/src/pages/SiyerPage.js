@@ -1,453 +1,467 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, BookOpen, ChevronRight, Sparkles, Moon, Sun, Type, Bookmark, HelpCircle, CheckCircle2, XCircle, Trophy, RefreshCw, Check } from 'lucide-react';
+import { ArrowLeft, Compass, Layers, Award, Film, Headphones, MapPin, BookOpenCheck, CheckCircle2, Bookmark, Play, Pause, ChevronRight, Sparkles } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
-import { SIYER_UNITS } from '../data/siyerData';
-import { SIYER_QUIZZES } from '../data/siyerQuizzes';
-import { awardXP } from '../services/gamification';
 import { useAuth } from '../contexts/AuthContext';
-import Confetti from './games/Confetti';
+import { useLang } from '../contexts/LangContext';
+import { useTx } from '../i18n';
+import {
+  PERDELER, TUM_SAHNELER, perdeBul, sahneBul, komsuSahne, sahneEtiketi, tahminiSure, sureYaz,
+  okunanlar, okunduIsaretle, kayitlilar, kayitDegistir, sonSahne, sonSahneYaz, anahtar,
+} from '../data/siyer/perdeler';
+import { siyerRenk, geoDoku } from './siyer/siyerRenk';
+import { useAnlatim } from './siyer/useAnlatim';
+import SesOdasi, { DinlemeOdasi } from './siyer/SesOdasi';
+import SahneOkuma from './siyer/SahneOkuma';
+import PerdeTesti from './siyer/PerdeTesti';
+import Amblem from './siyer/Amblem';
+import { ILISKI, ayetEtiketi } from './siyer/NuzulBlogu';
+import ambient from '../services/ambient';
+import { puanEkle } from '../services/kazanim';
+import { useErisimPuani } from '../services/paketler';
+import { alfa } from '../styles/renk';
+
+// 🌙 SİYER-İ NEBÎ — "Parşömen & Stüdyo" tasarım dili.
+//   HUB: başlık → 6 PERDE (dönem) seçici → Dönemin Ruhu şeridi → Perdenin Sahneleri → Perdenin Ayetleri
+//   SAHNE (/siyer/:perde/:sahne): Sesli Siyer Odası (anlatım, dalga, hız, fon ney, tam ekran dinleme)
+//        + sıcak parşömen okuma alanı (anlatım, sahnenin ayeti, Kalbe Düşen Hikmet, kaynak, önceki/sonraki).
+//   Telefonda hub ve sahne ayrı ekranlardır; geniş ekranda (≥1180 px) prototipteki gibi yan yana durur.
+//   Renkler aktif temadan türetilir (bkz. siyer/siyerRenk.js). Veri: data/siyer/perdeler.js.
+
+const BOY_ANAHTAR = 'siyer_yazi_boyu';
+const NEY_ANAHTAR = 'siyer_fon_ney';
+const PERDE_ANAHTAR = 'siyer_perde';
+
+function useGenis(px) {
+  const q = `(min-width: ${px}px)`;
+  const [g, setG] = useState(() => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(q).matches : false));
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const m = window.matchMedia(q);
+    const f = () => setG(m.matches);
+    f();
+    if (m.addEventListener) m.addEventListener('change', f); else m.addListener(f);
+    return () => { if (m.removeEventListener) m.removeEventListener('change', f); else m.removeListener(f); };
+  }, [q]);
+  return g;
+}
+
+const ilkSahne = (perde) => perde.sahneler.find((s) => s.tur === 'tam') || perde.sahneler[0];
 
 export default function SiyerPage() {
+  const { pid, sid } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
-  const { user } = useAuth();
+  const { user } = useAuth() || {};
+  const { lang } = useLang() || {};
+  const tt = useTx();
+  const r = useMemo(() => siyerRenk(theme), [theme]);
+  const genis = useGenis(1180);
+  const dar = !genis;
 
-  // Reading preferences (Font Family, Size, Theme)
-  const [fontFamily, setFontFamily] = useState(() => localStorage.getItem('siyer_font_family') || 'Georgia');
-  const [fontSize, setFontSize] = useState(() => Number(localStorage.getItem('siyer_font_size')) || 16);
-  const [readerTheme, setReaderTheme] = useState(() => localStorage.getItem('siyer_reader_theme') || 'dark');
-  const [showSettings, setShowSettings] = useState(false);
+  const secim = pid && sid ? sahneBul(pid, sid) : null;
+  const [perdeId, setPerdeId] = useState(() => {
+    if (secim) return secim.perde.id;
+    try { return localStorage.getItem(PERDE_ANAHTAR) || (sonSahne() || {}).pid || 'p1'; } catch { return 'p1'; }
+  });
+  const perde = perdeBul(perdeId) || PERDELER[0];
+  const pi = PERDELER.indexOf(perde);
 
-  // Active Unit and Topic selection
-  const [selectedUnit, setSelectedUnit] = useState(SIYER_UNITS[0]);
-  const [selectedTopicIdx, setSelectedTopicIdx] = useState(0);
-  const [bookmarkedTopics, setBookmarkedTopics] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('siyer_bookmarks')) || []; } catch { return []; }
+  const secimPerde = secim ? secim.perde.id : null;
+  useEffect(() => { if (secimPerde) setPerdeId(secimPerde); }, [secimPerde]);
+  useEffect(() => { try { localStorage.setItem(PERDE_ANAHTAR, perdeId); } catch { /* kota */ } }, [perdeId]);
+
+  // Geniş ekranda sağ sütun her zaman bir sahne gösterir; telefonda yalnız adreste sahne varsa okuma ekranı açılır.
+  const aktif = secim || (genis ? { perde, sahne: ilkSahne(perde), si: perde.sahneler.indexOf(ilkSahne(perde)) } : null);
+  const okumaEkrani = !!secim && dar;
+
+  const [okunan, setOkunan] = useState(() => okunanlar());
+  const [kayitli, setKayitli] = useState(() => kayitlilar());
+  const [boy, setBoy] = useState(() => { try { return Number(localStorage.getItem(BOY_ANAHTAR)) || 1; } catch { return 1; } });
+  const [ney, setNey] = useState(() => { try { return localStorage.getItem(NEY_ANAHTAR) === '1'; } catch { return false; } });
+  const [tamEkran, setTamEkran] = useState(false);
+  const [test, setTest] = useState(false);
+  const [studyoGorunur, setStudyoGorunur] = useState(true);
+  const studyo = useRef(null);
+  const okumaKarti = useRef(null);
+  const perdeSerit = useRef(null);
+
+  // sabit geri çağırım (anlatım her 200 ms'de yeniden çizer; gözlemci her seferinde baştan kurulmasın)
+  const aktifRef = useRef(aktif);
+  aktifRef.current = aktif;
+  const okunduYap = useCallback(() => {
+    const a = aktifRef.current;
+    if (!a) return;
+    if (okunduIsaretle(a.perde.id, a.sahne.id)) {
+      puanEkle('ilim', 1);
+      setOkunan(okunanlar());
+    }
+  }, []);
+
+  const erisimPuani = useErisimPuani();
+  const anlatim = useAnlatim(aktif ? aktif.sahne : null, {
+    onBitti: okunduYap,
+    kayitAnahtari: aktif ? `siyer:${aktif.perde.id}/${aktif.sahne.id}` : null,
+    puan: erisimPuani,
   });
 
-  // Quiz Modal State
-  const [showQuizModal, setShowQuizModal] = useState(false);
-  const [currentQuizIndex, setCurrentQuizIndex] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
-  const [quizScore, setQuizScore] = useState(0);
-  const [quizFinished, setQuizFinished] = useState(false);
-  const [showConfetti, setShowConfetti] = useState(false);
-
-  useEffect(() => { localStorage.setItem('siyer_font_family', fontFamily); }, [fontFamily]);
-  useEffect(() => { localStorage.setItem('siyer_font_size', fontSize); }, [fontSize]);
-  useEffect(() => { localStorage.setItem('siyer_reader_theme', readerTheme); }, [readerTheme]);
-  useEffect(() => { localStorage.setItem('siyer_bookmarks', JSON.stringify(bookmarkedTopics)); }, [bookmarkedTopics]);
-
-  const toggleBookmark = (topicTitle) => {
-    setBookmarkedTopics(prev => 
-      prev.includes(topicTitle) ? prev.filter(t => t !== topicTitle) : [...prev, topicTitle]
-    );
-  };
-
-  const currentTopic = selectedUnit.topics[selectedTopicIdx];
-  const unitQuizzes = SIYER_QUIZZES[selectedUnit.id] || [];
-
-  // Theme styles based on readerTheme
-  const themeStyles = {
-    dark: { bg: '#0A1A12', cardBg: '#0F3523', text: '#E2E8F0', border: '#1A3826', titleColor: '#F59E0B' },
-    sepia: { bg: '#FBF0D9', cardBg: '#F3E5C8', text: '#4A3B32', border: '#E2E8F0', titleColor: '#9A3412' },
-    light: { bg: '#F8FAFC', cardBg: '#FFFFFF', text: '#1E293B', border: '#E2E8F0', titleColor: '#059669' }
-  }[readerTheme];
-
-  const handleStartQuiz = () => {
-    setCurrentQuizIndex(0);
-    setSelectedAnswer(null);
-    setQuizScore(0);
-    setQuizFinished(false);
-    setShowQuizModal(true);
-  };
-
-  const handleAnswerSelect = (index) => {
-    if (selectedAnswer !== null) return; // Prevent multiple selection
-    setSelectedAnswer(index);
-    const isCorrect = index === unitQuizzes[currentQuizIndex].correct;
-    if (isCorrect) setQuizScore(prev => prev + 1);
-  };
-
-  const handleNextQuizQuestion = () => {
-    if (currentQuizIndex < unitQuizzes.length - 1) {
-      setCurrentQuizIndex(prev => prev + 1);
-      setSelectedAnswer(null);
-    } else {
-      setQuizFinished(true);
-      if (quizScore + (selectedAnswer === unitQuizzes[currentQuizIndex].correct ? 1 : 0) >= 3) {
-        setShowConfetti(true);
-        awardXP(user, 'siyer_quiz', { points: 50 }).catch(console.error);
+  // ── fon ney: anlatım çalarken (kullanıcının kendi fon sesi yoksa) uygulamanın sentez neyi ──
+  const fonBizde = useRef(null);
+  useEffect(() => {
+    const st = ambient.getState();
+    if (anlatim.caliyor && ney) {
+      if (fonBizde.current === null && !st.playing) {
+        fonBizde.current = st.track;
+        ambient.setTrack('ney');
+        ambient.start();
       }
+    } else if (fonBizde.current !== null) {
+      ambient.stop();
+      ambient.setTrack(fonBizde.current);
+      fonBizde.current = null;
     }
+  }, [anlatim.caliyor, ney]);
+  useEffect(() => () => {
+    if (fonBizde.current !== null) { ambient.stop(); ambient.setTrack(fonBizde.current); fonBizde.current = null; }
+  }, []);
+
+  const neyDegistir = () => setNey((v) => { const y = !v; try { localStorage.setItem(NEY_ANAHTAR, y ? '1' : '0'); } catch { /* */ } return y; });
+  const boyDegistir = (y) => setBoy((b) => {
+    const n = Math.round(Math.max(0.85, Math.min(1.4, b + y * 0.075)) * 1000) / 1000;
+    try { localStorage.setItem(BOY_ANAHTAR, String(n)); } catch { /* */ }
+    return n;
+  });
+
+  // sahne açılınca: kaldığın yer + sayfa başı
+  const secimAnahtar = secim ? anahtar(secim.perde.id, secim.sahne.id) : '';
+  const darRef = useRef(dar);
+  darRef.current = dar;
+  useEffect(() => {
+    if (!secimAnahtar) return;
+    const [p, s] = secimAnahtar.split('/');
+    const x = sahneBul(p, s);
+    if (!x) return;
+    sonSahneYaz(p, s, x.sahne.baslik);
+    if (darRef.current) {
+      const m = document.querySelector('main');
+      if (m) m.scrollTo({ top: 0 }); else window.scrollTo(0, 0);
+    } else if (okumaKarti.current) {
+      const b = okumaKarti.current.getBoundingClientRect();
+      if (b.top < 0) okumaKarti.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [secimAnahtar]);
+
+  // seçili perde kartını şeritte ortala (dikey kaydırmadan)
+  useEffect(() => {
+    const kap = perdeSerit.current;
+    const kart = kap && kap.querySelector(`[data-perde="${perdeId}"]`);
+    if (!kap || !kart) return;
+    const hedef = kart.offsetLeft - (kap.clientWidth - kart.clientWidth) / 2;
+    kap.scrollTo({ left: Math.max(0, hedef), behavior: 'smooth' });
+  }, [perdeId, okumaEkrani]);
+
+  // stüdyo ekrandan çıkınca üst çubukta küçük oynatıcı
+  const aktifSahneId = aktif ? aktif.sahne.id : '';
+  useEffect(() => {
+    const el = studyo.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const g = new IntersectionObserver((l) => setStudyoGorunur(l[0].isIntersecting), { threshold: 0.05 });
+    g.observe(el);
+    return () => g.disconnect();
+  }, [aktifSahneId, okumaEkrani, genis]);
+
+  const sahneAc = (p, s) => navigate(`/siyer/${p.id}/${s.id}`, { replace: !dar && !!secim });
+  const git = (yon) => {
+    if (!aktif) return;
+    const k = komsuSahne(aktif.perde.id, aktif.sahne.id, yon) || (yon > 0 ? TUM_SAHNELER[0] : null);
+    if (k) sahneAc(k.perde, k.sahne);
   };
+  const kayitDegis = () => { if (aktif) { kayitDegistir(aktif.perde.id, aktif.sahne.id); setKayitli(kayitlilar()); } };
+
+  const geri = () => {
+    if (okumaEkrani) { navigate('/siyer'); return; }
+    if (window.history.length > 1) navigate(-1); else navigate('/discover');
+  };
+
+  const toplamOkunan = TUM_SAHNELER.filter((x) => okunan[anahtar(x.perde.id, x.sahne.id)]).length;
+  const son = sonSahne();
+  const sonX = son ? sahneBul(son.pid, son.sid) : null;
+  const ilk = aktif ? (aktif.perde === PERDELER[0] && aktif.si === 0) : true;
+  const sonSahneMi = aktif ? TUM_SAHNELER[TUM_SAHNELER.length - 1].sahne === aktif.sahne : false;
+  const sonraki = aktif ? komsuSahne(aktif.perde.id, aktif.sahne.id, 1) : null;
+
+  // ─── Üst çubuk ───
+  const miniOynatici = aktif && !studyoGorunur && (okumaEkrani || genis);
+  const ustCubuk = (
+    <div style={{ position: 'sticky', top: 0, zIndex: 40, background: alfa(r.zemin, 0.9), backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', borderBottom: `1px solid ${r.kenar}`, paddingTop: 'env(safe-area-inset-top)' }}>
+      <div style={{ maxWidth: 1180, margin: '0 auto', padding: '10px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <button type="button" onClick={geri} data-testid="siyer-geri" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: 'none', border: 'none', color: r.ikinci, fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: '6px 2px', minWidth: 0 }}>
+          <ArrowLeft size={17} style={{ flexShrink: 0 }} />
+          <span style={{ whiteSpace: 'nowrap' }}>{okumaEkrani ? tt('Perdeler') : tt('Keşfet’e Dön')}</span>
+        </button>
+        {miniOynatici ? (
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-end' }}>
+            <span dir="auto" style={{ minWidth: 0, fontSize: 12.5, fontWeight: 700, color: r.metin, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{aktif.sahne.baslik}</span>
+            <button type="button" onClick={anlatim.degistir} data-testid="mini-oynat" aria-label={anlatim.caliyor ? tt('Duraklat') : tt('Dinle')}
+              style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 12, border: 'none', display: 'grid', placeItems: 'center', background: r.altin, color: r.derinKoyu, cursor: 'pointer' }}>
+              {anlatim.caliyor ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            {!dar && (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, background: r.kart, border: `1px solid ${r.kenar}`, fontSize: 11.5, color: r.ikinci }}>
+                <Sparkles size={12} color={r.altinYazi} /> {tt('Asr-ı Saadet Yolculuğu')}
+              </span>
+            )}
+            <button type="button" onClick={() => setTest(true)} data-testid="perde-tefekkuru"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 999, background: r.kart, border: `1px solid ${alfa(r.altin, 0.45)}`, color: r.altinYazi, fontSize: 12, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+              <Award size={14} /> {tt('Perde Tefekkürü')} <span style={{ opacity: 0.75, fontWeight: 700 }}>{tt("+50 XP")}</span>
+            </button>
+          </div>
+        )}
+      </div>
+      {miniOynatici && (
+        <div style={{ height: 2, background: alfa(r.altin, 0.15) }}>
+          <div style={{ height: '100%', width: `${anlatim.oran * 100}%`, background: r.altin, transition: 'width .2s linear' }} />
+        </div>
+      )}
+    </div>
+  );
+
+  // ─── Başlık ───
+  const baslik = (
+    <section className="gir-yukari" style={{ '--s': 0, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}>
+      <div style={{ minWidth: 0, maxWidth: 680 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 10.5, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', color: r.vurgu, marginBottom: 6 }}>
+          <Compass size={14} /> <span>{tt('Nübüvvet Tarihi · Nüzul Ayetleri & Sesli Siyer')}</span>
+        </div>
+        <h1 style={{ margin: 0, fontFamily: "'Playfair Display', serif", fontSize: dar ? 34 : 42, lineHeight: 1.05, fontWeight: 700, color: r.altinYazi, letterSpacing: '-0.01em' }}>{tt('Siyer-i Nebî')}</h1>
+        <p style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.6, color: r.ikinci }}>
+          {tt('Kutlu doğumdan Veda Hutbesi’ne; dönemin şartları, sahneyle ilişkili ayetler ve sesli anlatımla Asr-ı Saadet’e yolculuk.')}
+        </p>
+        {lang && lang !== 'tr' && <p style={{ margin: '6px 0 0', fontSize: 12, color: r.soluk }}>{tt('Siyer anlatımı şimdilik Türkçedir.')}</p>}
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 13px', borderRadius: 13, background: r.kart, border: `1px solid ${r.kenar}`, fontSize: 12, color: r.ikinci }}>
+          <Layers size={15} color={r.altinYazi} /> {tt('Aktif Dönem')}: <strong style={{ color: r.metin }}>{pi + 1} / {PERDELER.length}</strong>
+        </span>
+        <span data-testid="siyer-ilerleme" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 13px', borderRadius: 13, background: r.kart, border: `1px solid ${r.kenar}`, fontSize: 12, color: r.ikinci }}>
+          <CheckCircle2 size={15} color={r.vurgu} /> {tt('Okunan')}: <strong style={{ color: r.metin }}>{toplamOkunan} / {TUM_SAHNELER.length}</strong>
+        </span>
+      </div>
+    </section>
+  );
+
+  // ─── Kaldığın yer ───
+  const devam = !secim && sonX && (
+    <button type="button" onClick={() => sahneAc(sonX.perde, sonX.sahne)} data-testid="siyer-devam" className="gir-yukari"
+      style={{ '--s': 1, width: '100%', textAlign: 'start', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderRadius: 18, cursor: 'pointer', background: r.kart, border: `1px solid ${alfa(r.altin, 0.35)}`, color: r.metin }}>
+      <span style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0, display: 'grid', placeItems: 'center', background: r.derin, color: r.altinParlak }}><Play size={17} fill="currentColor" /></span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', fontSize: 10.5, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: r.altinYazi }}>{tt('Kaldığın yer')} · {sonX.perde.no}</span>
+        <span dir="auto" style={{ display: 'block', marginTop: 2, fontFamily: "'Playfair Display', serif", fontSize: 15, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sonX.sahne.baslik}</span>
+      </span>
+      <ChevronRight size={18} color={r.soluk} />
+    </button>
+  );
+
+  // ─── Perde seçici ───
+  const perdeSecici = (
+    <div ref={perdeSerit} className="syr-yatay gir-yukari" data-testid="perde-secici" style={{ '--s': 2, display: 'flex', gap: 12, overflowX: 'auto', padding: '6px 16px 26px', margin: dar ? '0 -16px -14px' : '0 -16px -14px', scrollSnapType: 'x proximity', scrollPaddingInline: 16 }}>
+      {PERDELER.map((p) => {
+        const sec = p.id === perde.id;
+        const okn = p.sahneler.filter((s) => okunan[anahtar(p.id, s.id)]).length;
+        return (
+          <button key={p.id} type="button" data-perde={p.id} data-testid={`perde-${p.id}`} onClick={() => { setPerdeId(p.id); if (secim && p.id !== secim.perde.id) navigate('/siyer', { replace: true }); }}
+            style={{
+              position: 'relative', flexShrink: 0, width: dar ? 232 : 250, minHeight: 142, textAlign: 'start', padding: 14, borderRadius: 20, cursor: 'pointer', scrollSnapAlign: 'center', overflow: 'hidden',
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8,
+              background: sec ? `linear-gradient(150deg, ${r.derinAcik}, ${r.derin} 60%, ${r.derinKoyu})` : r.kart,
+              border: `1px solid ${sec ? r.altin : r.kenar}`,
+              boxShadow: sec ? `0 0 0 1px ${alfa(r.altin, 0.35)}, ${r.hale}` : 'none',
+              color: sec ? r.derinYazi : r.metin,
+              transition: 'background .3s, border-color .3s, box-shadow .3s',
+            }}>
+            <span style={{ position: 'absolute', right: 10, top: 34, opacity: sec ? 0.9 : 0.5, color: sec ? r.altinParlak : r.altinYazi }}><Amblem tur={p.amblem} boy={38} /></span>
+            <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <span style={{ flexShrink: 0, whiteSpace: 'nowrap', fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', padding: '3px 8px', borderRadius: 7, background: sec ? r.altin : r.derin, color: sec ? r.derinKoyu : r.altinParlak }}>{p.no}</span>
+              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 10.5, fontFamily: 'ui-monospace, Menlo, monospace', color: sec ? r.derinSoluk : r.soluk }}>{p.donem}</span>
+            </span>
+            <span dir="auto" style={{ paddingInlineEnd: 40 }}>
+              <span style={{ display: 'block', fontFamily: "'Playfair Display', serif", fontSize: 15.5, fontWeight: 700, lineHeight: 1.25, color: sec ? '#fff' : r.metin }}>{p.baslik}</span>
+              <span style={{ display: 'block', marginTop: 3, fontSize: 11.5, color: sec ? r.derinSoluk : r.ikinci, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.altBaslik}</span>
+            </span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ flex: 1, height: 4, borderRadius: 4, background: sec ? alfa('#fff', 0.12) : alfa(r.metin, 0.08), overflow: 'hidden' }}>
+                <span style={{ display: 'block', height: '100%', width: `${(okn / p.sahneler.length) * 100}%`, background: sec ? r.altin : r.vurgu, borderRadius: 4 }} />
+              </span>
+              <span style={{ fontSize: 10.5, fontWeight: 700, color: sec ? r.derinSoluk : r.soluk }}>{okn}/{p.sahneler.length}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // ─── Dönemin Ruhu ───
+  const donemSeridi = (
+    <motion.section key={perde.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
+      className="syr-geo" data-testid="donem-ruhu"
+      style={{ ...geoDoku(r), position: 'relative', overflow: 'hidden', borderRadius: 22, padding: dar ? 16 : 20, backgroundColor: r.derin, border: `1px solid ${r.derinKenar}`, color: r.derinYazi, display: 'flex', flexDirection: genis ? 'row' : 'column', gap: 14, alignItems: genis ? 'center' : 'stretch', justifyContent: 'space-between' }}>
+      <div dir="auto" lang="tr" style={{ minWidth: 0, maxWidth: 760 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+          <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: 11, fontWeight: 800, background: alfa(r.derinVurgu, 0.16), color: r.derinVurgu, border: `1px solid ${alfa(r.derinVurgu, 0.35)}` }}>{perde.no}</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: r.altinParlak }}>{perde.donem} · {perde.iklim}</span>
+        </div>
+        <h2 style={{ margin: 0, fontFamily: "'Playfair Display', serif", fontSize: dar ? 21 : 25, lineHeight: 1.25, color: '#fff' }}>{perde.baslik} — {perde.altBaslik}</h2>
+        <p style={{ margin: '6px 0 0', fontSize: 13, lineHeight: 1.65, color: r.derinSoluk }}>{perde.ruh}</p>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', flexDirection: genis ? 'column' : 'row', gap: 7, flexShrink: 0 }}>
+        {perde.sartlar.map((c) => (
+          <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '5px 11px', borderRadius: 10, background: alfa('#000', 0.28), border: `1px solid ${r.derinCizgi}`, fontSize: 11.5, color: r.derinYazi }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: r.altin }} /> {c}
+          </span>
+        ))}
+      </div>
+    </motion.section>
+  );
+
+  // ─── Sahne listesi ───
+  const sahneListesi = (
+    <div data-testid="sahne-listesi" style={{ background: r.kart, border: `1px solid ${r.kenar}`, borderRadius: 22, padding: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px 11px', marginBottom: 10, borderBottom: `1px solid ${r.kenar}` }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 11.5, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: r.metin }}><Film size={15} color={r.altinYazi} /> {tt('Perdenin Sahneleri')}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 700, color: r.altinYazi }}>{perde.sahneler.length} {tt('Sahne')}</span>
+      </div>
+      <div style={{ display: 'grid', gap: 9 }}>
+        {perde.sahneler.map((s, i) => {
+          const sec = aktif && aktif.sahne === s && genis;
+          const okn = !!okunan[anahtar(perde.id, s.id)];
+          const kyt = kayitli.includes(anahtar(perde.id, s.id));
+          const tam = s.tur === 'tam';
+          return (
+            <motion.button key={s.id} type="button" data-testid={`sahne-${s.id}`} onClick={() => sahneAc(perde, s)}
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.035 }}
+              style={{ position: 'relative', overflow: 'hidden', textAlign: 'start', width: '100%', padding: '12px 13px', borderRadius: 16, cursor: 'pointer',
+                background: sec ? r.derin : (tam ? alfa(r.altin, r.k ? 0.06 : 0.07) : 'transparent'),
+                border: `1px solid ${sec ? alfa(r.altin, 0.8) : (tam ? alfa(r.altin, 0.28) : r.kenar)}`,
+                color: sec ? r.derinYazi : r.metin }}>
+              {sec && <span style={{ position: 'absolute', insetInlineStart: 0, top: 0, bottom: 0, width: 4, background: r.altin }} />}
+              <span style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: sec ? r.altinParlak : r.soluk }}>
+                    {sahneEtiketi(i, s, tt)}
+                    {!tam && <span style={{ padding: '1px 6px', borderRadius: 5, background: sec ? alfa('#fff', 0.1) : alfa(r.metin, 0.07), letterSpacing: 0, textTransform: 'none', fontWeight: 700 }}>{tt('Kısa')}</span>}
+                  </span>
+                  <span dir="auto" style={{ display: 'block', marginTop: 4, fontFamily: "'Playfair Display', serif", fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>{s.baslik}</span>
+                </span>
+                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+                  <span style={{ width: 30, height: 30, borderRadius: 10, display: 'grid', placeItems: 'center', background: sec ? alfa(r.altin, 0.2) : (tam ? r.derin : alfa(r.metin, 0.06)), color: sec || tam ? r.altinParlak : r.soluk }}>
+                    {okn ? <CheckCircle2 size={15} /> : <Headphones size={14} />}
+                  </span>
+                  {kyt && <Bookmark size={13} fill={r.altin} color={r.altin} />}
+                </span>
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 9, paddingTop: 8, borderTop: `1px solid ${sec ? r.derinCizgi : r.kenar}`, fontSize: 11, color: sec ? r.derinSoluk : r.ikinci }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><MapPin size={12} color={sec ? r.derinVurgu : r.vurgu} style={{ flexShrink: 0 }} /> {s.yer || s.tarih}</span>
+                <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontWeight: 700, color: sec ? r.altinParlak : r.altinYazi, flexShrink: 0 }}>{s.ses ? '' : '≈ '}{sureYaz(tahminiSure(s))}</span>
+              </span>
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  // ─── Perdenin ayetleri ───
+  const ayetliler = perde.sahneler.filter((s) => s.ayet);
+  const perdeAyetleri = ayetliler.length > 0 && (
+    <div style={{ background: r.kart, border: `1px solid ${r.kenar}`, borderRadius: 20, padding: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, fontWeight: 800, color: r.altinYazi, marginBottom: 8 }}>
+        <BookOpenCheck size={16} /> {genis && aktif && aktif.sahne.ayet ? tt('Bu Sahnedeki Vahiy Bağlamı') : tt('Perdenin Ayetleri')}
+      </div>
+      {genis && aktif && aktif.sahne.ayet ? (
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.6, color: r.ikinci }}>{aktif.sahne.baglam || aktif.sahne.ayet.nuzul}</p>
+      ) : (
+        <div style={{ display: 'grid', gap: 7 }}>
+          {ayetliler.map((s) => (
+            <button key={s.id} type="button" onClick={() => sahneAc(perde, s)}
+              style={{ textAlign: 'start', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '9px 11px', borderRadius: 13, border: `1px solid ${r.kenar}`, background: 'transparent', color: r.metin, cursor: 'pointer' }}>
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{ayetEtiketi(s.ayet, tt)}</span>
+                <span style={{ display: 'block', fontSize: 11.5, color: r.ikinci, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tt(ILISKI[s.ayet.iliski].baslik)} · {s.baslik}</span>
+              </span>
+              <ChevronRight size={16} color={r.soluk} style={{ flexShrink: 0 }} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  // ─── Okuma kartı (stüdyo + parşömen) ───
+  const okumaAlani = aktif && (
+    <div ref={okumaKarti} data-testid="okuma-karti" style={{ borderRadius: dar ? 24 : 28, overflow: 'hidden', border: `1px solid ${alfa(r.altin, 0.38)}`, boxShadow: r.hale, scrollMarginTop: 70 }}>
+      <div ref={studyo}>
+        <SesOdasi r={r} sahne={aktif.sahne} anlatim={anlatim} ney={ney} onNey={neyDegistir} onTamEkran={() => setTamEkran(true)} tt={tt} dar={dar} />
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={aktif.perde.id + aktif.sahne.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.28 }}>
+          <SahneOkuma
+            r={r} perde={aktif.perde} sahne={aktif.sahne} si={aktif.si} tt={tt} boy={boy} onBoy={boyDegistir}
+            kayitli={kayitli.includes(anahtar(aktif.perde.id, aktif.sahne.id))} onKayit={kayitDegis}
+            okundu={!!okunan[anahtar(aktif.perde.id, aktif.sahne.id)]} onSonaGeldi={okunduYap}
+            onOnceki={() => git(-1)} onSonraki={() => git(1)} ilk={ilk} son={sonSahneMi} dar={dar}
+            sonrakiBaslik={sonraki ? sonraki.sahne.baslik : ''}
+          />
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen pb-28 relative transition-colors duration-300 font-sans" style={{ backgroundColor: themeStyles.bg, color: themeStyles.text }}>
-      
-      {showConfetti && <Confetti />}
-
-      {/* Top Bar */}
-      <div className="sticky top-0 z-30 backdrop-blur-md px-4 py-3 border-b flex items-center justify-between shadow-md"
-        style={{ backgroundColor: `${themeStyles.bg}E6`, borderColor: themeStyles.border }}>
-        <button 
-          onClick={() => navigate('/discover')}
-          className="flex items-center gap-2 text-sm font-bold opacity-80 hover:opacity-100 transition-opacity"
-        >
-          <ArrowLeft size={18} />
-          <span>Keşfet'e Dön</span>
-        </button>
-
-        <div className="flex items-center gap-2">
-          {/* Unit Quiz Button */}
-          <button
-            onClick={handleStartQuiz}
-            className="flex items-center gap-1.5 bg-[#f59e0b]/20 hover:bg-[#f59e0b]/30 text-[#f59e0b] px-3 py-1.5 rounded-full text-xs font-bold transition-all border border-[#f59e0b]/30"
-          >
-            <HelpCircle size={14} />
-            <span>Ünite Testi (+50 XP)</span>
-          </button>
-
-          {/* Reader Settings Toggle */}
-          <button 
-            onClick={() => setShowSettings(!showSettings)}
-            className="p-2 rounded-full border flex items-center justify-center transition-all hover:scale-105"
-            style={{ backgroundColor: `${themeStyles.cardBg}`, borderColor: themeStyles.border }}
-            title="Yazı Tipi ve Tema Ayarları"
-          >
-            <Type size={18} className="text-[#10b981]" />
-          </button>
-        </div>
+    <div data-testid="siyer-page" style={{ minHeight: '100vh', background: r.zemin, color: r.metin, paddingBottom: 'calc(var(--alt-bosluk, 96px) + 24px)' }}>
+      {ustCubuk}
+      <div style={{ maxWidth: 1180, margin: '0 auto', padding: dar ? '18px 16px 0' : '26px 24px 0', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: dar ? 16 : 22 }}>
+        {okumaEkrani ? (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: r.ikinci, flexWrap: 'wrap' }}>
+              <span style={{ color: r.altinYazi }}><Amblem tur={aktif.perde.amblem} boy={26} /></span>
+              <span dir="auto"><strong style={{ color: r.metin }}>{aktif.perde.no}</strong> · {aktif.perde.baslik}</span>
+              <span style={{ marginInlineStart: 'auto', fontFamily: 'ui-monospace, Menlo, monospace', color: r.soluk }}>{aktif.si + 1} / {aktif.perde.sahneler.length}</span>
+            </div>
+            {okumaAlani}
+          </>
+        ) : (
+          <>
+            {baslik}
+            {devam}
+            {perdeSecici}
+            {donemSeridi}
+            {genis ? (
+              <section style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 4fr) minmax(0, 8fr)', gap: 22, alignItems: 'start' }}>
+                <aside style={{ display: 'grid', gap: 14 }}>{sahneListesi}{perdeAyetleri}</aside>
+                {okumaAlani}
+              </section>
+            ) : (
+              <>
+                {sahneListesi}
+                {perdeAyetleri}
+              </>
+            )}
+          </>
+        )}
       </div>
 
-      {/* Reader Settings Floating Panel */}
       <AnimatePresence>
-        {showSettings && (
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            exit={{ opacity: 0, y: -10 }}
-            className="sticky top-14 z-40 mx-4 my-2 p-4 rounded-2xl border shadow-2xl backdrop-blur-xl"
-            style={{ backgroundColor: themeStyles.cardBg, borderColor: themeStyles.border }}
-          >
-            <div className="flex flex-col gap-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider block mb-2 opacity-70">Yazı Tipi (Font)</span>
-                <div className="flex gap-2">
-                  {[
-                    { name: 'Georgia', val: 'Georgia, serif' },
-                    { name: 'Sans', val: 'system-ui, sans-serif' },
-                    { name: 'Serif', val: 'Times New Roman, serif' },
-                    { name: 'Monospace', val: 'monospace' }
-                  ].map(f => (
-                    <button
-                      key={f.name}
-                      onClick={() => setFontFamily(f.val)}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-all ${fontFamily === f.val ? 'border-[#10b981] bg-[#10b981]/20 text-[#10b981]' : 'opacity-70 border-transparent'}`}
-                    >
-                      {f.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-70">Yazı Boyutu</span>
-                  <span className="text-xs font-bold">{fontSize}px</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs">A-</span>
-                  <input 
-                    type="range" min="13" max="24" value={fontSize} 
-                    onChange={(e) => setFontSize(Number(e.target.value))}
-                    className="flex-1 accent-[#10b981]"
-                  />
-                  <span className="text-base font-bold">A+</span>
-                </div>
-              </div>
-
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider block mb-2 opacity-70">Tema</span>
-                <div className="flex gap-2">
-                  {[
-                    { id: 'dark', label: '🌙 Gece', bg: '#0A1A12', text: '#FFF' },
-                    { id: 'sepia', label: '📜 Kitap (Sepya)', bg: '#FBF0D9', text: '#4A3B32' },
-                    { id: 'light', label: '☀️ Gündüz', bg: '#FFFFFF', text: '#000' }
-                  ].map(t => (
-                    <button
-                      key={t.id}
-                      onClick={() => setReaderTheme(t.id)}
-                      className={`flex-1 py-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1 transition-all ${readerTheme === t.id ? 'border-[#10b981] ring-2 ring-[#10b981]/30' : 'opacity-70'}`}
-                      style={{ backgroundColor: t.bg, color: t.text }}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
+        {tamEkran && aktif && (
+          <DinlemeOdasi key="dinle" r={r} perde={aktif.perde} sahne={aktif.sahne} anlatim={anlatim} ney={ney} onNey={neyDegistir}
+            onKapat={() => setTamEkran(false)} onOnceki={() => git(-1)} onSonraki={() => git(1)} ilk={ilk} tt={tt} />
         )}
+        {test && <PerdeTesti key="test" r={r} perde={aktif ? aktif.perde : perde} user={user} tt={tt} onKapat={() => setTest(false)} />}
       </AnimatePresence>
-
-      <div className="max-w-4xl mx-auto px-4 pt-6">
-
-        {/* Hero Title */}
-        <div className="mb-6">
-          <div className="flex items-center gap-2 text-[#10b981] text-xs font-bold uppercase tracking-widest mb-1">
-            <Sparkles size={14} />
-            <span>Özet anlatım · kaynaklar Ayarlar › Kaynaklar ve lisanslar</span>
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight" style={{ color: themeStyles.titleColor }}>
-            Siyer-i Nebî
-          </h1>
-          <p className="text-sm opacity-70 mt-1">
-            Hazret-i Peygamber Efendimizin (s.a.v.) Doğumu, Hayatı, Mücadelesi ve Asr-ı Saadet Kronolojisi
-          </p>
-        </div>
-
-        {/* Units Scroll Tabs */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-6">
-          {SIYER_UNITS.map((unit) => {
-            const isSelected = selectedUnit.id === unit.id;
-            return (
-              <button
-                key={unit.id}
-                onClick={() => { setSelectedUnit(unit); setSelectedTopicIdx(0); }}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap border shrink-0 transition-all flex items-center gap-2 shadow-sm ${isSelected ? 'bg-[#10b981] text-white border-[#10b981] shadow-lg shadow-[#10b981]/20 scale-105' : 'opacity-80 hover:opacity-100'}`}
-                style={{ backgroundColor: isSelected ? '#10b981' : themeStyles.cardBg, borderColor: isSelected ? '#10b981' : themeStyles.border }}
-              >
-                <span>{unit.icon}</span>
-                <span>{unit.title.split(':')[0]}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Active Unit Header */}
-        <div className="p-5 rounded-3xl border mb-6 relative overflow-hidden shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4"
-          style={{ backgroundColor: themeStyles.cardBg, borderColor: themeStyles.border }}>
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#10b981]/20 text-[#10b981]">
-                {selectedUnit.period}
-              </span>
-              <span className="text-xs font-semibold opacity-60">
-                {selectedUnit.topics.length} Konu Başlığı
-              </span>
-            </div>
-            <h2 className="text-xl font-bold mb-1" style={{ color: themeStyles.titleColor }}>{selectedUnit.title}</h2>
-            <p className="text-xs leading-relaxed opacity-80 max-w-2xl">{selectedUnit.summary}</p>
-          </div>
-
-          <button
-            onClick={handleStartQuiz}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#f59e0b] to-amber-600 text-stone-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg hover:scale-105 transition-all shrink-0"
-          >
-            <Trophy size={16} />
-            <span>Ünite Testini Çöz</span>
-          </button>
-        </div>
-
-        {/* Topic Content & Reader Area */}
-        <div className="grid md:grid-cols-3 gap-6 items-start">
-          
-          {/* Left Column: Topics List */}
-          <div className="md:col-span-1 flex flex-col gap-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider opacity-60 px-1 mb-1">Konu Başlıkları</h3>
-            {selectedUnit.topics.map((topic, i) => {
-              const isCurrent = selectedTopicIdx === i;
-              const isBookmarked = bookmarkedTopics.includes(topic.title);
-
-              return (
-                <button
-                  key={i}
-                  onClick={() => setSelectedTopicIdx(i)}
-                  className={`w-full p-3.5 rounded-2xl text-start border transition-all flex items-center justify-between group ${isCurrent ? 'border-[#10b981] shadow-md scale-[1.02]' : 'opacity-80 hover:opacity-100'}`}
-                  style={{ backgroundColor: isCurrent ? `${themeStyles.cardBg}` : 'transparent', borderColor: isCurrent ? '#10b981' : themeStyles.border }}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 pe-2">
-                    <div className={`w-2 h-2 rounded-full shrink-0 ${isCurrent ? 'bg-[#10b981] animate-ping' : 'bg-gray-500/40'}`} />
-                    <span className={`text-xs font-bold truncate ${isCurrent ? 'text-[#10b981]' : ''}`}>
-                      {topic.title}
-                    </span>
-                  </div>
-                  {isBookmarked && <Bookmark size={14} className="text-[#f59e0b] fill-[#f59e0b] shrink-0" />}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right Column: Reading Card with Font Customization */}
-          <div className="md:col-span-2 p-6 rounded-3xl border shadow-2xl relative"
-            style={{ backgroundColor: themeStyles.cardBg, borderColor: themeStyles.border }}>
-            
-            {/* Topic Header Actions */}
-            <div className="flex justify-between items-center mb-6 pb-4 border-b" style={{ borderColor: themeStyles.border }}>
-              <span className="text-xs font-bold text-[#10b981] uppercase tracking-wider">
-                {selectedUnit.title.split(':')[0]} · Paragraf {selectedTopicIdx + 1}
-              </span>
-
-              <button 
-                onClick={() => toggleBookmark(currentTopic.title)}
-                className={`p-2 rounded-full border transition-all flex items-center gap-1 text-xs font-bold ${bookmarkedTopics.includes(currentTopic.title) ? 'bg-[#f59e0b]/20 text-[#f59e0b] border-[#f59e0b]' : 'opacity-60 hover:opacity-100'}`}
-                style={{ borderColor: themeStyles.border }}
-              >
-                <Bookmark size={14} className={bookmarkedTopics.includes(currentTopic.title) ? 'fill-[#f59e0b]' : ''} />
-                <span>{bookmarkedTopics.includes(currentTopic.title) ? 'Kaydedildi' : 'Kaydet'}</span>
-              </button>
-            </div>
-
-            {/* Title */}
-            <h2 className="text-2xl font-bold mb-6 leading-snug" style={{ color: themeStyles.titleColor, fontFamily }}>
-              {currentTopic.title}
-            </h2>
-
-            {/* Text Body */}
-            <div 
-              className="leading-relaxed transition-all whitespace-pre-line"
-              style={{ fontFamily, fontSize: `${fontSize}px`, color: themeStyles.text }}
-            >
-              {currentTopic.content}
-            </div>
-
-            {/* Navigation Buttons */}
-            <div className="flex justify-between items-center mt-10 pt-4 border-t gap-4" style={{ borderColor: themeStyles.border }}>
-              <button
-                disabled={selectedTopicIdx === 0}
-                onClick={() => setSelectedTopicIdx(prev => Math.max(0, prev - 1))}
-                className="px-4 py-2.5 rounded-xl border text-xs font-bold disabled:opacity-30 hover:border-[#10b981] transition-all flex items-center gap-1"
-                style={{ borderColor: themeStyles.border }}
-              >
-                ← Önceki Konu
-              </button>
-
-              <button
-                disabled={selectedTopicIdx === selectedUnit.topics.length - 1}
-                onClick={() => setSelectedTopicIdx(prev => Math.min(selectedUnit.topics.length - 1, prev + 1))}
-                className="px-4 py-2.5 rounded-xl bg-[#10b981] text-white text-xs font-bold disabled:opacity-30 hover:bg-[#059669] transition-all flex items-center gap-1 shadow-lg shadow-[#10b981]/20"
-              >
-                <span>Sonraki Konu</span>
-                →
-              </button>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      {/* Quiz Modal */}
-      <AnimatePresence>
-        {showQuizModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-gradient-to-br from-[#0F3523] to-[#0A1A12] border border-[color:var(--bg-surface-light)] rounded-[32px] max-w-lg w-full p-6 relative shadow-2xl text-white"
-            >
-              {!quizFinished ? (
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-xs font-bold text-[#f59e0b] bg-[#f59e0b]/10 border border-[#f59e0b]/20 px-3 py-1 rounded-full">
-                      {selectedUnit.title.split(':')[0]} · Soru {currentQuizIndex + 1} / {unitQuizzes.length}
-                    </span>
-                    <button onClick={() => setShowQuizModal(false)} className="text-gray-400 hover:text-white text-sm font-bold">Kapat</button>
-                  </div>
-
-                  <h3 className="text-lg font-bold mb-5 leading-snug">
-                    {unitQuizzes[currentQuizIndex]?.q}
-                  </h3>
-
-                  <div className="space-y-2.5 mb-5">
-                    {unitQuizzes[currentQuizIndex]?.choices.map((choice, i) => {
-                      const isSelected = selectedAnswer === i;
-                      const isCorrect = i === unitQuizzes[currentQuizIndex].correct;
-
-                      let btnStyle = "border-white/10 bg-[#132A1D]/80 hover:bg-[var(--bg-surface-light)]";
-                      if (selectedAnswer !== null) {
-                        if (isCorrect) btnStyle = "border-green-500 bg-green-900/30 text-green-300 font-bold";
-                        else if (isSelected) btnStyle = "border-red-500 bg-red-900/30 text-red-300";
-                      }
-
-                      return (
-                        <button
-                          key={i}
-                          disabled={selectedAnswer !== null}
-                          onClick={() => handleAnswerSelect(i)}
-                          className={`w-full p-3.5 rounded-2xl text-start text-xs font-semibold border transition-all flex items-center justify-between ${btnStyle}`}
-                        >
-                          <span>{choice}</span>
-                          {selectedAnswer !== null && isCorrect && <CheckCircle2 size={16} className="text-green-400 shrink-0" />}
-                          {selectedAnswer !== null && isSelected && !isCorrect && <XCircle size={16} className="text-red-400 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Explanation box */}
-                  {selectedAnswer !== null && (
-                    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-white/10 text-xs text-gray-300 mb-5">
-                      <span className="font-bold text-[#10b981] block mb-1">Açıklama:</span>
-                      {unitQuizzes[currentQuizIndex]?.explain}
-                    </motion.div>
-                  )}
-
-                  {selectedAnswer !== null && (
-                    <button
-                      onClick={handleNextQuizQuestion}
-                      className="w-full py-3 rounded-2xl bg-[#10b981] hover:bg-[#059669] text-white font-bold text-xs shadow-lg transition-all"
-                    >
-                      {currentQuizIndex < unitQuizzes.length - 1 ? 'Sonraki Soru →' : 'Sonucu Gör'}
-                    </button>
-                  )}
-                </div>
-              ) : (
-                <div className="text-center py-6">
-                  <div className="w-16 h-16 rounded-full bg-[#f59e0b]/20 border border-[#f59e0b] text-[#f59e0b] flex items-center justify-center text-3xl mx-auto mb-4">
-                    🏆
-                  </div>
-                  <h3 className="text-2xl font-bold mb-2">Test Tamamlandı!</h3>
-                  <p className="text-sm text-gray-300 mb-4">
-                    {unitQuizzes.length} sorudan <span className="text-[#10b981] font-bold">{quizScore} doğru</span> cevap verdiniz.
-                  </p>
-
-                  {quizScore >= 3 ? (
-                    <div className="p-4 rounded-2xl bg-[#10b981]/20 border border-[#10b981]/40 text-[#10b981] text-xs font-bold mb-6">
-                      Tebrikler! +50 XP kazandınız 🌟
-                    </div>
-                  ) : (
-                    <div className="p-4 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold mb-6">
-                      Biraz daha oku ve tekrar dene!
-                    </div>
-                  )}
-
-                  <div className="flex gap-3">
-                    <button
-                      onClick={handleStartQuiz}
-                      className="flex-1 py-3 rounded-2xl border border-white/20 text-xs font-bold hover:bg-white/5 transition-all flex items-center justify-center gap-1"
-                    >
-                      <RefreshCw size={14} /> Tekrar Dene
-                    </button>
-                    <button
-                      onClick={() => setShowQuizModal(false)}
-                      className="flex-1 py-3 rounded-2xl bg-[#10b981] text-white text-xs font-bold hover:bg-[#059669] transition-all"
-                    >
-                      Devam Et
-                    </button>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
     </div>
   );
 }

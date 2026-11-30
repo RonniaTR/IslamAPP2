@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Check, Play, ChevronLeft, Star, Clock, Target, Gift } from 'lucide-react';
@@ -19,6 +20,7 @@ const addBadge = (b) => { try { const l = JSON.parse(localStorage.getItem('gc_ba
 
 // ─── Sıralama adımı (tek ekranlık mini oyun) ───
 function OrderStep({ step, theme, color, onDone }) {
+  const tt = useTx();
   const [pool, setPool] = useState(() => {
     const a = step.items.map((text, i) => ({ text, ci: i })).sort(() => Math.random() - 0.5);
     if (a.every((x, i) => x.ci === i) && a.length > 1) [a[0], a[1]] = [a[1], a[0]];
@@ -45,7 +47,7 @@ function OrderStep({ step, theme, color, onDone }) {
     <div>
       <div className="rounded-2xl p-4 mb-4" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
         <p className="text-sm font-black mb-1" style={{ color: theme.textPrimary }}>🔢 {step.title}</p>
-        <p className="text-[10px]" style={{ color: theme.textSecondary }}>Doğru sırayla dokun · {mistakes} hata (1 hata hakkın var)</p>
+        <p className="text-[10px]" style={{ color: theme.textSecondary }}>{tt("Doğru sırayla dokun ·")} {mistakes} {tt("hata (1 hata hakkın var)")}</p>
       </div>
       <div className="flex flex-col gap-2 mb-4">
         {step.items.map((text, i) => (
@@ -72,6 +74,7 @@ function OrderStep({ step, theme, color, onDone }) {
 }
 
 export default function AdventureMode({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [view, setView] = useState('map'); // map | mission | play | victory
   const [chIdx, setChIdx] = useState(0);
   const [progress, setProgress] = useState(loadProg);
@@ -144,9 +147,9 @@ export default function AdventureMode({ theme, onXP, onEvent = () => {} }) {
     return (
       <div className="px-5 w-full max-w-md mx-auto pb-6">
         <div className="text-center mb-5">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em]" style={{ color: gold }}>Mekke → Veda Hutbesi</p>
-          <p className="text-xs mt-1" style={{ color: theme.textSecondary }}>Tarihin içinde yolculuk et. Her durak yeni bir hatıra açar.</p>
-          <p className="text-[10px] mt-1.5 font-bold" style={{ color: theme.gold }}>%{Math.round((progress / ADVENTURE.length) * 100)} tamamlandı · {progress}/{ADVENTURE.length} durak</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.2em]" style={{ color: gold }}>{tt("Mekke → Veda Hutbesi")}</p>
+          <p className="text-xs mt-1" style={{ color: theme.textSecondary }}>{tt("Tarihin içinde yolculuk et. Her durak yeni bir hatıra açar.")}</p>
+          <p className="text-[10px] mt-1.5 font-bold" style={{ color: theme.gold }}>%{Math.round((progress / ADVENTURE.length) * 100)} {tt("tamamlandı ·")} {progress}/{ADVENTURE.length} {tt("durak")}</p>
         </div>
         <div className="relative">
           {/* Parlayan yol */}
@@ -197,12 +200,12 @@ export default function AdventureMode({ theme, onXP, onEvent = () => {} }) {
     return (
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="px-5 w-full max-w-md mx-auto">
         <button onClick={() => setView('map')} className="flex items-center gap-1 text-xs font-bold mb-3" style={{ color: theme.gold }}>
-          <ChevronLeft size={14} /> Harita
+          <ChevronLeft size={14} /> {tt("Harita")}
         </button>
         <div className="rounded-3xl p-6 text-center mb-4 relative overflow-hidden" style={{ background: `linear-gradient(170deg, ${gold}16, ${theme.surface})`, border: `1.5px solid ${gold}45` }}>
           <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full pointer-events-none" style={{ background: `radial-gradient(circle, ${gold}28, transparent 65%)` }} />
           <motion.span animate={{ y: [0, -5, 0] }} transition={{ duration: 2.2, repeat: Infinity }} className="text-6xl block mb-2 relative" style={{ filter: `drop-shadow(0 6px 18px ${gold}80)` }}>{ch.emoji}</motion.span>
-          <p className="text-[10px] font-black uppercase tracking-wider relative" style={{ color: gold }}>Durak {chIdx + 1} / {ADVENTURE.length}</p>
+          <p className="text-[10px] font-black uppercase tracking-wider relative" style={{ color: gold }}>{tt("Durak")} {chIdx + 1} / {ADVENTURE.length}</p>
           <h2 className="text-2xl font-black relative" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{ch.title}</h2>
           <div className="flex justify-center gap-0.5 mt-1 relative">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -230,7 +233,7 @@ export default function AdventureMode({ theme, onXP, onEvent = () => {} }) {
         </div>
         <button onClick={begin} className="w-full py-4 rounded-2xl font-black text-base flex items-center justify-center gap-2 active:scale-95 transition-all"
           style={{ background: `linear-gradient(135deg, ${gold}, #D97706)`, color: '#fff', boxShadow: `0 8px 30px ${gold}40` }}>
-          <Play size={17} fill="#fff" /> Göreve Başla
+          <Play size={17} fill="#fff" /> {tt("Göreve Başla")}
         </button>
       </motion.div>
     );
@@ -249,15 +252,15 @@ export default function AdventureMode({ theme, onXP, onEvent = () => {} }) {
         <h2 className="text-2xl font-black mb-1" style={{ color: passed ? theme.gold : theme.textPrimary }}>
           {journeyDone ? 'Yolculuk Tamamlandı! 👑' : passed ? `${ch.artifactName} Kazanıldı!` : 'Durak Geçilemedi'}
         </h2>
-        {journeyDone && <p className="text-xs font-black mb-1" style={{ color: '#10B981' }}>🏅 "{ADVENTURE_BADGE}" rozeti + 200 bonus XP!</p>}
-        <p className="text-sm mb-1" style={{ color: theme.textSecondary }}>{correct}/{ch.steps.length} doğru {passed && `· +${xp} XP`}</p>
-        {!passed && <p className="text-[10px] mb-3" style={{ color: theme.textSecondary }}>Durağı geçmek için en az %60 gerekli — özeti tekrar oku!</p>}
+        {journeyDone && <p className="text-xs font-black mb-1" style={{ color: '#10B981' }}>🏅 "{ADVENTURE_BADGE}{tt("\" rozeti + 200 bonus XP!")}</p>}
+        <p className="text-sm mb-1" style={{ color: theme.textSecondary }}>{correct}/{ch.steps.length} {tt("doğru")} {passed && `· +${xp} XP`}</p>
+        {!passed && <p className="text-[10px] mb-3" style={{ color: theme.textSecondary }}>{tt("Durağı geçmek için en az %60 gerekli — özeti tekrar oku!")}</p>}
         {passed && !journeyDone && chIdx + 1 < ADVENTURE.length && (
-          <p className="text-[10px] mb-3 font-bold" style={{ color: gold }}>⭐ Yeni durak açıldı: {ADVENTURE[chIdx + 1].emoji} {ADVENTURE[chIdx + 1].title}</p>
+          <p className="text-[10px] mb-3 font-bold" style={{ color: gold }}>{tt("⭐ Yeni durak açıldı:")} {ADVENTURE[chIdx + 1].emoji} {ADVENTURE[chIdx + 1].title}</p>
         )}
         <div className="flex gap-2.5 mt-4">
           <button onClick={() => setView('map')} className="flex-1 py-3 rounded-2xl font-bold text-sm" style={{ background: `${theme.gold}16`, border: `1px solid ${theme.gold}40`, color: theme.gold }}>
-            Haritaya Dön
+            {tt("Haritaya Dön")}
           </button>
           <button onClick={passed && chIdx + 1 < ADVENTURE.length ? () => openMission(chIdx + 1) : begin}
             className="flex-1 py-3 rounded-2xl font-black text-sm" style={{ background: gold, color: '#fff' }}>
@@ -276,7 +279,7 @@ export default function AdventureMode({ theme, onXP, onEvent = () => {} }) {
       <div className="flex items-center justify-between mb-3">
         <span className="text-[10px] font-black px-2.5 py-1 rounded-full" style={{ background: `${gold}18`, color: gold }}>{ch.emoji} {ch.title}</span>
         <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: theme.surface, color: theme.textPrimary }}>{stepIdx + 1}/{ch.steps.length}</span>
-        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} XP</span>
+        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} {tt("XP")}</span>
       </div>
       <div className="h-1.5 rounded-full overflow-hidden mb-5" style={{ background: `${theme.textSecondary}20` }}>
         <motion.div className="h-full rounded-full" animate={{ width: `${(stepIdx / ch.steps.length) * 100}%` }} style={{ background: gold }} />

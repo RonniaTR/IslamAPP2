@@ -366,6 +366,11 @@ export default function DonusTemel() {
                           "{it.tr}"
                         </motion.p>
                       )}
+                      {it.kunye && (
+                        <p className="text-[10px] leading-snug" {...dirProps} style={{ color: p.text, opacity: 0.6, ...dirStyle }}>
+                          {it.kunye}
+                        </p>
+                      )}
 
                       {/* Ana metin */}
                       {it.body && (

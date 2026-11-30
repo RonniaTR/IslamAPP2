@@ -1,4 +1,5 @@
 import EN from './returnPath.en';
+import { ayet, meal, kaynakVeKunye, adres } from './kuran';
 // frontend/src/data/returnPath.js
 // 🕯️ GERİ DÖNÜŞ — KIRK GÜNLÜK MÜFREDAT
 //
@@ -45,13 +46,11 @@ export const RETURN_DAYS = [
       `Bugün senden tek bir şey isteniyor: kalmak. Yarın gelmeyi düşünme, dünü hesaplama. Sadece bugün buradasın — bu yeter.`,
     ],
     source: {
-      text: `De ki: Kendi aleyhine haddi aşmış olan kullarım! Allah'ın rahmetinden ümidinizi kesmeyin. Şüphesiz Allah bütün günahları bağışlar; O çok bağışlayan, çok merhamet edendir.`,
-      ref: `Zümer sûresi, 53`,
+      ayet: adres('39:53'),
     },
     dua: {
-      ar: `رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ`,
-      tr: `Rabbimiz! Biz kendimize yazık ettik. Eğer bizi bağışlamaz ve bize merhamet etmezsen elbette hüsrana uğrayanlardan oluruz.`,
-      ref: `A'râf sûresi, 23 — Hz. Âdem'in duası`,
+      ayet: adres('7:23#2-12'),
+      ek: `Hz. Âdem'in duası`,
     },
     step: {
       title: `Bir cümle söyle`,
@@ -69,8 +68,7 @@ export const RETURN_DAYS = [
       `Bugün bir liste yapma. Sadece yönünü değiştirdiğini kabul et. Liste, yolda ilerledikçe kendiliğinden kısalır.`,
     ],
     source: {
-      text: `Şüphesiz Allah çokça tövbe edenleri sever, temizlenenleri de sever.`,
-      ref: `Bakara sûresi, 222`,
+      ayet: adres('2:222'),
     },
     dua: {
       ar: `أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ`,
@@ -93,13 +91,10 @@ export const RETURN_DAYS = [
       `Peygamber Efendimiz de ashabına din öğretirken hep aynı şeyi söyledi: kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin. Bu, başkalarına olduğu kadar kendine karşı da geçerli bir emirdir.`,
     ],
     source: {
-      text: `Allah hiçbir kimseye gücünün yeteceğinden fazlasını yüklemez.`,
-      ref: `Bakara sûresi, 286`,
+      ayet: adres('2:286'),
     },
     dua: {
-      ar: `رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا`,
-      tr: `Rabbimiz! Unutur veya hata edersek bizi sorumlu tutma.`,
-      ref: `Bakara sûresi, 286`,
+      ayet: adres('2:286#13-19'),
     },
     step: {
       title: `Bir şeyi eksilt`,
@@ -189,8 +184,7 @@ export const RETURN_DAYS = [
       `İkinci hafta namazla başlıyor. Korkma; oraya da tek adımla giriyoruz.`,
     ],
     source: {
-      text: `Andolsun, şükrederseniz elbette size nimetimi artırırım.`,
-      ref: `İbrâhîm sûresi, 7`,
+      ayet: adres('14:7'),
     },
     dua: {
       ar: `الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ`,
@@ -239,13 +233,10 @@ export const RETURN_DAYS = [
       `Bu yüzden "kaç vakit kaçırdım" sorusu yerine "bugün hangi vakti tutabilirim" sorusu daha doğrudur. Namaz geçmişi kurtarmaya değil, bugünü ayakta tutmaya gelir.`,
     ],
     source: {
-      text: `Şüphesiz namaz, hayâsızlıktan ve kötülükten alıkoyar.`,
-      ref: `Ankebût sûresi, 45`,
+      ayet: adres('29:45'),
     },
     dua: {
-      ar: `رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي`,
-      tr: `Rabbim! Beni ve soyumdan gelenleri namazı gereğince kılanlardan eyle.`,
-      ref: `İbrâhîm sûresi, 40`,
+      ayet: adres('14:40#1-6'),
     },
     step: {
       title: `Vakitleri öğren`,
@@ -267,9 +258,7 @@ export const RETURN_DAYS = [
       ref: `Buhârî, İlim 11; Müslim, Cihâd 6`,
     },
     dua: {
-      ar: `رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي`,
-      tr: `Rabbim! Göğsümü genişlet ve işimi kolaylaştır.`,
-      ref: `Tâhâ sûresi, 25-26`,
+      ayet: adres('20:25#2-26#3'),
     },
     step: {
       title: `Bir vakti kıl`,
@@ -287,13 +276,10 @@ export const RETURN_DAYS = [
       `Bugünün ölçüsü şudur: bugünün namazını kılabilen kişi, geçmişin namazını da zamanla toplar. Ama bugünü geçmişin ağırlığıyla ezersen ikisi de olmaz.`,
     ],
     source: {
-      text: `Kim zerre kadar iyilik yaparsa onun karşılığını görür.`,
-      ref: `Zilzâl sûresi, 7`,
+      ayet: adres('99:7'),
     },
     dua: {
-      ar: `رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً`,
-      tr: `Rabbimiz! Bizi doğru yola ilettikten sonra kalplerimizi kaydırma ve katından bize rahmet bağışla.`,
-      ref: `Âl-i İmrân sûresi, 8`,
+      ayet: adres('3:8#1-12'),
     },
     step: {
       title: `Endişeyi ertele`,
@@ -311,13 +297,10 @@ export const RETURN_DAYS = [
       `Ardından tek bir istek gelir: "Bizi doğru yola ilet." Fâtiha'da istenen tek şey budur. Sağlık, rızık, güvenlik değil — yön.`,
     ],
     source: {
-      text: `Yalnız sana kulluk eder, yalnız senden yardım dileriz. Bizi doğru yola ilet.`,
-      ref: `Fâtiha sûresi, 5-6`,
+      ayet: adres('1:5-6'),
     },
     dua: {
-      ar: `اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ`,
-      tr: `Bizi doğru yola ilet.`,
-      ref: `Fâtiha sûresi, 6`,
+      ayet: adres('1:6'),
     },
     step: {
       title: `Mealiyle oku`,
@@ -365,7 +348,7 @@ export const RETURN_DAYS = [
     dua: {
       ar: `أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ`,
       tr: `Kovulmuş şeytandan Allah'a sığınırım.`,
-      ref: `Nahl sûresi, 98`,
+      ref: `İstiâze — Nahl sûresi 98'deki "Allah'a sığın" emrine uyularak okunur`,
     },
     step: {
       title: `Bir rekâtta kal`,
@@ -433,8 +416,7 @@ export const RETURN_DAYS = [
       `Bugünden itibaren Kur'an bu yolun sabit parçası. Ama yine aynı ölçüyle: az ama devamlı.`,
     ],
     source: {
-      text: `Andolsun ki biz Kur'an'ı öğüt alınsın diye kolaylaştırdık. Öğüt alan yok mu?`,
-      ref: `Kamer sûresi, 17`,
+      ayet: adres('54:17'),
     },
     dua: {
       ar: `اللَّهُمَّ اجْعَلِ الْقُرْآنَ رَبِيعَ قَلْبِي وَنُورَ صَدْرِي`,
@@ -461,9 +443,7 @@ export const RETURN_DAYS = [
       ref: `Buhârî, Tefsîr 80; Müslim, Müsâfirîn 244`,
     },
     dua: {
-      ar: `رَبِّ زِدْنِي عِلْمًا`,
-      tr: `Rabbim! İlmimi artır.`,
-      ref: `Tâhâ sûresi, 114`,
+      ayet: adres('20:114#15-17'),
     },
     step: {
       title: `Bir harf öğren`,
@@ -481,13 +461,10 @@ export const RETURN_DAYS = [
       `Ezberinde yoksa bugün ezberlemeye başla. Yedi âyet, bir haftaya sığar.`,
     ],
     source: {
-      text: `Andolsun ki biz sana tekrarlanan yediyi ve büyük Kur'an'ı verdik.`,
-      ref: `Hicr sûresi, 87`,
+      ayet: adres('15:87'),
     },
     dua: {
-      ar: `الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ`,
-      tr: `Hamd, âlemlerin Rabbi olan Allah'a mahsustur.`,
-      ref: `Fâtiha sûresi, 2`,
+      ayet: adres('1:2'),
     },
     step: {
       title: `Fâtiha'yı tekrarla`,
@@ -509,9 +486,7 @@ export const RETURN_DAYS = [
       ref: `Buhârî, Fedâilü'l-Kur'ân 13; Müslim, Müsâfirîn 259`,
     },
     dua: {
-      ar: `قُلْ هُوَ اللَّهُ أَحَدٌ`,
-      tr: `De ki: O Allah birdir.`,
-      ref: `İhlâs sûresi, 1`,
+      ayet: adres('112:1'),
     },
     step: {
       title: `İhlâs'ı ezberle`,
@@ -529,13 +504,11 @@ export const RETURN_DAYS = [
       `Bir sayfayı yüzünden oku, sonra aynı sayfanın mealini oku. Aynı metin iki kez, iki farklı kapıdan girer.`,
     ],
     source: {
-      text: `Bu, âyetlerini iyice düşünsünler diye sana indirdiğimiz mübarek bir kitaptır.`,
-      ref: `Sâd sûresi, 29`,
+      ayet: adres('38:29'),
     },
     dua: {
-      ar: `رَبِّ فَهِّمْنِي فِي الدِّينِ`,
-      tr: `Rabbim! Beni dinde anlayış sahibi kıl.`,
-      ref: `Buhârî, İlim 17 hadisinden esinle`,
+      ayet: adres('18:10#7-16'),
+      ek: `Ashâb-ı Kehf'in duası`,
     },
     step: {
       title: `Bir sayfa, iki kez`,
@@ -553,8 +526,7 @@ export const RETURN_DAYS = [
       `Geri dönen için zikir en erişilebilir ibadettir; çünkü ne bilgi ister ne hazırlık. Sadece dil ve niyet.`,
     ],
     source: {
-      text: `Bilesiniz ki kalpler ancak Allah'ı anmakla huzur bulur.`,
-      ref: `Ra'd sûresi, 28`,
+      ayet: adres('13:28'),
     },
     dua: {
       ar: `لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ`,
@@ -601,8 +573,7 @@ export const RETURN_DAYS = [
       `Peygamber Efendimiz günde yetmiş defadan fazla istiğfar ettiğini söyler. Hatası olmayan biri bunu yapıyorsa, istiğfar bir ceza değil bir hâl demektir.`,
     ],
     source: {
-      text: `Rabbinizden bağışlanma dileyin; O çok bağışlayandır. Size gökten bol yağmur göndersin, mallarınızı ve çocuklarınızı çoğaltsın, sizin için bahçeler ve ırmaklar var etsin.`,
-      ref: `Nûh sûresi, 10-12`,
+      ayet: adres('71:10-12'),
     },
     dua: {
       ar: `رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ`,
@@ -625,8 +596,7 @@ export const RETURN_DAYS = [
       `Söylemesi kısadır: "Allâhümme salli alâ Muhammed." Zor günlerde dilin en kolay tutunduğu cümledir.`,
     ],
     source: {
-      text: `Şüphesiz Allah ve melekleri Peygamber'e salât eder. Ey iman edenler! Siz de ona salât edin ve tam bir teslimiyetle selam verin.`,
-      ref: `Ahzâb sûresi, 56`,
+      ayet: adres('33:56'),
     },
     dua: {
       ar: `اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ`,
@@ -675,8 +645,7 @@ export const RETURN_DAYS = [
       `Bugünden itibaren ölçüyü kaç rekât kıldığında değil, kıldıktan sonra nasıl davrandığında ara.`,
     ],
     source: {
-      text: `Kitaptan sana vahyedileni oku ve namazı kıl. Şüphesiz namaz, hayâsızlıktan ve kötülükten alıkoyar.`,
-      ref: `Ankebût sûresi, 45`,
+      ayet: adres('29:45'),
     },
     dua: {
       ar: `اللَّهُمَّ طَهِّرْ قَلْبِي مِنَ النِّفَاقِ وَعَمَلِي مِنَ الرِّيَاءِ`,
@@ -723,13 +692,10 @@ export const RETURN_DAYS = [
       `Uzak kalan biri için anne babaya dönmek çoğu zaman Allah'a dönmenin en somut hâlidir. Hayattalarsa bir telefon, değillerse bir dua yeter.`,
     ],
     source: {
-      text: `Rabbin, yalnız kendisine kulluk etmenizi ve anne babaya iyilik etmenizi emretti. Onlardan biri veya ikisi senin yanında yaşlanırsa onlara "öf" bile deme.`,
-      ref: `İsrâ sûresi, 23`,
+      ayet: adres('17:23'),
     },
     dua: {
-      ar: `رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا`,
-      tr: `Rabbim! Onlar beni küçükken nasıl yetiştirdilerse sen de onlara öyle merhamet et.`,
-      ref: `İsrâ sûresi, 24`,
+      ayet: adres('17:24#8-12'),
     },
     step: {
       title: `Ara ya da dua et`,
@@ -771,8 +737,7 @@ export const RETURN_DAYS = [
       `Bu, korkutmak için değil; duanın yolunu açmak için söylenmiş bir sözdür. Kazancına bakmak, ibadetin bir parçasıdır.`,
     ],
     source: {
-      text: `Ey insanlar! Yeryüzündeki helal ve temiz şeylerden yiyin.`,
-      ref: `Bakara sûresi, 168`,
+      ayet: adres('2:168'),
     },
     dua: {
       ar: `اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ`,
@@ -819,8 +784,7 @@ export const RETURN_DAYS = [
       `Affetmek unutmak değildir; hesabı Allah'a bırakmaktır. Bu ikisi karıştırıldığı için affetmek imkânsız görünür.`,
     ],
     source: {
-      text: `Bağışlasınlar, hoş görsünler. Allah'ın sizi bağışlamasını sevmez misiniz?`,
-      ref: `Nûr sûresi, 22`,
+      ayet: adres('24:22'),
     },
     dua: {
       ar: `اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي`,
@@ -847,9 +811,8 @@ export const RETURN_DAYS = [
       ref: `Tirmizî, Birr 36`,
     },
     dua: {
-      ar: `اللَّهُمَّ اجْعَلْنِي مِنَ الْمُنْفِقِينَ فِي سَبِيلِكَ`,
-      tr: `Allahım! Beni yolunda infak edenlerden eyle.`,
-      ref: `Bakara 262 anlamınca`,
+      ayet: adres('2:127#8-14'),
+      ek: `Hz. İbrâhîm ile Hz. İsmâil'in duası`,
     },
     step: {
       title: `Bir sadaka`,
@@ -893,8 +856,7 @@ export const RETURN_DAYS = [
       `İki rekât yeter. Uykudan bir saat çalmak gerekmez; yatmadan önce iki rekât kılmak da bir başlangıçtır.`,
     ],
     source: {
-      text: `Gecenin bir kısmında da uyanıp sana mahsus fazladan bir ibadet olarak namaz kıl.`,
-      ref: `İsrâ sûresi, 79`,
+      ayet: adres('17:79'),
     },
     dua: {
       ar: `اللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ نُورُ السَّمَاوَاتِ وَالْأَرْضِ`,
@@ -917,8 +879,7 @@ export const RETURN_DAYS = [
       `Haftada bir gün, yolun tazelendiği gündür. Diğer altı gün zayıf geçse bile cuma bir düğüm atar.`,
     ],
     source: {
-      text: `Cuma günü namaza çağrıldığınızda Allah'ı anmaya koşun ve alışverişi bırakın.`,
-      ref: `Cum'a sûresi, 9`,
+      ayet: adres('62:9'),
     },
     dua: {
       ar: `اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ`,
@@ -941,13 +902,11 @@ export const RETURN_DAYS = [
       `Bir kişi yeter. Ne yaptığını bilen, sormasa bile varlığıyla hatırlatan tek bir kişi.`,
     ],
     source: {
-      text: `Sabah akşam Rablerinin rızasını dileyerek O'na dua edenlerle birlikte sabret.`,
-      ref: `Kehf sûresi, 28`,
+      ayet: adres('18:28'),
     },
     dua: {
-      ar: `اللَّهُمَّ ارْزُقْنِي صُحْبَةَ الصَّالِحِينَ`,
-      tr: `Allahım! Bana sâlihlerin arkadaşlığını nasip et.`,
-      ref: `Kehf 28 anlamınca`,
+      ayet: adres('26:83'),
+      ek: `Hz. İbrâhîm'in duası`,
     },
     step: {
       title: `Birine söyle`,
@@ -965,8 +924,7 @@ export const RETURN_DAYS = [
       `Cevapların uzun olmasın. Yerleşen şeyi koru, zorlananı zorlama, ekleyeceğin tek olsun.`,
     ],
     source: {
-      text: `İşinde kararlı olduğunda artık Allah'a güvenip dayan.`,
-      ref: `Âl-i İmrân sûresi, 159`,
+      ayet: adres('3:159'),
     },
     dua: {
       ar: `اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ`,
@@ -989,8 +947,7 @@ export const RETURN_DAYS = [
       `Bir şeyi hatırla: kapı hâlâ açık. Yarın gelmezsen de, bir ay sonra gelirsen de aynı yerde duruyor. Nur Yolu seni bekliyor — bu sefer normal moda, kendi hızınla geçebilirsin.`,
     ],
     source: {
-      text: `Bizim uğrumuzda gayret gösterenlere yollarımızı elbette gösteririz.`,
-      ref: `Ankebût sûresi, 69`,
+      ayet: adres('29:69'),
     },
     dua: {
       ar: `يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ`,
@@ -1013,22 +970,36 @@ export const RETURN_DAYS = [
 const OVERLAYS = { en: EN };
 
 /**
+ * Kur'an alıntısı olan kaynak ve dualar adresle tutulur ({ ayet: '2:286', ek }); metin, meal ve
+ * künye burada resmî veriden doldurulur (data/kuran). Meal Türkçede Rowad, İngilizcede Rowwad'dır.
+ */
+function kuranCoz(o, lang) {
+  if (!o || !o.ayet) return o;
+  const dil = lang === 'tr' ? 'tr' : 'en';
+  const m = meal(o.ayet, dil);
+  return { ...o, ar: ayet(o.ayet), text: m, tr: m, ref: kaynakVeKunye(o.ayet, dil, o.ek) };
+}
+
+/**
  * Bir günün içeriğini istenen dilde döndürür.
  * Arapça dua metni (dua.ar) dile bağlı değildir; her zaman Türkçe kayıttan
  * gelir. Arapça arayüzde henüz overlay yok — İngilizce'ye düşer.
  */
 function localize(base, lang) {
-  if (!base || !lang || lang === 'tr') return base;
+  if (!base) return base;
+  if (!lang || lang === 'tr') return { ...base, source: kuranCoz(base.source, 'tr'), dua: kuranCoz(base.dua, 'tr') };
   const ov = (OVERLAYS[lang] || OVERLAYS.en || {})[base.day];
-  if (!ov) return base;
+  const src = ov && ov.source ? { ...base.source, ...ov.source } : base.source;
+  const dua = ov && ov.dua ? { ...base.dua, ...ov.dua, ar: base.dua.ar } : base.dua;
+  if (!ov) return { ...base, source: kuranCoz(src, lang), dua: kuranCoz(dua, lang) };
   return {
     ...base,
     title: ov.title || base.title,
     lead: ov.lead || base.lead,
     reading: Array.isArray(ov.reading) && ov.reading.length ? ov.reading : base.reading,
-    source: ov.source ? { ...base.source, ...ov.source } : base.source,
-    // Arapça metin korunur, meal ve kaynak çevrilir
-    dua: ov.dua ? { ...base.dua, ...ov.dua, ar: base.dua.ar } : base.dua,
+    // Kur'an alıntısında meal ve künye adresten gelir; overlay yalnız "ek" notunu çevirir
+    source: kuranCoz(src, lang),
+    dua: kuranCoz(dua, lang),
     step: ov.step ? { ...base.step, ...ov.step } : base.step,
     question: ov.question || base.question,
   };

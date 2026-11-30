@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -27,6 +28,7 @@ const ALTIN = '#D8B76A';
 const IKON = { namaz: Clock, ilim: BookOpen, salavat: HeartHandshake, aksam: Moon };
 
 export function TurListesi({ tercih, setTercih, saatler = false, acik = true }) {
+  const tt = useTx();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {sirali().map((tur, i) => {
@@ -39,7 +41,7 @@ export function TurListesi({ tercih, setTercih, saatler = false, acik = true }) 
               <Ikon size={18} color={on ? ALTIN : 'rgba(244,239,227,0.5)'} aria-hidden />
             </span>
             <span style={{ flex: 1, minWidth: 0 }}>
-              <span style={{ display: 'block', fontWeight: 700, fontSize: 14.5, color: '#F4EFE3' }}>{tur.ad}{i === 0 && <span style={{ marginInlineStart: 8, fontSize: 10.5, color: ALTIN, letterSpacing: 1 }}>ÖNERİLEN</span>}</span>
+              <span style={{ display: 'block', fontWeight: 700, fontSize: 14.5, color: '#F4EFE3' }}>{tur.ad}{i === 0 && <span style={{ marginInlineStart: 8, fontSize: 10.5, color: ALTIN, letterSpacing: 1 }}>{tt("ÖNERİLEN")}</span>}</span>
               <span style={{ display: 'block', fontSize: 12, color: 'rgba(244,239,227,0.68)' }}>{tur.alt}</span>
             </span>
             {saatler && tur.saat && on && acik && (
@@ -59,6 +61,7 @@ export function TurListesi({ tercih, setTercih, saatler = false, acik = true }) 
 }
 
 export default function BildirimIzni({ sadeceCanli = false }) {
+  const tt = useTx();
   const navigate = useNavigate();
   const [goster, setGoster] = useState(false);
   const [tercih, setTercih] = useState(tercihOku);
@@ -138,11 +141,11 @@ export default function BildirimIzni({ sadeceCanli = false }) {
           <motion.div key="perde" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={sonra}
             style={{ position: 'fixed', inset: 0, zIndex: 2400, background: 'rgba(3,10,7,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-            <motion.div data-testid="bildirim-izni" role="dialog" aria-modal="true" aria-label="Bildirim izni"
+            <motion.div data-testid="bildirim-izni" role="dialog" aria-modal="true" aria-label={tt("Bildirim izni")}
               onClick={(e) => e.stopPropagation()}
               initial={{ y: 420 }} animate={{ y: 0 }} exit={{ y: 420 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}
               style={{ width: '100%', maxWidth: 480, background: 'linear-gradient(180deg, #0E3B2C 0%, #08241B 100%)', color: '#F4EFE3', borderRadius: '30px 30px 0 0', padding: '20px 18px calc(env(safe-area-inset-bottom, 0px) + 18px)', borderTop: `1.5px solid ${ALTIN}`, position: 'relative' }}>
-              <button type="button" onClick={sonra} aria-label="Kapat"
+              <button type="button" onClick={sonra} aria-label={tt("Kapat")}
                 style={{ position: 'absolute', top: 16, right: 16, width: 34, height: 34, borderRadius: 17, border: '1px solid rgba(244,239,227,0.2)', background: 'rgba(255,255,255,0.06)', color: '#F4EFE3', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
                 <X size={16} />
               </button>
@@ -153,23 +156,23 @@ export default function BildirimIzni({ sadeceCanli = false }) {
                 </motion.span>
               </div>
               <h2 style={{ margin: '4px 0 4px', textAlign: 'center', fontFamily: '"Fraunces", serif', fontSize: 21, fontWeight: 800, color: '#F4EFE3' }}>
-                Hâline Göre Âyet ve Vakit Hatırlatması
+                {tt("Hâline Göre Âyet ve Vakit Hatırlatması")}
               </h2>
               <p style={{ margin: '0 0 12px', textAlign: 'center', fontSize: 13, color: 'rgba(244,239,227,0.75)', lineHeight: 1.5 }}>
-                Sana düşünceni sorup uygun Kur&apos;an âyeti çıkaran ve namaz vaktini hatırlatan temalı bildirimleri açmak ister misin?
+                {tt("Sana düşünceni sorup uygun Kur'an âyeti çıkaran ve namaz vaktini hatırlatan temalı bildirimleri açmak ister misin?")}
               </p>
               <TurListesi tercih={tercih} setTercih={setTercih} />
               <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
                 <button type="button" onClick={sonra} style={{ flex: 1, minHeight: 48, borderRadius: 24, border: '1px solid rgba(244,239,227,0.25)', background: 'transparent', color: '#F4EFE3', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}>
-                  Şimdi değil
+                  {tt("Şimdi değil")}
                 </button>
                 <button type="button" data-testid="bildirim-izin-ver" onClick={ver} style={{ flex: 1.4, minHeight: 48, borderRadius: 24, border: 'none', background: ALTIN, color: '#1A1A1A', fontWeight: 800, fontSize: 14.5, cursor: 'pointer' }}>
-                  İzin ver ve aç
+                  {tt("İzin ver ve aç")}
                 </button>
               </div>
               <button type="button" data-testid="bildirim-tamamen-kapat" onClick={tamamenKapat}
                 style={{ width: '100%', marginTop: 10, padding: '8px', borderRadius: 14, border: 'none', background: 'transparent', color: 'rgba(244,239,227,0.65)', fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' }}>
-                <BellOff size={14} /> Bildirimleri tamamen kapat (bir daha sorma)
+                <BellOff size={14} /> {tt("Bildirimleri tamamen kapat (bir daha sorma)")}
               </button>
             </motion.div>
           </motion.div>
@@ -211,7 +214,7 @@ export default function BildirimIzni({ sadeceCanli = false }) {
               <button
                 type="button"
                 onClick={canliKapat}
-                aria-label="Bildirimi kapat"
+                aria-label={tt("Bildirimi kapat")}
                 style={{
                   position: 'absolute',
                   top: 14,
@@ -240,7 +243,7 @@ export default function BildirimIzni({ sadeceCanli = false }) {
                     <Clock size={28} color={ALTIN} />
                   </motion.div>
                   <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 2, color: ALTIN, textTransform: 'uppercase' }}>
-                    VAKİT HATIRLATMASI
+                    {tt("VAKİT HATIRLATMASI")}
                   </span>
                   <h3 style={{ margin: '6px 0 8px', fontFamily: '"Fraunces", Georgia, serif', fontSize: 23, fontWeight: 800, color: '#F5EFE2' }}>
                     {canli.vakitAd || 'Namaz Vakti Yaklaşıyor'} 🕌
@@ -252,7 +255,7 @@ export default function BildirimIzni({ sadeceCanli = false }) {
                     type="button"
                     onClick={canliKapat}
                     style={{ width: '100%', minHeight: 46, borderRadius: 23, border: 'none', background: ALTIN, color: '#14261C', fontWeight: 800, fontSize: 14.5, cursor: 'pointer' }}>
-                    Huzurla Kapat
+                    {tt("Huzurla Kapat")}
                   </button>
                 </div>
               ) : !ayet ? (
@@ -267,15 +270,15 @@ export default function BildirimIzni({ sadeceCanli = false }) {
                     </motion.span>
                     <div>
                       <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.6, color: ALTIN, textTransform: 'uppercase' }}>
-                        KALBİNİN SESİ · HÂL BİLDİRİMİ
+                        {tt("KALBİNİN SESİ · HÂL BİLDİRİMİ")}
                       </span>
                       <h3 style={{ margin: '2px 0 0', fontFamily: '"Fraunces", Georgia, serif', fontSize: 20, fontWeight: 800, color: '#F5EFE2' }}>
-                        Şu an kalbinden ne geçiyor?
+                        {tt("Şu an kalbinden ne geçiyor?")}
                       </h3>
                     </div>
                   </div>
                   <p style={{ margin: '0 0 14px', fontSize: 13.5, color: 'rgba(245,239,226,0.8)', lineHeight: 1.5 }}>
-                    Günün nasıl geçiyor? İçindeki hâli seç; sana özel bir Kur&apos;an âyeti ve teselli mesajı açılsın:
+                    {tt("Günün nasıl geçiyor? İçindeki hâli seç; sana özel bir Kur'an âyeti ve teselli mesajı açılsın:")}
                   </p>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     {HAL_DUGMELER.map((h, i) => (
@@ -316,7 +319,7 @@ export default function BildirimIzni({ sadeceCanli = false }) {
                   transition={{ duration: 0.3 }}>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 12px', borderRadius: 999, background: 'rgba(13, 92, 47, 0.12)', border: '1px solid rgba(13, 92, 47, 0.3)', color: '#0D5C2F', fontSize: 11, fontWeight: 800, marginBottom: 12 }}>
                     <span>{secilenHal?.emoji || '✨'}</span>
-                    <span>{secilenHal?.title} diyen kalbine bir âyet</span>
+                    <span>{secilenHal?.title} {tt("diyen kalbine bir âyet")}</span>
                   </div>
                   <div style={{ padding: '16px 16px', borderRadius: 20, background: '#FFFDF9', border: '1.5px solid rgba(212, 175, 55, 0.55)', boxShadow: '0 8px 22px rgba(0,0,0,0.06)', marginBottom: 12 }}>
                     <p style={{ margin: 0, fontFamily: 'var(--font-okuma)', fontSize: 16.5, lineHeight: 1.75, fontWeight: 600, color: '#17261F' }}>
@@ -336,13 +339,13 @@ export default function BildirimIzni({ sadeceCanli = false }) {
                         navigate(`/ayet-tablosu?s=${s}&a=${a}`);
                       }}
                       style={{ flex: 1, minHeight: 44, borderRadius: 22, border: '1.5px solid #0D5C2F', background: 'transparent', color: '#0D5C2F', fontWeight: 800, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' }}>
-                      Âyet Tablosu <ArrowRight size={14} />
+                      {tt("Âyet Tablosu")} <ArrowRight size={14} />
                     </button>
                     <button
                       type="button"
                       onClick={canliKapat}
                       style={{ flex: 1, minHeight: 44, borderRadius: 22, border: 'none', background: '#0D5C2F', color: '#FFFDF7', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
-                      Tamam
+                      {tt("Tamam")}
                     </button>
                   </div>
                 </motion.div>
@@ -354,13 +357,13 @@ export default function BildirimIzni({ sadeceCanli = false }) {
                   type="button"
                   onClick={tamamenKapat}
                   style={{ border: 'none', background: 'transparent', color: ayet ? '#5C4A2F' : 'rgba(245,239,226,0.65)', fontSize: 11.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5, cursor: 'pointer', padding: 0 }}>
-                  <BellOff size={13} /> Bildirimleri tamamen kapat
+                  <BellOff size={13} /> {tt("Bildirimleri tamamen kapat")}
                 </button>
                 <button
                   type="button"
                   onClick={() => { canliKapat(); navigate('/bildirimler'); }}
                   style={{ border: 'none', background: 'transparent', color: ayet ? '#0D5C2F' : ALTIN, fontSize: 11.5, fontWeight: 800, cursor: 'pointer', padding: 0 }}>
-                  Ayarlar
+                  {tt("Ayarlar")}
                 </button>
               </div>
             </motion.div>

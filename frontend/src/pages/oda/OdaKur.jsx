@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Trash2, ArrowRight, Sparkles } from 'lucide-react';
@@ -66,6 +67,7 @@ const lbl = {
 };
 
 export default function OdaKur({ onOpen }) {
+  const tt = useTx();
   const [benim, setBenim] = useState(myName());
   const [onun, setOnun] = useState(() => {
     try {
@@ -141,7 +143,7 @@ export default function OdaKur({ onOpen }) {
       <div style={{ textAlign: 'center', padding: '8px 4px 2px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
           <Sakayik size={38} glow pulse />
-          <span style={{ fontSize: 11, letterSpacing: 3.5, color: '#F7A8B8', fontWeight: 700 }}>DÜŞ BAHÇESİ · ŞAKAYIK</span>
+          <span style={{ fontSize: 11, letterSpacing: 3.5, color: '#F7A8B8', fontWeight: 700 }}>{tt("DÜŞ BAHÇESİ · ŞAKAYIK")}</span>
         </div>
         <h1
           style={{
@@ -152,19 +154,19 @@ export default function OdaKur({ onOpen }) {
             lineHeight: 1.12,
           }}
         >
-          Uzakta ama aynı gecede
+          {tt("Uzakta ama aynı gecede")}
         </h1>
         <p style={{ margin: 0, color: '#BDB6D8', fontSize: 14, lineHeight: 1.5, maxWidth: 460 }}>
-          Mikrofonla sesli sohbet, birlikte YouTube, kendi videolarınız ya da ekran paylaşımı. Görüntü ve ses doğrudan ikinizin arasında akar.
+          {tt("Mikrofonla sesli sohbet, birlikte YouTube, kendi videolarınız ya da ekran paylaşımı. Görüntü ve ses doğrudan ikinizin arasında akar.")}
         </p>
       </div>
 
       <div style={{ ...glass, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <p style={{ margin: 0, fontWeight: 700, color: '#FFE9B8', fontSize: 16, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Sparkles size={16} color="#F7A8B8" /> Yeni Oda Kur
+            <Sparkles size={16} color="#F7A8B8" /> {tt("Yeni Oda Kur")}
           </p>
-          <span style={{ fontSize: 12, color: '#F7A8B8' }}>Şakayık Bahçesi 🌸</span>
+          <span style={{ fontSize: 12, color: '#F7A8B8' }}>{tt("Şakayık Bahçesi 🌸")}</span>
         </div>
 
         <div
@@ -175,42 +177,42 @@ export default function OdaKur({ onOpen }) {
           }}
         >
           <label style={lbl}>
-            Senin adın
+            {tt("Senin adın")}
             <input
               value={benim}
               onChange={(e) => {
                 setBenim(e.target.value.slice(0, 24));
                 if (err) setErr('');
               }}
-              placeholder="Adın"
+              placeholder={tt("Adın")}
               autoComplete="given-name"
               style={field}
             />
           </label>
           <label style={lbl}>
-            Onun adı
+            {tt("Onun adı")}
             <input
               value={onun}
               onChange={(e) => setOnun(e.target.value.slice(0, 24))}
-              placeholder="Melike"
+              placeholder={tt("Onun adı")}
               style={field}
             />
           </label>
         </div>
 
         <label style={lbl}>
-          Bizim cümlemiz (isteğe bağlı)
+          {tt("Bizim cümlemiz (isteğe bağlı)")}
           <input
             value={cumle}
             onChange={(e) => setCumle(e.target.value.slice(0, 120))}
-            placeholder="Şakayıklar açarken aynı gökyüzünün altındayız…"
+            placeholder={tt("Şakayıklar açarken aynı gökyüzünün altındayız…")}
             style={field}
           />
         </label>
 
         <details style={{ color: '#BDB6D8', borderRadius: 14, background: 'rgba(255,255,255,0.03)', padding: '6px 12px' }}>
           <summary style={{ cursor: 'pointer', fontSize: 13.5, padding: '4px 0', color: '#E9E2FF', fontWeight: 600 }}>
-            Şiir köşesi {siirler.length ? `(${siirler.length})` : '(isteğe bağlı)'}
+            {tt("Şiir köşesi")} {siirler.length ? `(${siirler.length})` : '(isteğe bağlı)'}
           </summary>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8, paddingBottom: 4 }}>
             {siirler.map((s, i) => (
@@ -231,7 +233,7 @@ export default function OdaKur({ onOpen }) {
                 <button
                   type="button"
                   onClick={() => setSiirler(siirler.filter((_, k) => k !== i))}
-                  aria-label="Şiiri çıkar"
+                  aria-label={tt("Şiiri çıkar")}
                   style={{ color: '#F7A8B8', background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }}
                 >
                   ×
@@ -241,18 +243,18 @@ export default function OdaKur({ onOpen }) {
             <input
               value={yeni.baslik}
               onChange={(e) => setYeni({ ...yeni, baslik: e.target.value.slice(0, 60) })}
-              placeholder="Şiir başlığı"
+              placeholder={tt("Şiir başlığı")}
               style={field}
             />
             <textarea
               value={yeni.metin}
               onChange={(e) => setYeni({ ...yeni, metin: e.target.value.slice(0, 3000) })}
               rows={3}
-              placeholder="Şiirin…"
+              placeholder={tt("Şiirin…")}
               style={{ ...field, resize: 'vertical', lineHeight: 1.5 }}
             />
             <button type="button" onClick={addSiir} style={ghostBtn}>
-              + Şiiri ekle
+              {tt("+ Şiiri ekle")}
             </button>
           </div>
         </details>
@@ -277,13 +279,13 @@ export default function OdaKur({ onOpen }) {
             gap: 8,
           }}
         >
-          <Sakayik size={24} glow={false} /> Odayı Kur ve Bahçeye Geç
+          <Sakayik size={24} glow={false} /> {tt("Odayı Kur ve Bahçeye Geç")}
         </button>
       </div>
 
       {list.length > 0 && (
         <div style={{ ...glass, display: 'flex', flexDirection: 'column', gap: 8, padding: 16 }}>
-          <p style={{ margin: 0, fontWeight: 700, color: '#FFE9B8', fontSize: 14 }}>Önceki Odaların</p>
+          <p style={{ margin: 0, fontWeight: 700, color: '#FFE9B8', fontSize: 14 }}>{tt("Önceki Odaların")}</p>
           {list.map(([code, r]) => (
             <div key={code} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <button
@@ -305,7 +307,7 @@ export default function OdaKur({ onOpen }) {
               <button
                 type="button"
                 onClick={() => sil(code)}
-                aria-label="Odayı sil"
+                aria-label={tt("Odayı sil")}
                 style={{
                   ...ghostBtn,
                   width: 42,

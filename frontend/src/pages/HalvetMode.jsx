@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +11,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 // Sadece bir Zikir/Odaklanma dairesi bulunur.
 
 export default function HalvetMode() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [ambientEngine, setAmbientEngine] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -34,13 +36,15 @@ export default function HalvetMode() {
       }
       
       // ambient.js'i dinamik yükleyelim
-      const ambient = await import('../services/ambient');
+      // ambient.js varsayılan bir nesne dışa aktarır (play değil: setTrack + start)
+      const ambient = (await import('../services/ambient')).default;
       engine = ambient;
       setAmbientEngine(ambient);
       didInit = true;
-      
-      // "gece" neyi veya "serenity" başlat
-      ambient.play('gece');
+
+      // "gece" neyi başlat
+      ambient.setTrack('gece');
+      ambient.start();
       setIsPlaying(true);
     };
 
@@ -88,8 +92,8 @@ export default function HalvetMode() {
       <motion.div 
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 2 }}
         className="text-center absolute top-24">
-        <h1 className="text-2xl font-serif text-[color:var(--gold)] tracking-[0.2em] font-light">HALVET</h1>
-        <p className="text-[#666] text-[11px] uppercase tracking-[0.3em] mt-2">Dijital Arınma</p>
+        <h1 className="text-2xl font-serif text-[color:var(--gold)] tracking-[0.2em] font-light">{tt("HALVET")}</h1>
+        <p className="text-[#666] text-[11px] uppercase tracking-[0.3em] mt-2">{tt("Dijital Arınma")}</p>
       </motion.div>
 
       {/* Odak Çemberi */}
@@ -114,7 +118,7 @@ export default function HalvetMode() {
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 2, delay: 1 }}
         className="absolute bottom-16 text-center w-full px-10">
         <p className="text-[#444] text-[13px] font-serif tracking-wide leading-relaxed">
-          "Kalpler ancak Allah'ı anmakla mutmain olur."
+          {tt("“Bilesiniz ki, kalpler ancak Allah'ı zikretmekle huzur bulur.” (Ra'd 28)")}
         </p>
       </motion.div>
     </div>

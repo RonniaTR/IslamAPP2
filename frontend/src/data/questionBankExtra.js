@@ -2,6 +2,7 @@
 // EK SORU PAKETİ — yeni kategoriler: Esmaül Hüsna, Dualar, Peygamberler,
 // İlmihal, Çocuk. questionBank.js tarafından ana bankaya birleştirilir.
 // Format: { cat, d(ifficulty), q(uestion), o(ptions), a(nswer index), exp(lanation) }
+import { meal, kaynak } from './kuran';
 
 export const EXTRA_QUESTIONS = [
   // ─── DUALAR & ZİKİRLER ───
@@ -15,7 +16,7 @@ export const EXTRA_QUESTIONS = [
   { cat: 'Dualar', d: 'medium', q: "'La ilahe illallah' sözüne ne ad verilir?", o: ['Kelime-i Tevhid', 'Kelime-i Şehadet', 'Besmele', 'Salavat'], a: 0, exp: "'Allah'tan başka ilah yoktur' anlamındaki bu söz Kelime-i Tevhid'dir." },
   { cat: 'Dualar', d: 'medium', q: 'Kunut duaları hangi namazda okunur?', o: ['Vitir namazında', 'Sabah namazında', 'Cuma namazında', 'Teravih namazında'], a: 0, exp: 'Hanefi mezhebinde kunut duaları vitir namazının üçüncü rekatında okunur.' },
   { cat: 'Dualar', d: 'medium', q: "'İnna lillahi ve inna ileyhi raciun' ne zaman söylenir?", o: ['Bir musibet veya vefat haberi duyulunca', 'Yemekten sonra', 'Yolculuğa çıkarken', 'Sabah kalkınca'], a: 0, exp: "'Biz Allah'a aitiz ve O'na döneceğiz' anlamındaki bu ayet musibet anında söylenir (Bakara 156)." },
-  { cat: 'Dualar', d: 'medium', q: "'Rabbena atina' duasında ne istenir?", o: ['Dünyada ve ahirette iyilik', 'Sadece zenginlik', 'Sadece sağlık', 'Uzun ömür'], a: 0, exp: "'Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver' (Bakara 201).", },
+  { cat: 'Dualar', d: 'medium', q: "'Rabbena atina' duasında ne istenir?", o: ['Dünyada ve ahirette iyilik', 'Sadece zenginlik', 'Sadece sağlık', 'Uzun ömür'], a: 0, exp: `"${meal('2:201')}" (${kaynak('2:201')}; meal: Rowad)`, },
   { cat: 'Dualar', d: 'easy', q: 'Peygamberimize salat ve selam getirmeye ne denir?', o: ['Salavat', 'Tekbir', 'Tehlil', 'Tesbih'], a: 0, exp: "'Allahümme salli ala Muhammed' gibi ifadelerle salavat getirilir." },
   { cat: 'Dualar', d: 'hard', q: 'Namazlardan sonra 33 kez tekrarlanan üç zikir hangileridir?', o: ['Sübhanallah, Elhamdülillah, Allahu Ekber', 'Besmele, Salavat, İstiğfar', 'Tekbir, Tehlil, Tahmid', 'Fatiha, İhlas, Felak'], a: 0, exp: 'Tesbihatta 33 Sübhanallah, 33 Elhamdülillah, 33 Allahu Ekber söylenir (Müslim).' },
   { cat: 'Dualar', d: 'medium', q: "'Hasbünallahü ve ni'mel vekil' ne anlama gelir?", o: ['Allah bize yeter, O ne güzel vekildir', 'Allah affetsin', 'Allah kabul etsin', 'Allah korusun'], a: 0, exp: 'Bu ayet zorluk anında Allah\'a güveni ifade eder (Al-i İmran 173).' },
@@ -47,7 +48,7 @@ export const EXTRA_QUESTIONS = [
   { cat: 'İlmihal', d: 'medium', q: 'Vitir namazı kaç rekattır?', o: ['3', '2', '4', '1'], a: 0, exp: 'Hanefi mezhebinde vitir namazı 3 rekattır, yatsıdan sonra kılınır.' },
   { cat: 'İlmihal', d: 'medium', q: 'Sehiv secdesi neden yapılır?', o: ['Namazda yanılma/unutma olduğunda', 'Şükür için', 'Kur\'an okurken', 'Dua ederken'], a: 0, exp: 'Namazın vaciplerinden biri unutulursa sehiv (yanılma) secdesi yapılır.' },
   { cat: 'İlmihal', d: 'medium', q: 'Zekat, malın ne kadarı olarak verilir?', o: ['Kırkta biri (%2,5)', 'Onda biri (%10)', 'Yüzde biri (%1)', 'Beşte biri (%20)'], a: 0, exp: 'Nisap miktarına ulaşan malın kırkta biri (%2,5) zekat olarak verilir.' },
-  { cat: 'İlmihal', d: 'medium', q: 'Orucun farz kılındığı ayet hangi surededir?', o: ['Bakara Suresi', 'Fatiha Suresi', 'Yasin Suresi', 'Mülk Suresi'], a: 0, exp: "'Ey iman edenler! Oruç sizden öncekilere farz kılındığı gibi size de farz kılındı' (Bakara 183)." },
+  { cat: 'İlmihal', d: 'medium', q: 'Orucun farz kılındığı ayet hangi surededir?', o: ['Bakara Suresi', 'Fatiha Suresi', 'Yasin Suresi', 'Mülk Suresi'], a: 0, exp: `"${meal('2:183')}" (${kaynak('2:183')}; meal: Rowad)` },
   { cat: 'İlmihal', d: 'easy', q: 'Aşağıdakilerden hangisi orucu bozar?', o: ['Bilerek yemek ve içmek', 'Unutarak yemek', 'Gusletmek', 'Koku almak'], a: 0, exp: 'Bilerek yiyip içmek orucu bozar; unutarak yemek bozmaz.' },
   { cat: 'İlmihal', d: 'medium', q: 'Hanefi mezhebine göre kurban kesim günleri kaç gündür?', o: ['3', '4', '2', '1'], a: 0, exp: 'Kurban, bayramın ilk üç günü kesilebilir (Hanefi).' },
   { cat: 'İlmihal', d: 'easy', q: 'Hac ibadeti hangi hicri ayda yapılır?', o: ['Zilhicce', 'Ramazan', 'Muharrem', 'Receb'], a: 0, exp: 'Hac, hicri takvimin son ayı olan Zilhicce ayında yapılır.' },

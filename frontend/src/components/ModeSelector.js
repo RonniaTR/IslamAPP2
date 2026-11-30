@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Globe, ChevronDown, Lock } from 'lucide-react';
@@ -33,6 +34,7 @@ function KapiKarti({ tone, title, desc, open, dim, onClick, testid }) {
 }
 
 export default function ModeSelector({ onComplete }) {
+  const tt = useTx();
   const { setAppMode } = useAppMode();
   const { lang, setLang, LANGUAGES } = useLang();
   const [showLangDropdown, setShowLangDropdown] = useState(false);
@@ -54,14 +56,14 @@ export default function ModeSelector({ onComplete }) {
       <Yildizlar count={40} />
 
       <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} style={{ textAlign: 'center', marginBottom: 26, zIndex: 2 }}>
-        <h1 style={{ margin: 0, fontFamily: 'var(--font-heading, "Fraunces", serif)', fontSize: 30, fontWeight: 800 }}>Hangi kapıdan girelim?</h1>
-        <p style={{ margin: '8px 0 0', fontSize: 14, color: GECE.soft }}>Dilediğin zaman Ayarlar'dan değiştirebilirsin.</p>
+        <h1 style={{ margin: 0, fontFamily: 'var(--font-heading, "Fraunces", serif)', fontSize: 30, fontWeight: 800 }}>{tt("Hangi kapıdan girelim?")}</h1>
+        <p style={{ margin: '8px 0 0', fontSize: 14, color: GECE.soft }}>{tt("Dilediğin zaman Ayarlar'dan değiştirebilirsin.")}</p>
       </motion.div>
 
       <div style={{ display: 'flex', gap: 14, width: '100%', maxWidth: 460, zIndex: 2 }}>
-        <KapiKarti tone="mihrap" title="Yetişkin" desc="Kur'an, namaz, dua, ilim ve kişisel yolun" testid="mode-adult"
+        <KapiKarti tone="mihrap" title={tt("Yetişkin")} desc="Kur'an, namaz, dua, ilim ve kişisel yolun" testid="mode-adult"
           open={selected === 'adult'} dim={selected === 'child'} onClick={() => choose('adult')} />
-        <KapiKarti tone="bahce" title="Çocuk" desc="Hikâyeler, oyunlar, namaz yolu; ebeveyn kontrolüyle" testid="mode-child"
+        <KapiKarti tone="bahce" title={tt("Çocuk")} desc="Hikâyeler, oyunlar, namaz yolu; ebeveyn kontrolüyle" testid="mode-child"
           open={selected === 'child'} dim={selected === 'adult'} onClick={() => choose('child')} />
       </div>
 
@@ -70,7 +72,7 @@ export default function ModeSelector({ onComplete }) {
           background: 'rgba(255,255,255,0.035)', border: `1px solid ${GECE.line}` }}>
         <Lock size={16} color={GECE.gold} style={{ flexShrink: 0 }} />
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: GECE.soft }}>
-          Çocuk modunda reklam, sohbet ve yabancılarla iletişim yoktur; çocuğun ilerlemesi yalnız bu cihazda tutulur.
+          {tt("Çocuk modunda reklam, sohbet ve yabancılarla iletişim yoktur; çocuğun ilerlemesi yalnız bu cihazda tutulur.")}
         </p>
       </motion.div>
 

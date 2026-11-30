@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Compass, HeartHandshake, Sunrise, Gamepad2, WifiOff, Bell, Check } from 'lucide-react';
@@ -21,6 +22,7 @@ const OZELLIKLER = [
 ];
 
 export default function OnboardingScreen({ onComplete }) {
+  const tt = useTx();
   const [step, setStep] = useState(0);
   const [notifOn, setNotifOn] = useState(false);
   const [notifMsg, setNotifMsg] = useState('');
@@ -53,15 +55,15 @@ export default function OnboardingScreen({ onComplete }) {
         <div style={{ display: 'flex', gap: 6 }}>
           {[0, 1].map((i) => <span key={i} style={{ width: i === step ? 26 : 8, height: 8, borderRadius: 4, background: i <= step ? GECE.gold : 'rgba(255,255,255,0.18)', transition: 'all .3s' }} />)}
         </div>
-        <button type="button" onClick={finish} data-testid="onb-skip" style={{ color: GECE.soft, fontWeight: 700, fontSize: 14, minHeight: 40, padding: '0 10px' }}>Atla</button>
+        <button type="button" onClick={finish} data-testid="onb-skip" style={{ color: GECE.soft, fontWeight: 700, fontSize: 14, minHeight: 40, padding: '0 10px' }}>{tt("Atla")}</button>
       </div>
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '8px 20px 28px', zIndex: 2 }}>
         <AnimatePresence mode="wait">
           {step === 0 ? (
             <motion.div key="s0" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} style={{ width: '100%', maxWidth: 460 }}>
-              <h2 style={{ textAlign: 'center', fontFamily: 'var(--font-heading, "Fraunces", serif)', fontSize: 28, margin: '0 0 6px' }}>Bu kapının ardında</h2>
-              <p style={{ textAlign: 'center', color: GECE.soft, margin: '0 0 20px', fontSize: 14 }}>Hepsi tek yerde, sade ve reklamsız.</p>
+              <h2 style={{ textAlign: 'center', fontFamily: 'var(--font-heading, "Fraunces", serif)', fontSize: 28, margin: '0 0 6px' }}>{tt("Bu kapının ardında")}</h2>
+              <p style={{ textAlign: 'center', color: GECE.soft, margin: '0 0 20px', fontSize: 14 }}>{tt("Hepsi tek yerde, sade ve reklamsız.")}</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
                 {OZELLIKLER.map(({ icon: Icon, t, d }, i) => (
                   <motion.div key={t} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.08 * i, type: 'spring', stiffness: 160, damping: 18 }}
@@ -75,8 +77,8 @@ export default function OnboardingScreen({ onComplete }) {
             </motion.div>
           ) : (
             <motion.div key="s1" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} style={{ width: '100%', maxWidth: 420 }}>
-              <h2 style={{ textAlign: 'center', fontFamily: 'var(--font-heading, "Fraunces", serif)', fontSize: 28, margin: '0 0 18px' }}>Son dokunuş</h2>
-              <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', color: GECE.gold, margin: '0 0 8px' }}>DİL</p>
+              <h2 style={{ textAlign: 'center', fontFamily: 'var(--font-heading, "Fraunces", serif)', fontSize: 28, margin: '0 0 18px' }}>{tt("Son dokunuş")}</h2>
+              <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', color: GECE.gold, margin: '0 0 8px' }}>{tt("DİL")}</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>
                 {LANGUAGES.map((l) => (
                   <button type="button" key={l.code} onClick={() => setLang(l.code)}
@@ -87,14 +89,14 @@ export default function OnboardingScreen({ onComplete }) {
                   </button>
                 ))}
               </div>
-              <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', color: GECE.gold, margin: '0 0 8px' }}>HATIRLATMA</p>
+              <p style={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.12em', color: GECE.gold, margin: '0 0 8px' }}>{tt("HATIRLATMA")}</p>
               <button type="button" onClick={toggleNotif} data-testid="onb-notif"
                 style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, textAlign: 'start',
                   background: 'rgba(255,255,255,0.045)', border: `1px solid ${notifOn ? GECE.gold : GECE.line}`, color: GECE.ink }}>
                 <Bell size={22} color={GECE.gold} />
                 <span style={{ flex: 1 }}>
-                  <span style={{ display: 'block', fontWeight: 800 }}>Namaz vakti hatırlatması</span>
-                  <span style={{ display: 'block', fontSize: 12, color: GECE.soft, marginTop: 2 }}>Kaçırılan vakit için uyarı gönderilmez; yalnız davet.</span>
+                  <span style={{ display: 'block', fontWeight: 800 }}>{tt("Namaz vakti hatırlatması")}</span>
+                  <span style={{ display: 'block', fontSize: 12, color: GECE.soft, marginTop: 2 }}>{tt("Kaçırılan vakit için uyarı gönderilmez; yalnız davet.")}</span>
                 </span>
                 <span style={{ width: 28, height: 28, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center',
                   background: notifOn ? GECE.gold : 'transparent', border: `2px solid ${notifOn ? GECE.gold : GECE.line}` }}>

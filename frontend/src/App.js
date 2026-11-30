@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from
 import { AnimatePresence } from 'framer-motion';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { LangProvider } from './contexts/LangContext';
+import CeviriAgi from './i18n/CeviriAgi';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { PremiumProvider } from './contexts/PremiumContext';
 import { AppModeProvider, useAppMode } from './contexts/AppModeContext';
@@ -78,6 +79,7 @@ const HalvetMode = lazyR(() => import('./pages/HalvetMode'));
 const ContentDetail = lazyR(() => import('./pages/ContentDetail'));
 const LeaderboardPage = lazyR(() => import('./pages/LeaderboardPage'));
 const AdminPage = lazyR(() => import('./pages/AdminPage'));
+const CeviriMasasi = lazyR(() => import('./pages/admin/CeviriMasasi'));
 const SeedData = lazyR(() => import('./pages/SeedData'));
 const HatimPage = lazyR(() => import('./pages/HatimPage'));
 
@@ -92,6 +94,7 @@ const ElifBaPage = lazyR(() => import('./pages/ElifBaPage'));
 const JournalPage = lazyR(() => import('./pages/JournalPage'));
 const GamesPage = lazyR(() => import('./pages/GamesPage'));
 const SiyerPage = lazyR(() => import('./pages/SiyerPage'));
+const OdulKosesiPage = lazyR(() => import('./pages/odul/OdulKosesiPage'));
 const MuslumanOlmakPage = lazyR(() => import('./pages/musluman/MuslumanOlmakPage'));
 const AyetTablosuPage = lazyR(() => import('./pages/ayet/AyetTablosuPage'));
 const OrtakSalavatPage = lazyR(() => import('./pages/salavat/OrtakSalavatPage'));
@@ -208,6 +211,7 @@ function AdultRoutes() {
             <Route path="/leaderboard" element={<PageTransition><LeaderboardPage /></PageTransition>} />
             <Route path="/halvet" element={<PageTransition><HalvetMode /></PageTransition>} />
             <Route path="/admin" element={<PageTransition><AdminPage /></PageTransition>} />
+            <Route path="/admin/ceviri" element={<CeviriMasasi />} />
             <Route path="/profile/knowledge" element={<PageTransition><KnowledgeProfile /></PageTransition>} />
             <Route path="/ramadan" element={<PageTransition><RamadanPage /></PageTransition>} />
             <Route path="/knowledge/:cardId" element={<PageTransition><KnowledgeDetail /></PageTransition>} />
@@ -252,6 +256,8 @@ function AdultRoutes() {
             <Route path="/journal" element={<PageTransition><JournalPage /></PageTransition>} />
             <Route path="/games" element={<PageTransition><GamesPage /></PageTransition>} />
             <Route path="/siyer" element={<PageTransition><SiyerPage /></PageTransition>} />
+            <Route path="/siyer/:pid/:sid" element={<PageTransition><SiyerPage /></PageTransition>} />
+            <Route path="/odul" element={<PageTransition><OdulKosesiPage /></PageTransition>} />
             <Route path="/musluman-olmak" element={<MuslumanOlmakPage />} />
             <Route path="/ayet-tablosu" element={<PageTransition><AyetTablosuPage /></PageTransition>} />
             <Route path="/salavat" element={<PageTransition><OrtakSalavatPage /></PageTransition>} />
@@ -516,6 +522,7 @@ export default function App() {
                   <HusuPerdesi />
                   <RouteMeter />
                   <CompanionAI />
+                  <CeviriAgi />
                 </AppModeProvider>
               </PremiumProvider>
             </ThemeProvider>

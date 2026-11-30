@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Play, Pause } from 'lucide-react';
@@ -23,6 +24,7 @@ function Splash({ n }) {
 
 // 💧 ABDEST — her adımda çocuk "yıka" düğmesine adım sayısı kadar dokunur; su sıçrar, sayaç dolar.
 export function AbdestDersi({ onDone }) {
+  const tt = useTx();
   const [i, setI] = useState(0);
   const [count, setCount] = useState(0);
   const [splash, setSplash] = useState(0);
@@ -37,17 +39,17 @@ export function AbdestDersi({ onDone }) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <Confetti count={30} />
-        <h2 style={{ fontSize: 26, fontWeight: 900, textAlign: 'center', margin: 0, color: '#2D8A4E' }}>Abdestin tamam! 💧</h2>
+        <h2 style={{ fontSize: 26, fontWeight: 900, textAlign: 'center', margin: 0, color: '#2D8A4E' }}>{tt("Abdestin tamam! 💧")}</h2>
         <div style={{ background: '#E1F3FB', borderRadius: 24, padding: 16 }}>
-          <p style={{ fontWeight: 900, margin: '0 0 8px', color: '#1F5F8B' }}>Abdestin farzları (olmazsa olmazları) 4 tanedir:</p>
+          <p style={{ fontWeight: 900, margin: '0 0 8px', color: '#1F5F8B' }}>{tt("Abdestin farzları (olmazsa olmazları) 4 tanedir:")}</p>
           {ABDEST_FARZ.map((f, k) => <p key={f} style={{ margin: '4px 0', fontWeight: 700 }}>{k + 1}. {f}</p>)}
         </div>
         <div style={{ background: '#FFF1E6', borderRadius: 24, padding: 16 }}>
-          <p style={{ fontWeight: 900, margin: '0 0 8px', color: '#B4561B' }}>Abdestimizi bozan bazı durumlar:</p>
+          <p style={{ fontWeight: 900, margin: '0 0 8px', color: '#B4561B' }}>{tt("Abdestimizi bozan bazı durumlar:")}</p>
           {ABDEST_BOZAN.map((f) => <p key={f} style={{ margin: '4px 0', fontWeight: 700 }}>• {f}</p>)}
-          <p style={{ margin: '8px 0 0', fontSize: 14, color: '#8A6A50' }}>Abdestimiz bozulunca yeniden alırız, hiç sorun değil.</p>
+          <p style={{ margin: '8px 0 0', fontSize: 14, color: '#8A6A50' }}>{tt("Abdestimiz bozulunca yeniden alırız, hiç sorun değil.")}</p>
         </div>
-        <button type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), alignSelf: 'center' }}>Öğrendim ⭐</button>
+        <button type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), alignSelf: 'center' }}>{tt("Öğrendim ⭐")}</button>
       </div>
     );
   }
@@ -59,9 +61,9 @@ export function AbdestDersi({ onDone }) {
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} style={{ width: '100%' }}>
-          <p style={{ fontSize: 14, fontWeight: 900, color: '#4AB3E8', margin: 0 }}>{i + 1}. ADIM</p>
+          <p style={{ fontSize: 14, fontWeight: 900, color: '#4AB3E8', margin: 0 }}>{i + 1}{tt(". ADIM")}</p>
           <h2 style={{ fontSize: 27, fontWeight: 900, margin: '2px 0 12px', color: ink }}>{s.title}</h2>
-          <motion.button type="button" onClick={tap} whileTap={{ scale: 0.9 }} aria-label="Yıka"
+          <motion.button type="button" onClick={tap} whileTap={{ scale: 0.9 }} aria-label={tt("Yıka")}
             style={{ position: 'relative', width: 170, height: 170, borderRadius: 85, background: 'radial-gradient(circle at 40% 35%, #FFFFFF, #CDEBFF)', border: '5px solid #FFFFFF', boxShadow: '0 16px 30px -12px rgba(74,179,232,0.8)', fontSize: 74, cursor: ready ? 'default' : 'pointer', margin: '0 auto', display: 'block' }}>
             <motion.span animate={ready ? { scale: [1, 1.1, 1] } : { rotate: [-4, 4, -4] }} transition={{ duration: 1.4, repeat: Infinity }} style={{ display: 'inline-block' }}>{s.icon}</motion.span>
             <Splash n={splash} />
@@ -77,13 +79,14 @@ export function AbdestDersi({ onDone }) {
           <p style={{ fontSize: 14, color: '#7F8C8D', margin: 0, minHeight: 20 }}>{ready ? '' : need > 1 ? `Yıkamak için ${need} kez dokun` : 'Dokun'}</p>
         </motion.div>
       </AnimatePresence>
-      <button type="button" onClick={next} disabled={!ready} style={{ ...bigBtn(ready ? '#2D8A4E' : '#B9C7BE', ready ? '#1B6B3A' : '#9AAAA0'), opacity: ready ? 1 : 0.7 }}>Sonraki</button>
+      <button type="button" onClick={next} disabled={!ready} style={{ ...bigBtn(ready ? '#2D8A4E' : '#B9C7BE', ready ? '#1B6B3A' : '#9AAAA0'), opacity: ready ? 1 : 0.7 }}>{tt("Sonraki")}</button>
     </div>
   );
 }
 
 // 🧎 KILINIŞ — figür adım adım; "Oynat" ile kendiliğinden ilerler.
 export function KilinisDersi({ onDone }) {
+  const tt = useTx();
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(false);
   const s = KILINIS[i];
@@ -111,19 +114,20 @@ export function KilinisDersi({ onDone }) {
         </motion.div>
       </AnimatePresence>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Önceki" style={{ width: 58, height: 58, borderRadius: 29, background: '#FFFFFF', border: '2px solid #D6E4D9', opacity: i === 0 ? 0.4 : 1 }}><ChevronLeft size={28} color={ink} /></button>
+        <button type="button" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label={tt("Önceki")} style={{ width: 58, height: 58, borderRadius: 29, background: '#FFFFFF', border: '2px solid #D6E4D9', opacity: i === 0 ? 0.4 : 1 }}><ChevronLeft size={28} color={ink} /></button>
         <button type="button" onClick={() => setAuto(!auto)} style={{ ...bigBtn('#4A90D9', '#2F6DB0'), display: 'flex', alignItems: 'center', gap: 8, padding: '0 22px' }}>{auto ? <Pause size={20} /> : <Play size={20} />} {auto ? 'Durdur' : 'Oynat'}</button>
         {last
-          ? <button type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), padding: '0 20px' }}>Bitti ⭐</button>
-          : <button type="button" onClick={() => { setAuto(false); setI(i + 1); }} aria-label="Sonraki" style={{ width: 58, height: 58, borderRadius: 29, background: '#2D8A4E', border: 'none' }}><ChevronRight size={28} color="#fff" /></button>}
+          ? <button type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), padding: '0 20px' }}>{tt("Bitti ⭐")}</button>
+          : <button type="button" onClick={() => { setAuto(false); setI(i + 1); }} aria-label={tt("Sonraki")} style={{ width: 58, height: 58, borderRadius: 29, background: '#2D8A4E', border: 'none' }}><ChevronRight size={28} color="#fff" /></button>}
       </div>
-      <p style={{ fontSize: 13, color: '#7F8C8D', textAlign: 'center', margin: 0 }}>Bu, iki rekâtlık bir namazın kılınışıdır. Dört rekâtlı namazlarda ikinci rekâttan sonra kısa bir oturuş yapılır ve namaza devam edilir.</p>
+      <p style={{ fontSize: 13, color: '#7F8C8D', textAlign: 'center', margin: 0 }}>{tt("Bu, iki rekâtlık bir namazın kılınışıdır. Dört rekâtlı namazlarda ikinci rekâttan sonra kısa bir oturuş yapılır ve namaza devam edilir.")}</p>
     </div>
   );
 }
 
 // 🏆 SINAV — 7 soru, şıklar karışık, yanlışta doğrusu gösterilir; ceza yok.
 export function NamazSinavi({ onDone }) {
+  const tt = useTx();
   const qs = useMemo(() => SINAV.map((q) => {
     const order = q.o.map((_, k) => k).sort(() => Math.random() - 0.5);
     return { q: q.q, o: order.map((k) => q.o[k]), a: order.indexOf(q.a) };
@@ -136,9 +140,9 @@ export function NamazSinavi({ onDone }) {
       <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
         <Confetti count={50} />
         <motion.div initial={{ scale: 0 }} animate={{ scale: 1, rotate: [0, 10, -10, 0] }} transition={{ type: 'spring', bounce: 0.6 }} style={{ fontSize: 96 }}>🏅</motion.div>
-        <h2 style={{ fontSize: 28, fontWeight: 900, margin: 0, color: '#FF9F43' }}>Namaz Kahramanı!</h2>
-        <p style={{ fontSize: 19, fontWeight: 800, margin: 0 }}>{qs.length} sorudan {score} tanesini bildin.</p>
-        <button type="button" onClick={() => onDone(score)} style={bigBtn('#2D8A4E', '#1B6B3A')}>Rozetimi al</button>
+        <h2 style={{ fontSize: 28, fontWeight: 900, margin: 0, color: '#FF9F43' }}>{tt("Namaz Kahramanı!")}</h2>
+        <p style={{ fontSize: 19, fontWeight: 800, margin: 0 }}>{qs.length} {tt("sorudan")} {score} {tt("tanesini bildin.")}</p>
+        <button type="button" onClick={() => onDone(score)} style={bigBtn('#2D8A4E', '#1B6B3A')}>{tt("Rozetimi al")}</button>
       </div>
     );
   }

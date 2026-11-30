@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Bookmark, Share2, Play, Pause, Loader } from 'lucide-react';
@@ -10,6 +11,7 @@ import { useBookmarks } from '../hooks/useBookmarks';
 import { useHistory } from '../hooks/useHistory';
 
 export default function ContentDetail() {
+  const tt = useTx();
   const { type, slug } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
@@ -98,8 +100,8 @@ export default function ContentDetail() {
   if (!content) {
     return (
       <div className="min-h-screen flex flex-col justify-center items-center" style={{ background: theme.background }}>
-        <h2 className="text-xl font-bold mb-4" style={{ color: theme.textPrimary }}>İçerik bulunamadı</h2>
-        <button onClick={() => navigate(-1)} className="px-6 py-2 bg-green-600 text-white rounded-xl">Geri Dön</button>
+        <h2 className="text-xl font-bold mb-4" style={{ color: theme.textPrimary }}>{tt("İçerik bulunamadı")}</h2>
+        <button onClick={() => navigate(-1)} className="px-6 py-2 bg-green-600 text-white rounded-xl">{tt("Geri Dön")}</button>
       </div>
     );
   }
@@ -111,7 +113,7 @@ export default function ContentDetail() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 transition-opacity hover:opacity-70">
           <ChevronLeft size={24} color="#FFF" />
           <span className="font-extrabold text-lg tracking-tight text-white" style={{ fontFamily: TYPOGRAPHY.fonts.heading }}>
-            Geri
+            {tt("Geri")}
           </span>
         </button>
         <div className="flex items-center gap-3">
@@ -175,7 +177,7 @@ export default function ContentDetail() {
                   {isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" className="ms-1" />}
                 </button>
                 <div>
-                  <h4 className="font-bold text-sm" style={{ color: theme.textPrimary }}>Sesli İçerik</h4>
+                  <h4 className="font-bold text-sm" style={{ color: theme.textPrimary }}>{tt("Sesli İçerik")}</h4>
                   <p className="text-xs opacity-70" style={{ color: theme.textSecondary }}>
                     {content.narrator ? `Seslendiren: ${content.narrator}` : 'Dinlemek için dokunun'}
                   </p>
@@ -198,7 +200,7 @@ export default function ContentDetail() {
           {/* Series Lessons */}
           {type === 'series' && content.lessons && content.lessons.length > 0 && (
             <div className="mt-8">
-              <h3 className="text-lg font-bold mb-4" style={{ color: theme.textPrimary }}>Seri Bölümleri</h3>
+              <h3 className="text-lg font-bold mb-4" style={{ color: theme.textPrimary }}>{tt("Seri Bölümleri")}</h3>
               <div className="space-y-3">
                 {content.lessons.map((lesson, idx) => (
                   <div 

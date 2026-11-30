@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
@@ -5,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
 
 export default function KidsElifba() {
+  const tt = useTx();
   const navigate = useNavigate();
 
   return (
@@ -18,7 +20,7 @@ export default function KidsElifba() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, margin: 0 }}>
-          Arapça Harfler
+          {tt("Arapça Harfler")}
         </h1>
         <button style={{ background: '#FFFFFF', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '20px', boxShadow: SHADOWS.sm }}>
           <MoreHorizontal size={24} color="#4B5563" />
@@ -52,7 +54,7 @@ export default function KidsElifba() {
         </motion.div>
 
         <h2 style={{ fontSize: '32px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, marginTop: '32px' }}>
-          Elif
+          {tt("Elif")}
         </h2>
       </div>
 

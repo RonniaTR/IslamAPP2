@@ -1,3 +1,5 @@
+import { useTx } from '../i18n';
+import { meal, kaynak } from '../data/kuran';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +9,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { UserService } from '../services/UserService';
 
 export default function SuccessScreen() {
+  const tt = useTx();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
@@ -54,7 +57,7 @@ export default function SuccessScreen() {
     }
   };
 
-  const unlockedWisdom = "Allah, her zorluğun ardından bir kolaylık yaratacaktır. (Talâk, 7)";
+  const unlockedWisdom = `${meal('94:5')} (${kaynak('94:5')})`;
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4 md:p-6 font-sans relative overflow-hidden" style={{ background: theme.bg }}>
@@ -82,15 +85,15 @@ export default function SuccessScreen() {
             className="absolute -inset-4 border-2 border-dashed rounded-full z-0" style={{ borderColor: `${theme.gold}35` }} />
         </div>
 
-        <h1 className="text-3xl md:text-4xl font-black mb-2 tracking-tight" style={{ color: theme.gold }}>Harika Bir İş!</h1>
-        <p className="text-sm mb-8" style={{ color: theme.textSecondary }}>Zihnini parlattın, XP'leri topladın.</p>
+        <h1 className="text-3xl md:text-4xl font-black mb-2 tracking-tight" style={{ color: theme.gold }}>{tt("Harika Bir İş!")}</h1>
+        <p className="text-sm mb-8" style={{ color: theme.textSecondary }}>{tt("Zihnini parlattın, XP'leri topladın.")}</p>
 
         <AnimatePresence>
           {revealStep >= 1 && (
             <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
               className="rounded-2xl p-4 mb-6" style={{ background: `${theme.gold}10`, border: `1px solid ${theme.gold}25` }}>
               <div className="flex items-center gap-2 mb-2" style={{ color: theme.gold }}>
-                <Star size={16} fill="currentColor" /><span className="text-xs font-bold uppercase tracking-wider">Kilidi Açılan Hikmet</span>
+                <Star size={16} fill="currentColor" /><span className="text-xs font-bold uppercase tracking-wider">{tt("Kilidi Açılan Hikmet")}</span>
               </div>
               <p className="text-sm text-start italic leading-relaxed" style={{ color: theme.textPrimary }}>"{unlockedWisdom}"</p>
             </motion.div>
@@ -103,21 +106,21 @@ export default function SuccessScreen() {
               className="rounded-3xl p-5 mb-8 text-start space-y-4"
               style={{ background: `${theme.bg}80`, border: `1px solid ${theme.cardBorder}` }}>
               <div className="flex justify-between items-center">
-                <span className="text-sm flex items-center gap-2" style={{ color: theme.textSecondary }}><Target size={18} style={{ color: '#10B981' }} /> Doğru Cevaplar</span>
+                <span className="text-sm flex items-center gap-2" style={{ color: theme.textSecondary }}><Target size={18} style={{ color: '#10B981' }} /> {tt("Doğru Cevaplar")}</span>
                 <span className="font-bold text-lg" style={{ color: '#10B981' }}>{stats.correctCount}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm flex items-center gap-2" style={{ color: theme.textSecondary }}><Zap size={18} style={{ color: '#3B82F6' }} /> Zorluk Çarpanı</span>
+                <span className="text-sm flex items-center gap-2" style={{ color: theme.textSecondary }}><Zap size={18} style={{ color: '#3B82F6' }} /> {tt("Zorluk Çarpanı")}</span>
                 <span className="font-bold text-lg" style={{ color: '#3B82F6' }}>x{stats.multiplier}</span>
               </div>
               {stats.comboScore > 0 && (
                 <div className="flex justify-between items-center">
-                  <span className="text-sm flex items-center gap-2" style={{ color: theme.textSecondary }}><Flame size={18} style={{ color: '#F97316' }} /> Seri Ateşi</span>
+                  <span className="text-sm flex items-center gap-2" style={{ color: theme.textSecondary }}><Flame size={18} style={{ color: '#F97316' }} /> {tt("Seri Ateşi")}</span>
                   <span className="font-bold text-lg" style={{ color: '#F97316' }}>+{stats.comboScore}</span>
                 </div>
               )}
               <div className="pt-4 mt-2 flex justify-between items-end" style={{ borderTop: `1px solid ${theme.cardBorder}` }}>
-                <span className="font-bold text-sm uppercase tracking-wider" style={{ color: theme.textPrimary }}>Kazanılan XP</span>
+                <span className="font-bold text-sm uppercase tracking-wider" style={{ color: theme.textPrimary }}>{tt("Kazanılan XP")}</span>
                 <span className="font-black text-4xl" style={{ color: theme.gold }}>+{Math.round(stats.totalScore)}</span>
               </div>
             </motion.div>
@@ -140,12 +143,12 @@ export default function SuccessScreen() {
                 className="w-full py-4 rounded-2xl text-lg font-black flex justify-center items-center gap-2 disabled:opacity-50"
                 style={{ background: `linear-gradient(135deg, ${theme.gold}, ${theme.goldLight || theme.gold})`, color: theme.bg, boxShadow: `0 0 20px ${theme.gold}25` }}>
                 {isSubmitting ? <Loader2 className="animate-spin" /> : (
-                  <>Skoru {getFinalName()} Adına Mühürle <ChevronRight size={20} /></>
+                  <>{tt("Skoru")} {getFinalName()} {tt("Adına Mühürle")} <ChevronRight size={20} /></>
                 )}
               </motion.button>
               
               <button onClick={() => navigate('/journey')} className="w-full py-2 text-sm font-semibold transition-colors" style={{ color: theme.textSecondary }}>
-                Liderliği Es Geç ve Yolculuğa Dön
+                {tt("Liderliği Es Geç ve Yolculuğa Dön")}
               </button>
             </motion.div>
           )}

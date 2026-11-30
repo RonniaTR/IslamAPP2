@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
@@ -5,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
 
 export default function ParentProfiles() {
+  const tt = useTx();
   const navigate = useNavigate();
 
   const profiles = [
@@ -24,7 +26,7 @@ export default function ParentProfiles() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary, margin: 0 }}>
-          Çocuk Profilleri
+          {tt("Çocuk Profilleri")}
         </h1>
       </div>
 
@@ -50,7 +52,7 @@ export default function ParentProfiles() {
                 {profile.name}
               </h3>
               <p style={{ fontSize: '14px', color: '#6B7280', margin: 0, fontFamily: TYPOGRAPHY.fonts.primary }}>
-                {profile.age} Yaş
+                {profile.age} {tt("Yaş")}
               </p>
             </div>
 
@@ -77,7 +79,7 @@ export default function ParentProfiles() {
             <Plus size={20} color="#6B7280" />
           </div>
           <span style={{ fontSize: '16px', fontWeight: 700, color: '#6B7280', fontFamily: TYPOGRAPHY.fonts.primary }}>
-            Yeni Çocuk Ekle
+            {tt("Yeni Çocuk Ekle")}
           </span>
         </motion.button>
       </div>

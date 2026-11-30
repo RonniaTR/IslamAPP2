@@ -8,6 +8,7 @@ import { useTx } from '../../i18n';
 import { zikirBul } from '../../data/zikirDua';
 import { puanEkle } from '../../services/kazanim';
 import { alfa, karistir } from '../../styles/renk';
+import { PAKET_TESBIHLERI, tesbihAcikMi } from '../../services/paketler';
 
 // 📿 TESBİH ÇEK — gerçek tesbih gibi: taneleri parmakla AŞAĞI ÇEKERSİN ya da ekrana dokunursun.
 // Her tanede hafif titreşim ve tık sesi; her 33'te ara tane (pul) geçerken güçlü titreşim.
@@ -25,6 +26,8 @@ export const TESBIH_TURLERI = [
   { id: 'sedef', ad: 'Sedef', renk: ['#FFFFFF', '#E9E4F2', '#A8A2B8'], pul: '#D4AF37' },
   { id: 'zumrut', ad: 'Zümrüt', renk: ['#7FE0B0', '#1D8A5B', '#0B3D27'], pul: '#E9C77E' },
   { id: 'kuka', ad: 'Kuka', renk: ['#B07A55', '#6B3E22', '#2E170A'], pul: '#E9C77E' },
+  // Erişim puanı eşiğiyle kalıcı açılan paket tesbihleri (Necef, Gül ağacı, Akik, Firuze, Abanoz) — puan harcanmaz
+  ...PAKET_TESBIHLERI,
 ];
 
 async function titret(guclu) {
@@ -91,7 +94,7 @@ export default function TesbihCek() {
   const [turId, setTurId] = useState(() => { try { return localStorage.getItem(TUR_ANAHTAR) || 'kehribar'; } catch { return 'kehribar'; } });
   const [sesAcik, setSesAcik] = useState(() => { try { return localStorage.getItem(SES_ANAHTAR) !== '0'; } catch { return true; } });
   const [turSec, setTurSec] = useState(false);
-  const tur = TESBIH_TURLERI.find((t) => t.id === turId) || TESBIH_TURLERI[0];
+  const tur = (tesbihAcikMi(turId) && TESBIH_TURLERI.find((t) => t.id === turId)) || TESBIH_TURLERI[0];
 
   const ofset = useMotionValue(0);
   const mesgul = useRef(null);
@@ -277,9 +280,10 @@ export default function TesbihCek() {
               <div style={{ fontWeight: 700, marginBottom: 12 }}>{tt('Tesbih türü')}</div>
               <div style={{ display: 'flex', gap: 12, overflowX: 'auto' }}>
                 {TESBIH_TURLERI.map((t) => (
-                  <button key={t.id} type="button" onClick={() => turDegis(t.id)} style={{ flexShrink: 0, width: 76, padding: '10px 0', borderRadius: 16, border: `2px solid ${t.id === turId ? theme.gold : theme.cardBorder}`, background: theme.bg, color: theme.textPrimary, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                  <button key={t.id} type="button" onClick={() => (tesbihAcikMi(t.id) ? turDegis(t.id) : navigate('/odul#paketler'))} style={{ position: 'relative', flexShrink: 0, width: 76, opacity: tesbihAcikMi(t.id) ? 1 : 0.75, padding: '10px 0', borderRadius: 16, border: `2px solid ${t.id === turId ? theme.gold : theme.cardBorder}`, background: theme.bg, color: theme.textPrimary, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                     <span style={{ display: 'flex', gap: 2 }}>{[0, 1, 2].map((i) => <span key={i} style={{ width: 16, height: 16, borderRadius: 8, background: `radial-gradient(circle at 35% 30%, ${t.renk[0]}, ${t.renk[1]} 55%, ${t.renk[2]})` }} />)}</span>
                     <span style={{ fontSize: 12, fontWeight: 700 }}>{tt(t.ad)}</span>
+                    {!tesbihAcikMi(t.id) && <span style={{ position: 'absolute', top: 4, right: 4, fontSize: 9.5, fontWeight: 800, padding: '1px 5px', borderRadius: 6, background: 'rgba(0,0,0,0.55)', color: '#F2CF82' }} aria-label={tt('Kilitli')}>🔒 {t.esik}</span>}
                   </button>
                 ))}
               </div>

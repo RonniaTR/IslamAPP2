@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React from 'react';
 
 // ⏳ YÜKLENİYOR — sayfa parçası ya da oturum beklenirken görünen ekran.
@@ -5,11 +6,12 @@ import React from 'react';
 // yavaşça döner. Yalnız CSS animasyonu kullanır (ana iş parçacığı meşgulken de akıcıdır).
 // Bekleme 250 ms'den kısaysa yıldız hiç görünmez (göz kırpma olmasın diye gecikmeli belirir).
 export default function Yukleniyor({ tamEkran = true }) {
+  const tt = useTx();
   return (
     <div
       data-testid="yukleniyor"
       aria-busy="true"
-      aria-label="Yükleniyor"
+      aria-label={tt("Yükleniyor")}
       style={{
         minHeight: tamEkran ? '100vh' : 240, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: 'var(--bg-primary)',

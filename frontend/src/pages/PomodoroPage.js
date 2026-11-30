@@ -1,3 +1,5 @@
+import { meal, adres, kaynakVeKunye } from '../data/kuran';
+import { useTx } from '../i18n';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Clock, Play, Pause, RotateCcw, BookOpen, Trophy, Target, Coffee, Volume2, VolumeX, ChevronDown, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -22,16 +24,13 @@ const TOPICS = [
   { id: 'general', label: 'Genel İlim', icon: '💡' },
 ];
 
-const ISLAMIC_QUOTES = [
-  { text: "İlim öğrenmek her Müslümana farzdır.", source: "İbn Mace" },
-  { text: "Beşikten mezara kadar ilim öğreniniz.", source: "Hz. Muhammed (s.a.v)" },
-  { text: "Bir saat tefekkür, bir sene nafile ibadetten hayırlıdır.", source: "Hadis-i Şerif" },
-  { text: "İlim Çin'de de olsa gidip alınız.", source: "Hz. Muhammed (s.a.v)" },
-  { text: "Ya öğreten ol, ya öğrenen, ya dinleyen, ya da ilmi seven. Beşincisi olma helak olursun.", source: "Hz. Muhammed (s.a.v)" },
-  { text: "Allah, ilim öğrenmek için yola çıkan kimseye cennetin yolunu kolaylaştırır.", source: "Müslim" },
-];
+// Odak ekranındaki sözler: yalnız Kur'an'dan, Rowad mealiyle (data/kuran). Kaynağı doğrulanmamış
+// "hadis" sanılan sözler (ör. "Beşikten mezara…", "İlim Çin'de de olsa…") kaldırıldı.
+const ISLAMIC_QUOTES = [adres('20:114'), adres('39:9'), adres('96:1'), adres('58:11'), adres('3:190')]
+  .map((r) => ({ ayet: r, text: meal(r), source: kaynakVeKunye(r) }));
 
 export default function PomodoroPage() {
+  const tt = useTx();
   const { user } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
@@ -143,8 +142,8 @@ export default function PomodoroPage() {
             <ArrowLeft size={18} style={{ color: theme.textPrimary }} />
           </button>
           <div>
-            <h1 className="text-lg font-bold" style={{ color: theme.textPrimary }}>İlim Saati</h1>
-            <p className="text-xs" style={{ color: theme.textSecondary }}>Odaklanarak öğren</p>
+            <h1 className="text-lg font-bold" style={{ color: theme.textPrimary }}>{tt("İlim Saati")}</h1>
+            <p className="text-xs" style={{ color: theme.textSecondary }}>{tt("Odaklanarak öğren")}</p>
           </div>
           <Clock size={24} className="ms-auto" style={{ color: theme.gold }} />
         </div>
@@ -161,23 +160,23 @@ export default function PomodoroPage() {
           <div className="rounded-xl p-3 text-center" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
             <Target size={18} className="mx-auto mb-1" style={{ color: '#10B981' }} />
             <div className="text-lg font-bold" style={{ color: theme.textPrimary }}>{completedToday}</div>
-            <div className="text-[10px]" style={{ color: theme.textSecondary }}>Bugün</div>
+            <div className="text-[10px]" style={{ color: theme.textSecondary }}>{tt("Bugün")}</div>
           </div>
           <div className="rounded-xl p-3 text-center" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
             <Clock size={18} className="mx-auto mb-1" style={{ color: theme.gold }} />
             <div className="text-lg font-bold" style={{ color: theme.textPrimary }}>{totalMinutes}</div>
-            <div className="text-[10px]" style={{ color: theme.textSecondary }}>Toplam dk</div>
+            <div className="text-[10px]" style={{ color: theme.textSecondary }}>{tt("Toplam dk")}</div>
           </div>
           <div className="rounded-xl p-3 text-center" style={{ background: theme.cardBg, border: `1px solid ${theme.cardBorder}` }}>
             <Trophy size={18} className="mx-auto mb-1" style={{ color: '#F59E0B' }} />
             <div className="text-lg font-bold" style={{ color: theme.textPrimary }}>{sessions.filter(s => s.completed).length}</div>
-            <div className="text-[10px]" style={{ color: theme.textSecondary }}>Toplam</div>
+            <div className="text-[10px]" style={{ color: theme.textSecondary }}>{tt("Toplam")}</div>
           </div>
         </div>
 
         {/* Süre Seçimi */}
         <div>
-          <h3 className="text-sm font-semibold mb-2" style={{ color: theme.textPrimary }}>Süre</h3>
+          <h3 className="text-sm font-semibold mb-2" style={{ color: theme.textPrimary }}>{tt("Süre")}</h3>
           <div className="grid grid-cols-2 gap-2">
             {PRESETS.map((p, i) => (
               <button key={i} onClick={() => setSelectedPreset(i)}
@@ -187,7 +186,7 @@ export default function PomodoroPage() {
                   <span className="text-lg">{p.icon}</span>
                   <div>
                     <div className="text-sm font-semibold" style={{ color: selectedPreset === i ? theme.gold : theme.textPrimary }}>{p.label}</div>
-                    <div className="text-[10px]" style={{ color: theme.textSecondary }}>{p.desc} • {p.break} dk mola</div>
+                    <div className="text-[10px]" style={{ color: theme.textSecondary }}>{p.desc} • {p.break} {tt("dk mola")}</div>
                   </div>
                 </div>
               </button>
@@ -197,7 +196,7 @@ export default function PomodoroPage() {
 
         {/* Konu Seçimi */}
         <div>
-          <h3 className="text-sm font-semibold mb-2" style={{ color: theme.textPrimary }}>Konu</h3>
+          <h3 className="text-sm font-semibold mb-2" style={{ color: theme.textPrimary }}>{tt("Konu")}</h3>
           <div className="flex flex-wrap gap-2">
             {TOPICS.map(t => (
               <button key={t.id} onClick={() => setSelectedTopic(t.id)}
@@ -213,7 +212,7 @@ export default function PomodoroPage() {
         <button onClick={startTimer}
           className="w-full py-3.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all"
           style={{ background: theme.gold, color: '#000' }}>
-          <Play size={18} /> Başla — {PRESETS[selectedPreset].label}
+          <Play size={18} /> {tt("Başla —")} {PRESETS[selectedPreset].label}
         </button>
       </div>
     </div>
@@ -246,7 +245,7 @@ export default function PomodoroPage() {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <div className="text-4xl font-bold font-mono" style={{ color: theme.textPrimary }}>{formatTime(timeLeft)}</div>
-          <div className="text-xs mt-1" style={{ color: theme.textSecondary }}>{Math.ceil(timeLeft / 60)} dakika kaldı</div>
+          <div className="text-xs mt-1" style={{ color: theme.textSecondary }}>{Math.ceil(timeLeft / 60)} {tt("dakika kaldı")}</div>
         </div>
       </div>
 
@@ -278,16 +277,16 @@ export default function PomodoroPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4" style={{ background: theme.bg }}>
       <div className="text-5xl mb-4">🎉</div>
-      <h2 className="text-xl font-bold" style={{ color: theme.gold }}>Tebrikler!</h2>
-      <p className="text-sm mt-2" style={{ color: theme.textPrimary }}>{PRESETS[selectedPreset].minutes} dakikalık çalışmanı tamamladın</p>
-      <p className="text-xs mt-1" style={{ color: theme.textSecondary }}>Bugün {completedToday} oturum tamamlandı</p>
+      <h2 className="text-xl font-bold" style={{ color: theme.gold }}>{tt("Tebrikler!")}</h2>
+      <p className="text-sm mt-2" style={{ color: theme.textPrimary }}>{PRESETS[selectedPreset].minutes} {tt("dakikalık çalışmanı tamamladın")}</p>
+      <p className="text-xs mt-1" style={{ color: theme.textSecondary }}>{tt("Bugün")} {completedToday} {tt("oturum tamamlandı")}</p>
 
       <div className="flex gap-3 mt-8 w-full max-w-xs">
         <button onClick={() => { setPhase('setup'); }} className="flex-1 py-3 rounded-xl text-sm font-semibold" style={{ background: theme.inputBg, color: theme.textPrimary }}>
-          Tekrar
+          {tt("Tekrar")}
         </button>
         <button onClick={() => navigate('/')} className="flex-1 py-3 rounded-xl text-sm font-semibold" style={{ background: theme.gold, color: '#000' }}>
-          Ana Sayfa
+          {tt("Ana Sayfa")}
         </button>
       </div>
     </div>

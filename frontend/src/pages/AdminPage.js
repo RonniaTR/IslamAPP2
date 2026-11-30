@@ -1,7 +1,9 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { FirestoreService } from '../services/FirestoreService';
 
 function AdminPage() {
+  const tt = useTx();
   const [contentType, setContentType] = useState('category');
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -82,8 +84,8 @@ function AdminPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto text-white">
-      <h1 className="text-3xl font-bold mb-6">CMS Yönetim Paneli</h1>
-      <p className="text-gray-400 mb-6">Bu alandan eklenen içerikler anında Keşfet sayfasında güncellenir. React kodu değiştirmenize gerek yoktur.</p>
+      <h1 className="text-3xl font-bold mb-6">{tt("CMS Yönetim Paneli")}</h1>
+      <p className="text-gray-400 mb-6">{tt("Bu alandan eklenen içerikler anında Keşfet sayfasında güncellenir. React kodu değiştirmenize gerek yoktur.")}</p>
 
       <div className="flex gap-4 mb-8 border-b border-gray-700 pb-4">
         {['category', 'theme', 'series', 'lesson', 'article', 'audio'].map(type => (
@@ -102,35 +104,35 @@ function AdminPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* FORM */}
         <div className="bg-gray-800 p-6 rounded-2xl border border-gray-700">
-          <h2 className="text-xl font-bold mb-4">Yeni {contentType.toUpperCase()} Ekle</h2>
+          <h2 className="text-xl font-bold mb-4">{tt("Yeni")} {contentType.toUpperCase()} {tt("Ekle")}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Başlık (Title)</label>
+              <label className="block text-sm text-gray-400 mb-1">{tt("Başlık (Title)")}</label>
               <input type="text" name="title" value={formData.title} onChange={handleChange} required className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-green-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Slug (URL için)</label>
+              <label className="block text-sm text-gray-400 mb-1">{tt("Slug (URL için)")}</label>
               <input type="text" name="slug" value={formData.slug} onChange={handleChange} required className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-green-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Açıklama (Description)</label>
+              <label className="block text-sm text-gray-400 mb-1">{tt("Açıklama (Description)")}</label>
               <textarea name="description" value={formData.description} onChange={handleChange} className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-green-500 outline-none" rows="3"></textarea>
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Kapak Resmi URL (Cover Image)</label>
-              <input type="text" name="coverImage" value={formData.coverImage} onChange={handleChange} className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-green-500 outline-none" placeholder="https://..." />
+              <label className="block text-sm text-gray-400 mb-1">{tt("Kapak Resmi URL (Cover Image)")}</label>
+              <input type="text" name="coverImage" value={formData.coverImage} onChange={handleChange} className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-green-500 outline-none" placeholder={tt("https://...")} />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Durum</label>
+                <label className="block text-sm text-gray-400 mb-1">{tt("Durum")}</label>
                 <select name="status" value={formData.status} onChange={handleChange} className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-green-500 outline-none">
-                  <option value="draft">Taslak (Draft)</option>
-                  <option value="published">Yayınla (Published)</option>
+                  <option value="draft">{tt("Taslak (Draft)")}</option>
+                  <option value="published">{tt("Yayınla (Published)")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Sıra (Order)</label>
+                <label className="block text-sm text-gray-400 mb-1">{tt("Sıra (Order)")}</label>
                 <input type="number" name="order" value={formData.order} onChange={handleChange} className="w-full bg-gray-900 border border-gray-700 rounded-lg p-3 text-white focus:border-green-500 outline-none" />
               </div>
             </div>
@@ -138,18 +140,18 @@ function AdminPage() {
             {/* "Premium İçerik" seçeneği kaldırıldı: uygulamada ücretli içerik yok (docs/YENI_OZELLIKLER.md 0.5). */}
 
             <button type="submit" className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-xl transition-colors mt-6">
-              Kaydet ve Yayınla
+              {tt("Kaydet ve Yayınla")}
             </button>
           </form>
         </div>
 
         {/* LIST */}
         <div className="bg-gray-800 p-6 rounded-2xl border border-gray-700">
-          <h2 className="text-xl font-bold mb-4">Mevcut {contentType.toUpperCase()} İçerikleri</h2>
+          <h2 className="text-xl font-bold mb-4">{tt("Mevcut")} {contentType.toUpperCase()} {tt("İçerikleri")}</h2>
           {loading ? (
-            <p className="text-gray-400">Yükleniyor...</p>
+            <p className="text-gray-400">{tt("Yükleniyor...")}</p>
           ) : items.length === 0 ? (
-            <p className="text-gray-500">Henüz içerik eklenmemiş.</p>
+            <p className="text-gray-500">{tt("Henüz içerik eklenmemiş.")}</p>
           ) : (
             <div className="space-y-3 max-h-[600px] overflow-y-auto pe-2">
               {items.map((item) => (

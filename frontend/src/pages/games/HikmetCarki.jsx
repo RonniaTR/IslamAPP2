@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Crown, RotateCw } from 'lucide-react';
@@ -58,6 +59,7 @@ function Wheel({ rotation, spinning }) {
 const PRAISE = ['Maşallah!', 'Aferin!', 'Harika!', 'Çok güzel!'];
 
 export default function HikmetCarki({ theme, onXP = () => {}, onEvent = () => {}, kids = false }) {
+  const tt = useTx();
   const pool = useMemo(() => createPool({ kids }), [kids]);
   const need = kids ? 2 : 3;
   const [phase, setPhase] = useState('spin');   // spin | spinning | question | crown | over | won
@@ -199,8 +201,8 @@ export default function HikmetCarki({ theme, onXP = () => {}, onEvent = () => {}
           <motion.div animate={{ rotate: [0, -8, 8, 0] }} transition={{ duration: 1.2, repeat: Infinity }} style={{ display: 'inline-flex', width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', background: '#E2B85A33' }}>
             <Crown size={40} color="#E2B85A" />
           </motion.div>
-          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 26, fontWeight: 600, margin: '12px 0 4px' }}>Taç hakkı!</h2>
-          <p style={{ color: sub, fontSize: 14, margin: '0 0 18px' }}>Hangi alanın nişanını istiyorsun?</p>
+          <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 26, fontWeight: 600, margin: '12px 0 4px' }}>{tt("Taç hakkı!")}</h2>
+          <p style={{ color: sub, fontSize: 14, margin: '0 0 18px' }}>{tt("Hangi alanın nişanını istiyorsun?")}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
             {left.map((a) => (
               <motion.button key={a.id} type="button" whileTap={{ scale: 0.96 }} onClick={() => ask(a.id, true)}
@@ -227,7 +229,7 @@ export default function HikmetCarki({ theme, onXP = () => {}, onEvent = () => {}
           {qState === 'reveal' && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
               <span style={{ fontFamily: 'var(--font-heading)', fontSize: 20, fontWeight: 600 }}>{msg}</span>
-              <button type="button" onClick={next} style={{ minHeight: 50, padding: '0 26px', borderRadius: 25, background: '#1E5A44', color: '#fff', fontWeight: 800, fontSize: 15 }}>Devam</button>
+              <button type="button" onClick={next} style={{ minHeight: 50, padding: '0 26px', borderRadius: 25, background: '#1E5A44', color: '#fff', fontWeight: 800, fontSize: 15 }}>{tt("Devam")}</button>
             </motion.div>
           )}
         </div>
@@ -241,7 +243,7 @@ export default function HikmetCarki({ theme, onXP = () => {}, onEvent = () => {}
           </div>
           <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: 30, fontWeight: 600, margin: 0 }}>{phase === 'won' ? 'Altı nişan da senin!' : `${owned.length} nişan topladın`}</h2>
           <p style={{ color: sub, margin: '8px 0 22px' }}>{phase === 'won' ? 'İlim yolunda bir çarkı daha tamamladın.' : 'Kandiller söndü; ilim beklemez, yeniden dene.'}</p>
-          <button type="button" onClick={restart} style={{ minHeight: 54, padding: '0 32px', borderRadius: 27, background: '#1E5A44', color: '#fff', fontWeight: 800, fontSize: 16 }}>Yeni çark</button>
+          <button type="button" onClick={restart} style={{ minHeight: 54, padding: '0 32px', borderRadius: 27, background: '#1E5A44', color: '#fff', fontWeight: 800, fontSize: 16 }}>{tt("Yeni çark")}</button>
         </motion.div>
       )}
     </div>

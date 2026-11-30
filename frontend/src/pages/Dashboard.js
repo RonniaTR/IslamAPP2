@@ -11,6 +11,8 @@ import { getTodayPlan, isTaskDone, getStreak, TASK_POOL } from '../services/path
 import { isReturnMode, getReturnDay, LAST_DAY } from '../services/returnEngine';
 import { getCachedStats, fetchStats, subscribeStats } from '../services/gamification';
 import { getDailyHadith } from '../data/dailyHadith';
+import { useGununHadisi } from '../services/hadisKaynagi';
+import { useLang } from '../contexts/LangContext';
 import { getFeatures, getHomeFeatures } from '../features/registry';
 import { QURAN_PUBLIC } from '../config/quranAccess';
 import { loadDefter } from './DefterPage';
@@ -55,7 +57,9 @@ export default function Dashboard() {
   const tasks = plan ? plan.tasks.map((id) => ({ id, ...(TASK_POOL[id] || { title: id, xp: 0 }), done: isTaskDone(plan, id) })) : [];
   const worship = tasks.filter((t) => !t.xp);
   const study = tasks.filter((t) => t.xp > 0);
-  const hadith = useMemo(() => getDailyHadith(), []);
+  const { lang } = useLang() || {};
+  const yedekHadis = useMemo(() => getDailyHadith(), []);
+  const hadith = useGununHadisi(lang, yedekHadis);
   const sug = suggestion(new Date().getHours());
   const streak = getStreak();
 
@@ -184,7 +188,7 @@ export default function Dashboard() {
             <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.4, color: '#6E5410', textTransform: 'uppercase' }}>{tt('Günün hadisi')}</span>
             {hadith.arabic && <p dir="rtl" lang="ar" style={{ margin: 0, fontFamily: "'Amiri', serif", fontSize: 22, lineHeight: 1.8, textAlign: 'right' }}>{hadith.arabic}</p>}
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55 }}>“{hadith.turkish}”</p>
-            <span style={{ fontSize: 12, color: PAPER.soft }}>{hadith.source}</span>
+            <span style={{ fontSize: 12, color: PAPER.soft }}>{hadith.source}{hadith.kunye ? ' · HadeethEnc.com' : ''}</span>
           </section>
         )}
 
@@ -215,12 +219,12 @@ export default function Dashboard() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 0 6px' }}>
               <Zap size={13} color={theme.gold} aria-hidden="true" />
               <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase' }}>{tt('İlim görevleri')}</span>
-              <span style={{ fontSize: 11, color: theme.textSecondary }}>{tt('XP kazandırır')} · {stats?.total_points || 0} XP</span>
+              <span style={{ fontSize: 11, color: theme.textSecondary }}>{tt('XP kazandırır')} · {stats?.total_points || 0} {tt("XP")}</span>
             </div>
             {study.map((t) => (
               <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 44, borderTop: `1px solid ${theme.cardBorder}` }}>
                 <span style={{ flex: 1, fontSize: 14, textDecoration: t.done ? 'line-through' : 'none', color: t.done ? theme.textSecondary : theme.textPrimary }}>{tt(t.title)}</span>
-                <span style={{ fontSize: 11, fontWeight: 700, color: t.done ? '#1A1A1A' : theme.gold, background: t.done ? theme.gold : 'transparent', borderRadius: 8, padding: '2px 6px' }}>+{t.xp} XP</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: t.done ? '#1A1A1A' : theme.gold, background: t.done ? theme.gold : 'transparent', borderRadius: 8, padding: '2px 6px' }}>+{t.xp} {tt("XP")}</span>
               </div>
             ))}
           </section>

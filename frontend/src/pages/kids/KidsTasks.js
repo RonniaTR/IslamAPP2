@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
@@ -5,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { COLORS, TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
 
 export default function KidsTasks() {
+  const tt = useTx();
   const navigate = useNavigate();
 
   const tasks = [
@@ -44,10 +46,10 @@ export default function KidsTasks() {
         </button>
         <div style={{ flex: 1 }}>
           <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', margin: 0 }}>
-            Günlük Görevlerin
+            {tt("Günlük Görevlerin")}
           </h1>
           <p style={{ fontSize: '13px', color: '#6B7280', margin: 0 }}>
-            Bugün {tasks.length} görevin var
+            {tt("Bugün")} {tasks.length} {tt("görevin var")}
           </p>
         </div>
       </div>
@@ -118,10 +120,10 @@ export default function KidsTasks() {
         >
           <div style={{ flex: 1 }}>
             <h3 style={{ fontSize: '18px', fontWeight: 800, color: '#92400E', margin: '0 0 8px 0' }}>
-              Tebrikler!
+              {tt("Tebrikler!")}
             </h3>
             <p style={{ fontSize: '13px', color: '#B45309', margin: 0, lineHeight: 1.4 }}>
-              Tüm görevleri tamamla ve ödülünü kazan!
+              {tt("Tüm görevleri tamamla ve ödülünü kazan!")}
             </p>
           </div>
           <div style={{ fontSize: '64px', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.1))' }}>

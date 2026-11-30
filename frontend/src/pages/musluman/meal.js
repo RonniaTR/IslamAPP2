@@ -7,7 +7,12 @@ import { useEffect, useState } from 'react';
 import { packSurah } from '../../services/offline';
 import sources from '../../data/sources.json';
 
-const KEY = sources.translations.tr.key;
+// Arayüz İngilizce ya da Arapçaysa Rowwad İngilizce meali, Türkçeyse Rowad Türkçe meali (ikisi de paketten, değiştirilmeden)
+const anahtar = () => {
+  let l = 'tr';
+  try { l = localStorage.getItem('app_lang') || 'tr'; } catch { /* yok */ }
+  return l === 'tr' ? sources.translations.tr.key : sources.translations.en.key;
+};
 const bekleyen = new Map(); // sure → Promise
 const hazir = new Map();    // sure → sonuç (null = paket yok)
 
@@ -15,10 +20,11 @@ export const MEAL_AD = sources.translations.tr.ad;
 export const MEAL_KISA = 'Meal: Rowad Tercüme Merkezi (QuranEnc)';
 
 export function sureMeali(sure) {
-  if (!bekleyen.has(sure)) {
-    bekleyen.set(sure, packSurah(KEY, sure).catch(() => null).then((r) => { hazir.set(sure, r); return r; }));
+  const k = `${anahtar()}:${sure}`;
+  if (!bekleyen.has(k)) {
+    bekleyen.set(k, packSurah(anahtar(), sure).catch(() => null).then((r) => { hazir.set(k, r); return r; }));
   }
-  return bekleyen.get(sure);
+  return bekleyen.get(k);
 }
 
 /** Dizgiden önce: kitapta geçen bütün surelerin mealini belleğe alır. */
@@ -27,8 +33,9 @@ export function mealleriHazirla(sureler) {
 }
 
 function oku(sure, ilk, son) {
-  if (!hazir.has(sure)) return null;
-  const r = hazir.get(sure);
+  const k = `${anahtar()}:${sure}`;
+  if (!hazir.has(k)) return null;
+  const r = hazir.get(k);
   if (!r) return { satirlar: null, yok: true, surum: '', etiket: '' };
   // Bazı meallerde birlikte çevrilen ardışık âyetlerin metni her âyette tekrarlanır; tek satırda gösterilir (1–3).
   const satirlar = [];
@@ -48,7 +55,7 @@ export function useAyet(sure, ayet) {
   const [state, setState] = useState(() => oku(sure, ilk, son) || { satirlar: null, yok: false, surum: '', etiket: MEAL_KISA });
   useEffect(() => {
     let alive = true;
-    if (hazir.has(sure)) { setState(oku(sure, ilk, son)); return undefined; }
+    if (hazir.has(`${anahtar()}:${sure}`)) { setState(oku(sure, ilk, son)); return undefined; }
     sureMeali(sure).then(() => { if (alive) setState(oku(sure, ilk, son)); });
     return () => { alive = false; };
   }, [sure, ilk, son]);

@@ -1,3 +1,4 @@
+import { meal, kaynakVeKunye } from './kuran';
 import api from '../api';
 export const aiResponses = {
   greetings: [
@@ -19,7 +20,7 @@ export const aiResponses = {
     },
     {
       keywords: ["sabır", "sıkıntı", "zorluk", "ayet", "hadis"],
-      response: "Sabır, İslam'ın en büyük erdemlerinden biridir. Zor zamanlarda Allah'a dayanmak kalbe ferahlık verir.\n\n📖 **Kur'an-ı Kerim'den:**\n'Ey iman edenler! Sabır ve namazla Allah'tan yardım dileyin. Şüphesiz Allah, sabredenlerle beraberdir.' *(Bakara, 153)*\n\n✨ **Hadis-i Şerif:**\n'Müminin durumu ne gariptir! Her hâli kendisi için bir hayırdır... Başına bir sevinç gelse şükreder, bu onun için hayır olur. Başına bir musibet gelse sabreder, bu da onun için hayır olur.' *(Müslim, Zühd 64)*"
+      response: `Sabır, İslam'ın en büyük erdemlerinden biridir. Zor zamanlarda Allah'a dayanmak kalbe ferahlık verir.\n\n📖 **Kur'an-ı Kerim'den:**\n'${meal('2:153')}' *(${kaynakVeKunye('2:153')})*\n\n✨ **Hadis-i Şerif:**\n'Müminin durumu ne gariptir! Her hâli kendisi için bir hayırdır... Başına bir sevinç gelse şükreder, bu onun için hayır olur. Başına bir musibet gelse sabreder, bu da onun için hayır olur.' *(Müslim, Zühd 64)*`
     },
     {
       keywords: ["namaz", "huşu", "odaklanma", "kılmak", "daha iyi"],

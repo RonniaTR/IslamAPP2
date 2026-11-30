@@ -1,3 +1,4 @@
+import { ayet, meal, adres, kaynakVeKunye } from './kuran';
 import EN from './donusTemeller.en';
 // frontend/src/data/donusTemeller.js
 // 🧱 TEMELLER — "Müslüman nasıl yaşar?" başlangıç kılavuzu
@@ -147,13 +148,13 @@ export const TEMELLER = [
     lead: `Namaz için gereken en kısa set`,
     intro: `Aşağıdakiler namazın içinde geçer. Hepsini birden ezberlemeye çalışma; sırayla, günde bir tane. Ezberleyene kadar mealini okuyarak kılman namazını geçersiz kılmaz.`,
     items: [
-      { title: `Fâtiha`,
-        ar: `بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۝ اَلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ`,
-        tr: `Rahmân ve Rahîm olan Allah'ın adıyla. Hamd âlemlerin Rabbi Allah'a mahsustur. O Rahmân'dır, Rahîm'dir. Din gününün sahibidir. Yalnız sana kulluk eder, yalnız senden yardım dileriz. Bizi doğru yola ilet; nimet verdiklerinin yoluna, gazaba uğrayanların ve sapanların yoluna değil.`,
+      { ayet: adres('1:1-7'), kunye: kaynakVeKunye('1:1-7'), title: `Fâtiha`,
+        ar: ayet('1:1-7'),
+        tr: meal('1:1-7'),
         body: `Namazın her rekâtında okunur. Ezberlenecek ilk metin budur.` },
-      { title: `İhlâs`,
-        ar: `قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اَللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ`,
-        tr: `De ki: O Allah birdir. Allah her şeyin muhtaç olduğu, kendisi hiçbir şeye muhtaç olmayandır. Doğurmamış ve doğmamıştır. Hiçbir şey O'nun dengi değildir.`,
+      { ayet: adres('112:1-4'), kunye: kaynakVeKunye('112:1-4'), title: `İhlâs`,
+        ar: ayet('112:1-4'),
+        tr: meal('112:1-4'),
         body: `Dört âyet. Fâtiha'dan sonra okunacak en kolay sûre.` },
       { title: `Sübhâneke`,
         ar: `سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ`,
@@ -167,9 +168,9 @@ export const TEMELLER = [
         ar: `اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ`,
         tr: `Allahım! İbrâhim'e ve ailesine rahmet ettiğin gibi Muhammed'e ve ailesine de rahmet et. Şüphesiz sen övülmeye lâyıksın, şanın yücedir.`,
         body: `Son oturuşta, Ettehiyyâtü'den sonra okunur. Bârik duası aynı kalıpta "bârik" ile tekrarlanır.` },
-      { title: `Rabbenâ âtinâ`,
-        ar: `رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ`,
-        tr: `Rabbimiz! Bize dünyada da iyilik ver, âhirette de iyilik ver; bizi ateş azabından koru.`,
+      { ayet: adres('2:201#4-14'), kunye: kaynakVeKunye('2:201#4-14'), title: `Rabbenâ âtinâ`,
+        ar: ayet('2:201#4-14'),
+        tr: meal('2:201#4-14'),
         body: `Selamdan hemen önce okunur. (Bakara 201)` },
     ],
     note: `Okunuşları uygulamanın Ezber bölümünden sesli olarak da çalışabilirsin.`,
@@ -188,7 +189,7 @@ export const TEMELLER = [
       { title: `Söz`, body: `Yalan, gıybet, iftira, alay ve haksız yere birinin sırrını açmak yasaktır. En çok ihlal edilen ve en az fark edilen alan burasıdır.` },
       { title: `Şüpheli olanlar`, body: `Peygamber Efendimiz helal ile haramın açık, arada kalanların ise şüpheli olduğunu söyler ve şüpheliden sakınanın dinini korumuş olacağını bildirir. (Buhârî, Îmân 39)` },
     ],
-    note: `Ölçü âyeti: "Size ancak leş, kan, domuz eti ve Allah'tan başkası adına kesileni haram kıldı." (Bakara 173)`,
+    note: `Ölçü âyeti: "${meal('2:173')}" (${kaynakVeKunye('2:173')})`,
   },
 
   // ──────────────────────── GÜNLÜK ADAB ────────────────────────
@@ -219,9 +220,9 @@ export const TEMELLER = [
       { title: `Ne zaman`, body: `Ramazan ayı boyunca, her gün imsak vaktinden akşam ezanına kadar. Ayrıca pazartesi-perşembe gibi nafile oruçlar vardır; bunlar isteğe bağlıdır.` },
       { title: `Sahur ve iftar`, body: `Sahur, imsaktan önce yenen öğündür; bir hurma ile bile olsa yapılması sünnettir. İftar, akşam ezanıyla açılır ve geciktirilmemesi tavsiye edilir.` },
       { title: `Orucu bozanlar`, body: `Bilerek yemek, içmek, eşiyle beraber olmak. Unutarak yemek orucu bozmaz — hatırladığın anda devam edersin.` },
-      { title: `Tutmayacak olanlar`, body: `Hasta, yolcu, hamile ve emziren kadın, âdet gören kadın, çok yaşlı kişi. Bir kısmı sonra kaza eder, kalıcı engeli olan fidye verir. Bu bir kaçamak değil, dinin kendi hükmüdür.`,
-        ar: `فَمَنْ كَانَ مِنْكُمْ مَرِيضًا أَوْ عَلَى سَفَرٍ فَعِدَّةٌ مِنْ أَيَّامٍ أُخَرَ`,
-        tr: `Sizden kim hasta veya yolcu olursa, tutamadığı günler sayısınca başka günlerde tutar.` },
+      { ayet: adres('2:184#3-13'), kunye: kaynakVeKunye('2:184#3-13'), title: `Tutmayacak olanlar`, body: `Hasta, yolcu, hamile ve emziren kadın, âdet gören kadın, çok yaşlı kişi. Bir kısmı sonra kaza eder, kalıcı engeli olan fidye verir. Bu bir kaçamak değil, dinin kendi hükmüdür.`,
+        ar: ayet('2:184#3-13'),
+        tr: meal('2:184#3-13') },
       { title: `Sadece mide değil`, body: `Peygamber Efendimiz, yalan söylemeyi ve yalanla iş yapmayı bırakmayanın aç kalmasına Allah'ın ihtiyacı olmadığını bildirir. (Buhârî, Savm 8) Oruç bir perhiz değil, bir terbiye.` },
       { title: `İftar duası`, body: `İftarda okunan meşhur dua kısadır.`,
         ar: `اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ`,
@@ -367,21 +368,30 @@ export const TEMELLER = [
 
 const OVERLAYS = { en: EN };
 
+// Kur'an alıntısı olan maddeler adresle tutulur; Arapça, meal ve künye resmî veriden (data/kuran) dolar.
+function kuranMadde(it, lang) {
+  if (!it || !it.ayet) return it;
+  const dil = lang === 'tr' ? 'tr' : 'en';
+  return { ...it, ar: ayet(it.ayet), tr: meal(it.ayet, dil), kunye: kaynakVeKunye(it.ayet, dil) };
+}
+
 function localize(base, lang) {
-  if (!base || !lang || lang === 'tr') return base;
+  if (!base) return base;
+  const kuranli = (items, l) => (Array.isArray(items) ? items.map((it) => kuranMadde(it, l)) : items);
+  if (!lang || lang === 'tr') return { ...base, items: kuranli(base.items, 'tr') };
   const ov = (OVERLAYS[lang] || OVERLAYS.en || {})[base.id];
-  if (!ov) return base;
+  if (!ov) return { ...base, items: kuranli(base.items, lang) };
   return {
     ...base,
     title: ov.title || base.title,
     lead: ov.lead || base.lead,
     intro: ov.intro || base.intro,
     note: ov.note || base.note,
-    items: base.items.map((it, i) => {
+    items: kuranli(base.items.map((it, i) => {
       const o = (ov.items || [])[i];
       if (!o) return it;
       return { ...it, ...o, ar: it.ar }; // Arapça metin korunur
-    }),
+    }), lang),
   };
 }
 

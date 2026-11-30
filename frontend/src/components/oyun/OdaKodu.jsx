@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Copy, Share2, Check } from 'lucide-react';
@@ -17,6 +18,7 @@ function Yildizcik() {
 }
 
 export default function OdaKodu({ kod, oda }) {
+  const tt = useTx();
   const [kopyalandi, setKopyalandi] = useState(false);
   const metin = `İslamiApp İlim Arenası'na gel! ${oda ? `"${oda}" odası, ` : ''}oda kodu: ${kod}`;
   const kopyala = async () => { try { await navigator.clipboard.writeText(kod); setKopyalandi(true); setTimeout(() => setKopyalandi(false), 1600); } catch { /* izin yok */ } };
@@ -24,7 +26,7 @@ export default function OdaKodu({ kod, oda }) {
 
   return (
     <div data-testid="oda-kodu" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-      <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.4, color: ALTIN }}>ODA KODU</span>
+      <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2.4, color: ALTIN }}>{tt("ODA KODU")}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }} aria-label={`Oda kodu ${kod.split('').join(' ')}`}>
         {kod.split('').map((r, i) => (
           <React.Fragment key={i}>
@@ -42,7 +44,7 @@ export default function OdaKodu({ kod, oda }) {
           {kopyalandi ? <Check size={15} /> : <Copy size={15} />} {kopyalandi ? 'Kopyalandı' : 'Kopyala'}
         </button>
         <button type="button" onClick={paylas} style={{ minHeight: 40, padding: '0 14px', borderRadius: 20, border: 'none', background: ALTIN, color: '#1A1A1A', fontSize: 13, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-          <Share2 size={15} /> Davet et
+          <Share2 size={15} /> {tt("Davet et")}
         </button>
       </div>
     </div>
@@ -50,6 +52,7 @@ export default function OdaKodu({ kod, oda }) {
 }
 
 export function KodGirisi({ deger, onDegis, theme }) {
+  const tt = useTx();
   const refs = useRef([]);
   const hane = Array.from({ length: 5 }, (_, i) => deger[i] || '');
   const yaz = (i, v) => {
@@ -61,7 +64,7 @@ export function KodGirisi({ deger, onDegis, theme }) {
   };
   const tus = (i, e) => { if (e.key === 'Backspace' && !hane[i] && i > 0) refs.current[i - 1]?.focus(); };
   return (
-    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }} role="group" aria-label="Beş haneli oda kodu">
+    <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }} role="group" aria-label={tt("Beş haneli oda kodu")}>
       {hane.map((h, i) => (
         <input key={i} ref={(el) => { refs.current[i] = el; }} value={h} inputMode="numeric" autoComplete="one-time-code" maxLength={i === 0 ? 5 : 1}
           data-testid={`kod-${i}`} aria-label={`${i + 1}. hane`} onChange={(e) => yaz(i, e.target.value)} onKeyDown={(e) => tus(i, e)}

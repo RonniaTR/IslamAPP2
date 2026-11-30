@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Users, CheckCircle, Circle, Plus, Share2 } from 'lucide-react';
@@ -8,6 +9,7 @@ import { db } from '../services/firebase';
 import { doc, getDoc, setDoc, updateDoc, onSnapshot } from 'firebase/firestore';
 
 export default function HatimPage() {
+  const tt = useTx();
   const { user } = useAuth();
   const { theme } = useTheme();
   const navigate = useNavigate();
@@ -70,7 +72,7 @@ export default function HatimPage() {
     } catch(e) { console.error(e); }
   };
 
-  if (!hatimData) return <div className="min-h-screen flex items-center justify-center" style={{ background: theme.bg }}>Yükleniyor...</div>;
+  if (!hatimData) return <div className="min-h-screen flex items-center justify-center" style={{ background: theme.bg }}>{tt("Yükleniyor...")}</div>;
 
   const completedCount = hatimData.juzs.filter(j => j.completed).length;
 
@@ -81,7 +83,7 @@ export default function HatimPage() {
         <button onClick={() => navigate(-1)} className="p-2 transition-opacity hover:opacity-70">
           <ChevronLeft size={24} style={{ color: theme.textPrimary }} />
         </button>
-        <h1 className="font-bold text-lg" style={{ color: theme.textPrimary }}>Sosyal Hatim</h1>
+        <h1 className="font-bold text-lg" style={{ color: theme.textPrimary }}>{tt("Sosyal Hatim")}</h1>
         <button className="p-2" onClick={() => {
           navigator.clipboard.writeText(`Gel beraber hatim indirelim! Oda: ${hatimId}`);
           alert('Davet linki kopyalandı!');
@@ -94,13 +96,13 @@ export default function HatimPage() {
         {/* Progress Card */}
         <div className="rounded-2xl p-6 text-center mb-6" style={{ background: theme.surface, border: `1px solid ${theme.cardBorder}` }}>
           <Users size={32} className="mx-auto mb-2" style={{ color: theme.gold }} />
-          <h2 className="text-xl font-bold mb-1" style={{ color: theme.textPrimary }}>Kolektif Hatim</h2>
-          <p className="text-sm mb-4" style={{ color: theme.textSecondary }}>Bu hatimi diğer kardeşlerimizle birlikte tamamlıyoruz.</p>
+          <h2 className="text-xl font-bold mb-1" style={{ color: theme.textPrimary }}>{tt("Kolektif Hatim")}</h2>
+          <p className="text-sm mb-4" style={{ color: theme.textSecondary }}>{tt("Bu hatimi diğer kardeşlerimizle birlikte tamamlıyoruz.")}</p>
           
           <div className="w-full bg-black/10 rounded-full h-4 mb-2 overflow-hidden">
             <div className="h-full rounded-full transition-all duration-500" style={{ width: `${(completedCount/30)*100}%`, background: theme.primary }} />
           </div>
-          <p className="text-xs font-bold" style={{ color: theme.primary }}>{completedCount} / 30 Cüz Tamamlandı</p>
+          <p className="text-xs font-bold" style={{ color: theme.primary }}>{completedCount} {tt("/ 30 Cüz Tamamlandı")}</p>
         </div>
 
         {/* Juz List */}
@@ -135,7 +137,7 @@ export default function HatimPage() {
                   opacity: isTaken ? 0.7 : 1
                 }}
               >
-                <div className="text-lg font-bold mb-1" style={{ color: textColor }}>{juz.juzNumber}. Cüz</div>
+                <div className="text-lg font-bold mb-1" style={{ color: textColor }}>{juz.juzNumber}{tt(". Cüz")}</div>
                 {juz.completed ? (
                   <CheckCircle size={20} color={theme.success} className="mb-1" />
                 ) : (

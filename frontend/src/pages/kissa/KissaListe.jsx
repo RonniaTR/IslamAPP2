@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Gem, Moon, Clock, ChevronRight, BookOpen } from 'lucide-react';
@@ -59,6 +60,7 @@ function Halka({ oran }) {
 }
 
 export default function KissaListe({ STORIES, STORY_CATEGORIES, STORY_GEMS, readIds, gems, openStory, onNight }) {
+  const tt = useTx();
   const { theme } = useTheme();
   const altin = theme.gold || ALTIN;
   const gunun = useMemo(() => {
@@ -76,8 +78,8 @@ export default function KissaListe({ STORIES, STORY_CATEGORIES, STORY_GEMS, read
       <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}
         style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '22px 20px 8px' }}>
         <div style={{ flex: 1 }}>
-          <h1 style={{ margin: 0, fontFamily: '"Fraunces", serif', fontSize: 30, fontWeight: 800, letterSpacing: -0.3, color: theme.textPrimary }}>Kıssalar</h1>
-          <p style={{ margin: '2px 0 0', fontSize: 13, color: theme.textSecondary }}>Bir kıssa, bir durak, bir hikmet</p>
+          <h1 style={{ margin: 0, fontFamily: '"Fraunces", serif', fontSize: 30, fontWeight: 800, letterSpacing: -0.3, color: theme.textPrimary }}>{tt("Kıssalar")}</h1>
+          <p style={{ margin: '2px 0 0', fontSize: 13, color: theme.textSecondary }}>{tt("Bir kıssa, bir durak, bir hikmet")}</p>
         </div>
         <div style={{ position: 'relative' }}>
           <Halka oran={readIds.length / Math.max(1, STORIES.length)} />
@@ -91,12 +93,12 @@ export default function KissaListe({ STORIES, STORY_CATEGORIES, STORY_GEMS, read
           style={{ display: 'block', width: 'calc(100% - 32px)', margin: '8px 16px 0', padding: 0, border: `1.5px solid ${altin}`, borderRadius: '90px 90px 24px 24px', overflow: 'hidden', background: theme.surface, textAlign: 'start', cursor: 'pointer', position: 'relative', boxShadow: '0 10px 28px -12px rgba(0,0,0,0.18)' }}>
           <KissaKapak s={gunun} h={190} yuvarlak="0" />
           <span style={{ display: 'block', padding: '14px 18px 16px' }}>
-            <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.8, color: altin }}>BUGÜNÜN KISSASI</span>
+            <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 1.8, color: altin }}>{tt("BUGÜNÜN KISSASI")}</span>
             <span style={{ display: 'block', fontFamily: '"Fraunces", serif', fontSize: 22, fontWeight: 800, color: theme.textPrimary, marginTop: 2 }}>{gunun.title}</span>
             <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 6, fontSize: 12.5, color: theme.textSecondary }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={13} /> {gunun.read} dk</span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}><Clock size={13} /> {gunun.read} {tt("dk")}</span>
               <span>{gunun.deep ? `${(gunun.checkpoints || []).length} durak` : 'düşündüren son'}</span>
-              <span style={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: 4, color: altin, fontWeight: 800 }}><BookOpen size={14} /> Oku</span>
+              <span style={{ marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: 4, color: altin, fontWeight: 800 }}><BookOpen size={14} /> {tt("Oku")}</span>
             </span>
           </span>
         </button>
@@ -105,12 +107,12 @@ export default function KissaListe({ STORIES, STORY_CATEGORIES, STORY_GEMS, read
       {/* Cevher ve Gece */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, margin: '14px 16px 0' }}>
         <div style={{ padding: '12px 14px', borderRadius: 18, background: theme.surface, border: `1px solid ${theme.cardBorder}` }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.2, color: altin, fontWeight: 800 }}><Gem size={13} /> CEVHERLER</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.2, color: altin, fontWeight: 800 }}><Gem size={13} /> {tt("CEVHERLER")}</span>
           <span style={{ display: 'block', fontFamily: '"Fraunces", serif', fontSize: 22, fontWeight: 800, color: theme.textPrimary }}>{gemSay}<span style={{ fontSize: 13, color: theme.textSecondary }}> / {Object.keys(STORY_GEMS).length}</span></span>
         </div>
         <button type="button" onClick={onNight} style={{ padding: '12px 14px', borderRadius: 18, background: 'linear-gradient(135deg, #0F0D2E, #1E1B4B)', border: '1px solid rgba(165,180,252,0.3)', color: '#E0E7FF', textAlign: 'start', cursor: 'pointer' }}>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.2, color: '#A5B4FC', fontWeight: 800 }}><Moon size={13} /> GECE MODU</span>
-          <span style={{ display: 'block', fontSize: 13, marginTop: 4 }}>Sesli kıssa, ney, uyku</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, letterSpacing: 1.2, color: '#A5B4FC', fontWeight: 800 }}><Moon size={13} /> {tt("GECE MODU")}</span>
+          <span style={{ display: 'block', fontSize: 13, marginTop: 4 }}>{tt("Sesli kıssa, ney, uyku")}</span>
         </button>
       </div>
 
@@ -145,7 +147,7 @@ export default function KissaListe({ STORIES, STORY_CATEGORIES, STORY_GEMS, read
                       style={{ flexShrink: 0, width: 150, padding: 0, borderRadius: '75px 75px 18px 18px', overflow: 'hidden', border: `1.5px solid ${okundu ? altin : theme.cardBorder}`, background: theme.surface, textAlign: 'start', cursor: 'pointer', position: 'relative', boxShadow: '0 6px 18px -8px rgba(0,0,0,0.14)' }}>
                       <KissaKapak s={s} h={150} yuvarlak="75px 75px 0 0" />
                       {okundu && (
-                        <span aria-label="Okundu" style={{ position: 'absolute', top: 58, right: 8, width: 26, height: 26, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <span aria-label={tt("Okundu")} style={{ position: 'absolute', top: 58, right: 8, width: 26, height: 26, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden><rect x="6" y="6" width="14" height="14" fill={ALTIN} /><rect x="6" y="6" width="14" height="14" fill={ALTIN} transform="rotate(45 13 13)" /><path d="M9 13 l3 3 l5 -6" stroke="#1A1A1A" strokeWidth="2" fill="none" /></svg>
                         </span>
                       )}
@@ -153,7 +155,7 @@ export default function KissaListe({ STORIES, STORY_CATEGORIES, STORY_GEMS, read
                       <span style={{ display: 'block', padding: '10px 12px 12px' }}>
                         <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: theme.textPrimary, lineHeight: 1.25 }}>{s.title}</span>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, color: theme.textSecondary, marginTop: 4 }}>
-                          <Clock size={11} /> {s.read} dk {s.deep && <span style={{ color: theme.isDark ? '#A5B4FC' : '#4F46E5', fontWeight: 700 }}>· {(s.checkpoints || []).length} durak</span>}
+                          <Clock size={11} /> {s.read} {tt("dk")} {s.deep && <span style={{ color: theme.isDark ? '#A5B4FC' : '#4F46E5', fontWeight: 700 }}>· {(s.checkpoints || []).length} {tt("durak")}</span>}
                         </span>
                       </span>
                     </motion.button>
@@ -166,7 +168,7 @@ export default function KissaListe({ STORIES, STORY_CATEGORIES, STORY_GEMS, read
         })}
       </div>
       <p style={{ margin: '0 20px', fontSize: 11.5, color: theme.textSecondary, display: 'flex', alignItems: 'center', gap: 4 }}>
-        <ChevronRight size={12} /> Kartları yana kaydır
+        <ChevronRight size={12} /> {tt("Kartları yana kaydır")}
       </p>
     </div>
   );

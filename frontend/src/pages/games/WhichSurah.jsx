@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Lightbulb } from 'lucide-react';
@@ -29,6 +30,7 @@ function buildRounds() {
 }
 
 export default function WhichSurah({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [phase, setPhase] = useState('playing'); // playing | done
   const [rounds, setRounds] = useState(buildRounds);
   const [idx, setIdx] = useState(0);
@@ -94,7 +96,7 @@ export default function WhichSurah({ theme, onXP, onEvent = () => {} }) {
 
   if (phase === 'done') {
     return (
-      <ResultScreen theme={theme} title="Hangi Sure?" correct={correct} total={rounds.length} xp={xp}
+      <ResultScreen theme={theme} title={tt("Hangi Sure?")} correct={correct} total={rounds.length} xp={xp}
         stats={[
           { val: `%${Math.round((correct / Math.max(1, rounds.length)) * 100)}`, label: 'Doğruluk' },
           { val: oneHintCount, label: 'Tek İpucuyla' },
@@ -111,9 +113,9 @@ export default function WhichSurah({ theme, onXP, onEvent = () => {} }) {
       <div className="flex items-center justify-between mb-3">
         <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: theme.surface, color: theme.textPrimary }}>{idx + 1}/{rounds.length}</span>
         <span className="text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-1" style={{ background: `${ACCENT}18`, color: ACCENT }}>
-          <Search size={11} /> Sure Dedektifi
+          <Search size={11} /> {tt("Sure Dedektifi")}
         </span>
-        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} XP</span>
+        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} {tt("XP")}</span>
       </div>
       <div className="h-1.5 rounded-full overflow-hidden mb-5" style={{ background: `${theme.textSecondary}20` }}>
         <motion.div className="h-full rounded-full" animate={{ width: `${(idx / rounds.length) * 100}%` }} style={{ background: ACCENT }} />
@@ -131,7 +133,7 @@ export default function WhichSurah({ theme, onXP, onEvent = () => {} }) {
           <button onClick={moreHint}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-[11px] font-black active:scale-95 transition-transform"
             style={{ background: `${theme.gold}12`, border: `1px solid ${theme.gold}35`, color: theme.gold }}>
-            <Lightbulb size={13} /> Bir ipucu daha ({XP_BY_HINTS[revealed]} XP'ye düşer)
+            <Lightbulb size={13} /> {tt("Bir ipucu daha (")}{XP_BY_HINTS[revealed]} {tt("XP'ye düşer)")}
           </button>
         </div>
       )}

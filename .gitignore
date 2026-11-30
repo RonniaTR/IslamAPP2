@@ -103,3 +103,6 @@ android-sdk/ -e
 sa-key.json
 *.firebase-adminsdk*.json
 backend/data/islamapp-5942a-*.json
+
+# HadeethEnc ham önbelleği (fetch_hadeethenc.py; yeniden indirilebilir)
+backend/data/hadeethenc/_ham/

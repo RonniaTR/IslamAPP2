@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { ChevronLeft, User, Lock, Bell, Globe, LogOut, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -5,6 +6,7 @@ import { TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
 import { useAppMode } from '../../contexts/AppModeContext';
 
 export default function ParentSettings() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { appMode, setAppMode } = useAppMode();
 
@@ -20,7 +22,7 @@ export default function ParentSettings() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary, margin: 0 }}>
-          Ayarlar
+          {tt("Ayarlar")}
         </h1>
       </div>
 
@@ -29,7 +31,7 @@ export default function ParentSettings() {
         {/* App Mode Toggle */}
         <div>
           <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary, margin: '0 0 16px 0' }}>
-            Uygulama Modu
+            {tt("Uygulama Modu")}
           </h2>
           <div style={{ display: 'flex', background: '#F3F4F6', borderRadius: RADIUS.xl, padding: '4px' }}>
             <button
@@ -42,7 +44,7 @@ export default function ParentSettings() {
                 boxShadow: appMode === 'adult' ? SHADOWS.sm : 'none', transition: 'all 0.2s ease'
               }}
             >
-              Yetişkin
+              {tt("Yetişkin")}
             </button>
             <button
               onClick={() => { setAppMode('child'); navigate('/kids'); }}
@@ -54,7 +56,7 @@ export default function ParentSettings() {
                 boxShadow: appMode === 'child' ? '0 4px 10px rgba(16, 185, 129, 0.3)' : 'none', transition: 'all 0.2s ease'
               }}
             >
-              Çocuk
+              {tt("Çocuk")}
             </button>
           </div>
         </div>
@@ -66,7 +68,7 @@ export default function ParentSettings() {
               <div style={{ width: '40px', height: '40px', borderRadius: '20px', background: '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <User size={20} color="#4B5563" />
               </div>
-              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>Profil Ayarları</span>
+              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Profil Ayarları")}</span>
             </div>
             <ChevronRight size={20} color="#9CA3AF" />
           </div>
@@ -76,10 +78,10 @@ export default function ParentSettings() {
               <div style={{ width: '40px', height: '40px', borderRadius: '20px', background: '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Lock size={20} color="#4B5563" />
               </div>
-              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>Ebeveyn PIN'i</span>
+              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Ebeveyn PIN'i")}</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '14px', fontWeight: 600, color: '#10B981', fontFamily: TYPOGRAPHY.fonts.primary }}>Açık</span>
+              <span style={{ fontSize: '14px', fontWeight: 600, color: '#10B981', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Açık")}</span>
               <ChevronRight size={20} color="#9CA3AF" />
             </div>
           </div>
@@ -89,7 +91,7 @@ export default function ParentSettings() {
               <div style={{ width: '40px', height: '40px', borderRadius: '20px', background: '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Bell size={20} color="#4B5563" />
               </div>
-              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>Bildirimler</span>
+              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Bildirimler")}</span>
             </div>
             <ChevronRight size={20} color="#9CA3AF" />
           </div>
@@ -99,10 +101,10 @@ export default function ParentSettings() {
               <div style={{ width: '40px', height: '40px', borderRadius: '20px', background: '#F3F4F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Globe size={20} color="#4B5563" />
               </div>
-              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>Dil Seçenekleri</span>
+              <span style={{ fontSize: '16px', fontWeight: 700, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Dil Seçenekleri")}</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '14px', fontWeight: 600, color: '#6B7280', fontFamily: TYPOGRAPHY.fonts.primary }}>Türkçe</span>
+              <span style={{ fontSize: '14px', fontWeight: 600, color: '#6B7280', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Türkçe")}</span>
               <ChevronRight size={20} color="#9CA3AF" />
             </div>
           </div>
@@ -118,7 +120,7 @@ export default function ParentSettings() {
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px'
         }}>
           <LogOut size={20} />
-          Çıkış Yap
+          {tt("Çıkış Yap")}
         </button>
       </div>
     </div>

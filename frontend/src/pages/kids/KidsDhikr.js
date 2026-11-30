@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, SlidersHorizontal } from 'lucide-react';
@@ -13,6 +14,7 @@ const DHIKRS = [
 ];
 
 export default function KidsDhikr() {
+  const tt = useTx();
   const navigate = useNavigate();
 
   return (
@@ -26,7 +28,7 @@ export default function KidsDhikr() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, margin: 0 }}>
-          Zikirler
+          {tt("Zikirler")}
         </h1>
         <button style={{ background: '#FFFFFF', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '20px', boxShadow: SHADOWS.sm }}>
           <SlidersHorizontal size={20} color="#4B5563" />

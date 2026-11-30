@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, BellRing, BellOff, Sparkles, Clock } from 'lucide-react';
@@ -8,6 +9,7 @@ import BildirimIzni, { TurListesi } from '../components/bildirim/BildirimIzni';
 const ALTIN = '#D8B76A';
 
 export default function BildirimlerPage() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [tercih, setTercih] = useState(tercihOku);
   const [mesaj, setMesaj] = useState('');
@@ -53,12 +55,12 @@ export default function BildirimlerPage() {
     <div data-testid="bildirimler" style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #0B2E23 0%, #061A13 100%)', color: '#F4EFE3', paddingBottom: 130 }}>
       <BildirimIzni sadeceCanli />
       <header style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px' }}>
-        <button type="button" onClick={() => navigate(-1)} aria-label="Geri" style={{ width: 44, height: 44, borderRadius: 22, border: '1px solid rgba(216,183,106,0.35)', background: 'rgba(255,255,255,0.05)', color: '#F4EFE3', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+        <button type="button" onClick={() => navigate(-1)} aria-label={tt("Geri")} style={{ width: 44, height: 44, borderRadius: 22, border: '1px solid rgba(216,183,106,0.35)', background: 'rgba(255,255,255,0.05)', color: '#F4EFE3', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <ChevronLeft size={22} />
         </button>
         <div>
-          <h1 style={{ margin: 0, fontFamily: '"Fraunces", serif', fontSize: 24, fontWeight: 800, color: '#F4EFE3' }}>Bildirimler</h1>
-          <p style={{ margin: 0, fontSize: 13, color: 'rgba(244,239,227,0.72)' }}>Düşüncene göre âyet · Namaz vakti · Tam kontrol</p>
+          <h1 style={{ margin: 0, fontFamily: '"Fraunces", serif', fontSize: 24, fontWeight: 800, color: '#F4EFE3' }}>{tt("Bildirimler")}</h1>
+          <p style={{ margin: 0, fontSize: 13, color: 'rgba(244,239,227,0.72)' }}>{tt("Düşüncene göre âyet · Namaz vakti · Tam kontrol")}</p>
         </div>
       </header>
       <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560, margin: '0 auto' }}>
@@ -69,7 +71,7 @@ export default function BildirimlerPage() {
               <BellOff size={19} color={tercih.tamamenKapali ? '#FCA5A5' : ALTIN} />
             </span>
             <div>
-              <div style={{ fontWeight: 800, fontSize: 15, color: '#F4EFE3' }}>Bildirimleri Tamamen Kapat</div>
+              <div style={{ fontWeight: 800, fontSize: 15, color: '#F4EFE3' }}>{tt("Bildirimleri Tamamen Kapat")}</div>
               <div style={{ fontSize: 12, color: 'rgba(244,239,227,0.7)' }}>
                 {tercih.tamamenKapali ? 'Kapalı — hiçbir bildirim veya pencere çıkmaz' : 'Açık olduğunda tüm bildirimler tamamen susturulur'}
               </div>
@@ -88,7 +90,7 @@ export default function BildirimlerPage() {
 
         {!tercih.tamamenKapali && tercih.izin !== 'verildi' && (
           <button type="button" onClick={izin} style={{ minHeight: 52, borderRadius: 26, border: 'none', background: ALTIN, color: '#1A1A1A', fontWeight: 800, fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
-            <BellRing size={18} /> Bildirimlere İzin Ver ve Etkinleştir
+            <BellRing size={18} /> {tt("Bildirimlere İzin Ver ve Etkinleştir")}
           </button>
         )}
 
@@ -98,17 +100,17 @@ export default function BildirimlerPage() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <button type="button" data-testid="canli-hal-btn" onClick={canliHal}
             style={{ minHeight: 50, borderRadius: 20, border: `1.5px solid ${ALTIN}`, background: 'rgba(216,183,106,0.15)', color: '#F4EFE3', fontWeight: 800, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', cursor: 'pointer' }}>
-            <Sparkles size={16} color={ALTIN} /> Hâl &amp; Âyet Bildirimi
+            <Sparkles size={16} color={ALTIN} /> {tt("Hâl & Âyet Bildirimi")}
           </button>
           <button type="button" data-testid="canli-namaz-btn" onClick={canliNamaz}
             style={{ minHeight: 50, borderRadius: 20, border: '1.5px solid rgba(216,183,106,0.45)', background: 'rgba(255,255,255,0.06)', color: '#F4EFE3', fontWeight: 800, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '0 12px', cursor: 'pointer' }}>
-            <Clock size={16} color={ALTIN} /> Vakit Hatırlatması
+            <Clock size={16} color={ALTIN} /> {tt("Vakit Hatırlatması")}
           </button>
         </div>
 
         {mesaj && <p style={{ margin: 0, fontSize: 13, color: ALTIN, fontWeight: 700, textAlign: 'center' }}>{mesaj}</p>}
         <p style={{ margin: 0, fontSize: 12, color: 'rgba(244,239,227,0.65)', lineHeight: 1.55 }}>
-          &ldquo;Günün nasıl geçti?&rdquo; bildiriminde düşünceni ve hâlini seçtiğinde gelen âyet, meal paketinden değiştirilmeden ve kaynağıyla temalı bir kartta açılır. Kapatılan bildirimler gün içinde bir daha tekrar çıkmaz.
+          {tt("“Günün nasıl geçti?” bildiriminde düşünceni ve hâlini seçtiğinde gelen âyet, meal paketinden değiştirilmeden ve kaynağıyla temalı bir kartta açılır. Kapatılan bildirimler gün içinde bir daha tekrar çıkmaz.")}
         </p>
       </div>
     </div>

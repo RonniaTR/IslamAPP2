@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Loader2, Trash2, CheckCircle2 } from 'lucide-react';
@@ -16,6 +17,7 @@ const STEP_TEXT = {
 };
 
 export default function HesapSilKarti({ pal, afterDelete = '/' }) {
+  const tt = useTx();
   const { user, firebaseUser, deleteAccount } = useAuth();
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
@@ -57,7 +59,7 @@ export default function HesapSilKarti({ pal, afterDelete = '/' }) {
   }
 
   if (!account && !guest) {
-    return <p style={{ margin: 0, color: pal.muted, fontSize: 14, lineHeight: 1.6 }}>Hesabını silmek için önce o hesapla giriş yap; ardından bu bölümde silme düğmesi görünür.</p>;
+    return <p style={{ margin: 0, color: pal.muted, fontSize: 14, lineHeight: 1.6 }}>{tt("Hesabını silmek için önce o hesapla giriş yap; ardından bu bölümde silme düğmesi görünür.")}</p>;
   }
 
   return (
@@ -65,22 +67,22 @@ export default function HesapSilKarti({ pal, afterDelete = '/' }) {
       {account ? (
         <>
           <p style={{ margin: '0 0 8px', fontSize: 14, lineHeight: 1.6 }}>
-            <strong>{firebaseUser.email || firebaseUser.displayName}</strong> hesabını silersen şunlar <strong>kalıcı olarak</strong> silinir:
+            <strong>{firebaseUser.email || firebaseUser.displayName}</strong> {tt("hesabını silersen şunlar")} <strong>{tt("kalıcı olarak")}</strong> {tt("silinir:")}
           </p>
           <ul style={{ margin: '0 0 12px', paddingInlineStart: 20, listStyle: 'disc', fontSize: 14, lineHeight: 1.7, color: pal.muted }}>
-            <li>Profilin, puanın, seviyen ve rozetlerin</li>
-            <li>Okuma geçmişin, yer imlerin ve hedeflerin</li>
-            <li>Dönüş yolunun bulut yedeği</li>
-            <li>Giriş kaydın (Google/Apple ile bağlantı)</li>
+            <li>{tt("Profilin, puanın, seviyen ve rozetlerin")}</li>
+            <li>{tt("Okuma geçmişin, yer imlerin ve hedeflerin")}</li>
+            <li>{tt("Dönüş yolunun bulut yedeği")}</li>
+            <li>{tt("Giriş kaydın (Google/Apple ile bağlantı)")}</li>
           </ul>
           <label style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, marginBottom: 14, cursor: 'pointer' }}>
             <input type="checkbox" checked={wipe} onChange={(e) => setWipe(e.target.checked)} style={{ width: 18, height: 18, accentColor: '#DC2626' }} />
-            Bu cihazdaki verileri de sil (notlar, mektup, çocuk ilerlemesi, ayarlar)
+            {tt("Bu cihazdaki verileri de sil (notlar, mektup, çocuk ilerlemesi, ayarlar)")}
           </label>
         </>
       ) : (
         <p style={{ margin: '0 0 12px', fontSize: 14, lineHeight: 1.6 }}>
-          Misafir olarak kullanıyorsun; sunucuda sana ait bir kayıt yok. Bu cihazdaki bütün uygulama verilerini (notlar, ilerleme, ayarlar) silebilirsin.
+          {tt("Misafir olarak kullanıyorsun; sunucuda sana ait bir kayıt yok. Bu cihazdaki bütün uygulama verilerini (notlar, ilerleme, ayarlar) silebilirsin.")}
         </p>
       )}
 
@@ -89,15 +91,15 @@ export default function HesapSilKarti({ pal, afterDelete = '/' }) {
           <Trash2 size={18} color="#DC2626" /> {account ? 'Hesabımı sil' : 'Cihazdaki verileri sil'}
         </button>
       ) : (
-        <div role="alertdialog" aria-label="Silme onayı" style={{ padding: 14, borderRadius: 18, border: '1px solid #FCA5A5', background: 'rgba(220,38,38,0.07)' }}>
+        <div role="alertdialog" aria-label={tt("Silme onayı")} style={{ padding: 14, borderRadius: 18, border: '1px solid #FCA5A5', background: 'rgba(220,38,38,0.07)' }}>
           <p style={{ display: 'flex', gap: 8, margin: '0 0 12px', fontSize: 14, lineHeight: 1.55, fontWeight: 700 }}>
-            <AlertTriangle size={18} color="#DC2626" style={{ flexShrink: 0, marginTop: 2 }} /> Bu işlem geri alınamaz. Emin misin?
+            <AlertTriangle size={18} color="#DC2626" style={{ flexShrink: 0, marginTop: 2 }} /> {tt("Bu işlem geri alınamaz. Emin misin?")}
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button type="button" onClick={run} disabled={busy} style={btn(true)} data-testid="hesap-sil-onay">
-              {busy ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />} Evet, kalıcı olarak sil
+              {busy ? <Loader2 size={18} className="animate-spin" /> : <Trash2 size={18} />} {tt("Evet, kalıcı olarak sil")}
             </button>
-            <button type="button" onClick={() => setConfirm(false)} disabled={busy} style={btn(false)}>Vazgeç</button>
+            <button type="button" onClick={() => setConfirm(false)} disabled={busy} style={btn(false)}>{tt("Vazgeç")}</button>
           </div>
           {busy && step && <p style={{ margin: '10px 0 0', fontSize: 13, color: pal.muted }}>{STEP_TEXT[step] || ''}</p>}
         </div>

@@ -164,7 +164,7 @@ export default function NightPage() {
       <div className="relative flex items-center gap-3 px-5 pt-6">
         <button onClick={() => { endSession(false); navigate(-1); }}
           className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90"
-          style={{ background: NIGHT.card, border: `1px solid ${NIGHT.border}` }} aria-label="Geri">
+          style={{ background: NIGHT.card, border: `1px solid ${NIGHT.border}` }} aria-label={tt("Geri")}>
           <ArrowLeft size={18} style={{ color: NIGHT.dim }} />
         </button>
         <div>
@@ -242,7 +242,7 @@ export default function NightPage() {
                     style={minutes === d
                       ? { background: 'linear-gradient(135deg, #4F46E5, #6366F1)', color: '#fff' }
                       : { background: NIGHT.card, border: `1px solid ${NIGHT.border}`, color: NIGHT.dim }}>
-                    {d}<span className="text-[9px] font-bold"> dk</span>
+                    {d}<span className="text-[9px] font-bold"> {tt("dk")}</span>
                   </button>
                 ))}
               </div>
@@ -307,7 +307,7 @@ export default function NightPage() {
                 <VolumeX size={15} style={{ color: NIGHT.dim }} />
                 <input type="range" min="0" max="1" step="0.05" value={volume}
                   onChange={e => changeVolume(parseFloat(e.target.value))}
-                  className="flex-1 accent-indigo-400" aria-label="Ses seviyesi" />
+                  className="flex-1 accent-indigo-400" aria-label={tt("Ses seviyesi")} />
                 <Volume2 size={15} style={{ color: NIGHT.dim }} />
               </div>
 
@@ -345,7 +345,7 @@ export default function NightPage() {
                 <button onClick={() => navigate('/')}
                   className="px-5 py-3 rounded-2xl text-xs font-black active:scale-95"
                   style={{ background: 'linear-gradient(135deg, #4338CA, #6366F1)', color: '#fff' }}>
-                  Ana Sayfa
+                  {tt("Ana Sayfa")}
                 </button>
               </div>
             </motion.div>

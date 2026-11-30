@@ -112,11 +112,11 @@ export default function HifzPage() {
       <div className="min-h-screen pb-24 max-w-2xl mx-auto" style={{ background: theme.bg }}>
         {celebrate && <Confetti count={26} />}
         <div className="px-5 pt-6 flex items-center gap-3">
-          <button onClick={() => finishSession(session.graded)} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label="Bitir">
+          <button onClick={() => finishSession(session.graded)} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label={tt("Bitir")}>
             <ArrowLeft size={17} style={{ color: theme.gold }} />
           </button>
           <div className="flex-1">
-            <p className="text-sm font-black" style={{ color: theme.textPrimary }}>{track?.name} · {cur.ayah}. ayet</p>
+            <p className="text-sm font-black" style={{ color: theme.textPrimary }}>{track?.name} · {cur.ayah}{tt(". ayet")}</p>
             <p className="text-[10px]" style={{ color: theme.textSecondary }}>{session.idx + 1}/{session.queue.length} {tt('kart')}</p>
           </div>
           <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ background: `${theme.gold}15` }}>
@@ -213,12 +213,12 @@ export default function HifzPage() {
       <div className="min-h-screen pb-24 max-w-2xl mx-auto" style={{ background: theme.bg }}>
         {celebrate && <Confetti count={26} />}
         <div className="px-5 pt-6 flex items-center gap-3">
-          <button onClick={() => setTrackNo(null)} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label="Geri">
+          <button onClick={() => setTrackNo(null)} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label={tt("Geri")}>
             <ArrowLeft size={17} style={{ color: theme.gold }} />
           </button>
           <div className="flex-1">
-            <p className="text-lg font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{track.name} Sûresi</p>
-            <p className="text-[10px]" style={{ color: theme.textSecondary }}>{prog.solid}/{prog.total} ayet sağlam · {STATUS_LABEL.solid}: 7+ gün aralık</p>
+            <p className="text-lg font-black" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{track.name} {tt("Sûresi")}</p>
+            <p className="text-[10px]" style={{ color: theme.textSecondary }}>{prog.solid}/{prog.total} {tt("ayet sağlam ·")} {STATUS_LABEL.solid}{tt(": 7+ gün aralık")}</p>
           </div>
           <p className="text-2xl" dir="rtl" style={{ fontFamily: "'Amiri', serif", color: theme.gold }}>{track.ar}</p>
         </div>
@@ -266,7 +266,7 @@ export default function HifzPage() {
     <div className="min-h-screen pb-24 max-w-3xl mx-auto" style={{ background: theme.bg }}>
       {celebrate && <Confetti count={26} />}
       <div className="px-5 pt-6 pb-3 flex items-center gap-3">
-        <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label="Geri">
+        <button onClick={() => navigate(-1)} className="w-9 h-9 rounded-xl flex items-center justify-center active:scale-90" style={{ background: `${theme.gold}10` }} aria-label={tt("Geri")}>
           <ArrowLeft size={17} style={{ color: theme.gold }} />
         </button>
         <div>

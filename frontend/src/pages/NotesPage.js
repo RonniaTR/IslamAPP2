@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Heart, Trash2, Copy, Share2, Sparkles, BookOpen, Loader2, Check, ScrollText } from 'lucide-react';
@@ -6,6 +7,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import api from '../api';
 
 export default function NotesPage() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { t } = useLang();
   const { theme } = useTheme();
@@ -137,7 +139,7 @@ export default function NotesPage() {
                 {note.surah_number && (
                   <button onClick={() => navigate(`/quran/${note.surah_number}`)} data-testid={`note-go-surah-${i}`}
                     className="mt-2 text-[10px] text-emerald-400 hover:text-emerald-300 transition-colors">
-                    Sure {note.surah_number}, Ayet {note.verse_number} →
+                    {tt("Sure")} {note.surah_number}{tt(", Ayet")} {note.verse_number} →
                   </button>
                 )}
 

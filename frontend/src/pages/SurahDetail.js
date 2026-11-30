@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Play, Pause, MoreVertical, BookOpen, Share2, Info } from 'lucide-react';
@@ -12,6 +13,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { alfa, karistir } from '../styles/renk';
 
 export default function SurahDetail() {
+  const tt = useTx();
   const { surahNumber } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -155,15 +157,15 @@ export default function SurahDetail() {
       <div style={{ minHeight: '100vh', background: theme.bg, color: theme.textPrimary, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24, textAlign: 'center' }}>
         {hata || (!loading && !surah) ? (
           <>
-            <Typography variant="bodySmall" style={{ color: theme.textPrimary, fontWeight: 700, fontSize: 17 }}>Sure şu an açılamadı</Typography>
-            <Typography variant="bodySmall" style={{ color: theme.textSecondary, maxWidth: 320 }}>Ayet ve meal için internet bağlantısı gerekiyor. Mushaf'ı cihazdaki sayfalarla açabilirsin.</Typography>
+            <Typography variant="bodySmall" style={{ color: theme.textPrimary, fontWeight: 700, fontSize: 17 }}>{tt("Sure şu an açılamadı")}</Typography>
+            <Typography variant="bodySmall" style={{ color: theme.textSecondary, maxWidth: 320 }}>{tt("Ayet ve meal için internet bağlantısı gerekiyor. Mushaf'ı cihazdaki sayfalarla açabilirsin.")}</Typography>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button type="button" onClick={() => window.location.reload()} style={{ height: 44, padding: '0 18px', borderRadius: 22, border: `1px solid ${theme.cardBorder}`, background: theme.surface, color: theme.textPrimary, fontWeight: 700 }}>Tekrar dene</button>
-              <button type="button" onClick={() => navigate('/mushaf')} style={{ height: 44, padding: '0 18px', borderRadius: 22, border: 'none', background: theme.gold, color: '#1A1406', fontWeight: 700 }}>Mushaf'ı aç</button>
+              <button type="button" onClick={() => window.location.reload()} style={{ height: 44, padding: '0 18px', borderRadius: 22, border: `1px solid ${theme.cardBorder}`, background: theme.surface, color: theme.textPrimary, fontWeight: 700 }}>{tt("Tekrar dene")}</button>
+              <button type="button" onClick={() => navigate('/mushaf')} style={{ height: 44, padding: '0 18px', borderRadius: 22, border: 'none', background: theme.gold, color: '#1A1406', fontWeight: 700 }}>{tt("Mushaf'ı aç")}</button>
             </div>
           </>
         ) : (
-          <Typography variant="bodySmall" style={{ color: altin, fontWeight: 700 }}>Sure yükleniyor…</Typography>
+          <Typography variant="bodySmall" style={{ color: altin, fontWeight: 700 }}>{tt("Sure yükleniyor…")}</Typography>
         )}
       </div>
     );
@@ -181,7 +183,7 @@ export default function SurahDetail() {
       <div style={{ position: 'sticky', top: 0, zIndex: 10, background: alfa(theme.bg, 0.94), backdropFilter: 'blur(10px)', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: `1px solid ${theme.cardBorder}` }}>
         <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', color: theme.textPrimary, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <ChevronLeft size={24} />
-          <Typography variant="bodySmall" style={{ color: theme.textPrimary, fontWeight: 600 }}>Geri</Typography>
+          <Typography variant="bodySmall" style={{ color: theme.textPrimary, fontWeight: 600 }}>{tt("Geri")}</Typography>
         </button>
         <Typography variant="bodySmall" style={{ color: theme.textPrimary, fontWeight: 700, fontSize: '18px' }}>
           {surah.name}
@@ -207,7 +209,7 @@ export default function SurahDetail() {
           </Typography>
           <div style={{ width: '60%', height: '1px', background: theme.cardBorder, margin: '16px auto', position: 'relative', zIndex: 2 }} />
           <Typography variant="caption" style={{ color: theme.textSecondary, fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', position: 'relative', zIndex: 2 }}>
-            <span>{surah.revelationType}</span> • <span>{surah.totalVerses} Ayet</span>
+            <span>{surah.revelationType}</span> • <span>{surah.totalVerses} {tt("Ayet")}</span>
           </Typography>
 
           <button 
@@ -288,7 +290,7 @@ export default function SurahDetail() {
                 marginTop: '16px', padding: '16px', background: alfa(theme.gold, 0.06), borderRadius: '12px',
                 borderInlineStart: `4px solid ${theme.gold}`
               }}>
-                <Typography variant="caption" style={{ color: altin, fontWeight: 700, marginBottom: '8px', display: 'block' }}>TEFSİR</Typography>
+                <Typography variant="caption" style={{ color: altin, fontWeight: 700, marginBottom: '8px', display: 'block' }}>{tt("TEFSİR")}</Typography>
                 <Typography variant="bodySmall" style={{ color: theme.textSecondary, fontSize: '14px', lineHeight: 1.6 }}>
                   {ayah.tafsir}
                 </Typography>
@@ -305,7 +307,7 @@ export default function SurahDetail() {
         {surah.mealCredit && (
           <a href={surah.mealUrl} target="_blank" rel="noopener noreferrer"
             style={{ display: 'block', textAlign: 'center', color: theme.textSecondary, fontSize: '11px', padding: '8px 0 24px', textDecoration: 'none' }}>
-            Meal: {surah.mealCredit}
+            {tt("Meal:")} {surah.mealCredit}
           </a>
         )}
       </div>

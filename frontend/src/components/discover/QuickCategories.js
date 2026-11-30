@@ -1,9 +1,11 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { ChevronRight, BookOpen, Heart, Star, Moon, Book, Scale, Sun, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../contexts/ThemeContext';
 
 export function QuickCategories() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { theme } = useTheme();
 
@@ -21,13 +23,13 @@ export function QuickCategories() {
   return (
     <div className="flex flex-col font-sans">
       <div className="flex justify-between items-center px-4 mb-4">
-        <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>Hızlı Kategoriler</h2>
+        <h2 className="text-xl font-bold tracking-wide" style={{ color: theme.textPrimary }}>{tt("Hızlı Kategoriler")}</h2>
         <button 
           onClick={() => navigate('/library')}
           className="text-xs font-bold flex items-center gap-1 transition-colors"
           style={{ color: theme.isDark ? theme.gold : theme.primary }}
         >
-          Tümü <ChevronRight size={14} />
+          {tt("Tümü")} <ChevronRight size={14} />
         </button>
       </div>
 

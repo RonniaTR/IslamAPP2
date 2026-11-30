@@ -1,17 +1,20 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Play, Mic, RotateCcw, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
+import { ayet, meal, adres, kaynakVeKunye } from '../../data/kuran';
 
 const DAILY_DUAS = [
-  { id: 1, title: 'İlmi Artırma Duası', arabic: 'رَبِّ زِدْنِي عِلْمًا', reading: 'Rabbi zidni ilme.', meaning: '"Rabbim! İlmimi artır."' },
+  { ayet: adres('20:114#15-17'), kunye: kaynakVeKunye('20:114#15-17'), id: 1, title: 'İlmi Artırma Duası', arabic: ayet('20:114#15-17'), reading: 'Rabbi zidni ilme.', meaning: meal('20:114#15-17') },
   { id: 2, title: 'Yemekten Sonra', arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا', reading: 'Elhamdülillâhillezî et’amenâ ve sekanâ.', meaning: '"Bizi yediren ve içiren Allah\'a hamdolsun."' },
   { id: 3, title: 'Uyku Duası', arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا', reading: 'Bismikellâhümme emûtü ve ahyâ.', meaning: '"Senin adınla Allah\'ım, ölür (uyur) ve dirilirim (uyanırım)."' },
-  { id: 4, title: 'Anne Baba İçin', arabic: 'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا', reading: 'Rabbirhamhümâ kemâ rabbeyânî sağîrâ.', meaning: '"Rabbim! Küçüklüğümde onlar beni nasıl yetiştirmişlerse, şimdi sen de onlara (öyle) merhamet et!"' },
+  { ayet: adres('17:24#8-12'), kunye: kaynakVeKunye('17:24#8-12'), id: 4, title: 'Anne Baba İçin', arabic: ayet('17:24#8-12'), reading: 'Rabbirhamhümâ kemâ rabbeyânî sağîrâ.', meaning: meal('17:24#8-12') },
 ];
 
 export default function KidsDuaList() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -76,11 +79,14 @@ export default function KidsDuaList() {
               
               <div>
                 <p style={{ fontSize: '12px', fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '1px', margin: '0 0 8px 0', fontFamily: TYPOGRAPHY.fonts.kids }}>
-                  Anlamı:
+                  {tt("Anlamı:")}
                 </p>
                 <p style={{ fontSize: '15px', color: '#4B5563', margin: 0, fontFamily: TYPOGRAPHY.fonts.kids }}>
                   {currentDua.meaning}
                 </p>
+                {currentDua.kunye && (
+                  <p style={{ fontSize: '11px', color: '#9CA3AF', margin: '6px 0 0 0', fontFamily: TYPOGRAPHY.fonts.kids }}>{currentDua.kunye}</p>
+                )}
               </div>
             </div>
           </motion.div>
@@ -130,7 +136,7 @@ export default function KidsDuaList() {
             boxShadow: SHADOWS.sm, opacity: currentIndex === 0 ? 0.5 : 1
           }}
         >
-          <ChevronLeft size={20} /> Önceki
+          <ChevronLeft size={20} /> {tt("Önceki")}
         </button>
         <button 
           onClick={nextDua}
@@ -143,7 +149,7 @@ export default function KidsDuaList() {
             boxShadow: SHADOWS.sm, opacity: currentIndex === DAILY_DUAS.length - 1 ? 0.5 : 1
           }}
         >
-          Sonraki <ArrowRight size={20} />
+          {tt("Sonraki")} <ArrowRight size={20} />
         </button>
       </div>
     </div>

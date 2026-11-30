@@ -180,6 +180,43 @@ Object.assign(THEMES, {
   }),
 });
 
+// ─── KANDİL GECELERİ TEMALARI (paket: 'kandil_temalari', erişim puanıyla açılır — services/paketler.js) ───
+// Beş mübarek geceye özel koyu temalar; mübarek gecede uygulama ilgili temayı hatırlatır (components/erisim/PaketMujdesi).
+const kandilTema = (id, kandil, name, icon, mood, r) => derive('dark', {
+  id, kandil, name, icon, mood, ...r,
+  navBg: `${r.bg}F7`, cardBg: r.surface, cardBorder: `${r.gold}24`, glassBg: `${r.surface}99`, isDark: true,
+});
+Object.assign(THEMES, {
+  kandil_mevlid: kandilTema('kandil_mevlid', 'mevlid', 'Mevlid Gecesi', '🌹', 'Gül kokulu doğum gecesi', {
+    bg: '#1A0E14', surface: '#26141D', surfaceLight: '#361D2A', surfaceAlt: '#1F1118',
+    primary: '#9C3B62', primaryLight: '#C45A84', primaryDark: '#6E2645', gold: '#E8B86A', goldLight: '#F5D59A',
+    textPrimary: '#F7E9EE', textSecondary: '#C4A2B0', textMuted: '#8C6B79',
+  }),
+  kandil_regaib: kandilTema('kandil_regaib', 'regaib', 'Regaib Gecesi', '✨', 'Rağbet ve dilek gecesi', {
+    bg: '#120E1F', surface: '#1C1630', surfaceLight: '#2A2245', surfaceAlt: '#161227',
+    primary: '#5B45A8', primaryLight: '#7C66CC', primaryDark: '#3C2C75', gold: '#E6C46E', goldLight: '#F4DC9C',
+    textPrimary: '#EEE9FA', textSecondary: '#ADA2C8', textMuted: '#776D92',
+  }),
+  kandil_mirac: kandilTema('kandil_mirac', 'mirac', 'Miraç Gecesi', '🌌', 'Göğe yükselen yol', {
+    bg: '#060B1C', surface: '#0D1530', surfaceLight: '#162247', surfaceAlt: '#091026',
+    primary: '#2D4C9E', primaryLight: '#4A6DC9', primaryDark: '#1C3270', gold: '#F0CC70', goldLight: '#FFE3A0',
+    textPrimary: '#E8EDFB', textSecondary: '#9AA6C8', textMuted: '#5E6A8C',
+  }),
+  kandil_berat: kandilTema('kandil_berat', 'berat', 'Berat Gecesi', '📜', 'Af ve kurtuluş beratı', {
+    bg: '#04161A', surface: '#0A2228', surfaceLight: '#123138', surfaceAlt: '#071C21',
+    primary: '#16756F', primaryLight: '#24A096', primaryDark: '#0D504C', gold: '#E3BE6A', goldLight: '#F2D79A',
+    textPrimary: '#E3F4F1', textSecondary: '#96BAB5', textMuted: '#5E8580',
+  }),
+  kandil_kadir: kandilTema('kandil_kadir', 'kadir', 'Kadir Gecesi', '✨', 'Bin aydan hayırlı nur', {
+    bg: '#0B0904', surface: '#16120A', surfaceLight: '#231C10', surfaceAlt: '#100D07',
+    primary: '#8A6A1E', primaryLight: '#B89030', primaryDark: '#5E4813', gold: '#F2C65A', goldLight: '#FFE08F',
+    textPrimary: '#FBF2DC', textSecondary: '#C7B48A', textMuted: '#86775A',
+  }),
+});
+export const KANDIL_TEMALARI = ['kandil_mevlid', 'kandil_regaib', 'kandil_mirac', 'kandil_berat', 'kandil_kadir'];
+/** islamicCalendar gece kimliği (ör. 'mirac-1448') → tema kimliği */
+export const kandilTemasi = (geceId) => { const k = String(geceId || '').split('-')[0]; return THEMES[`kandil_${k}`] ? `kandil_${k}` : null; };
+
 // ─── YAZI STİLİ ─── Hepsi SIL Open Font License. Arapça metin bu ayardan etkilenmez.
 export const FONT_STYLES = {
   // Zarif: başlıklar Fraunces (yumuşak, yüksek kontrastlı serif), metin Noto Sans. Yeni kullanıcının varsayılanı.
@@ -282,7 +319,7 @@ export function ThemeProvider({ children }) {
   };
 
   const toggleTheme = () => {
-    const ids = Object.keys(THEMES);
+    const ids = Object.keys(THEMES).filter((k) => !k.startsWith('kandil_'));
     const idx = ids.indexOf(themeId);
     setThemeId(ids[(idx + 1) % ids.length]);
   };

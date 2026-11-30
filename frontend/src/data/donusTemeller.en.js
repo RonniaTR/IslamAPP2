@@ -154,12 +154,10 @@ const EN = {
     items: [
       {
         title: `Al-Fatihah`,
-        tr: `In the name of Allah, the Most Merciful, the Most Compassionate. All praise belongs to Allah, Lord of the worlds. The Most Merciful, the Most Compassionate. Master of the Day of Judgement. You alone we worship, and You alone we ask for help. Guide us to the straight path — the path of those You have blessed, not of those who earned anger, nor of those who went astray.`,
         body: `Recited in every unit of prayer. This is the first text to memorise.`
       },
       {
         title: `Al-Ikhlas`,
-        tr: `Say: He is Allah, the One. Allah, upon whom all depend and who depends on nothing. He neither begets nor was begotten. And there is nothing comparable to Him.`,
         body: `Four verses. The easiest surah to recite after al-Fatihah.`
       },
       {
@@ -179,7 +177,6 @@ const EN = {
       },
       {
         title: `Rabbana atina`,
-        tr: `Our Lord, give us good in this world and good in the hereafter, and protect us from the punishment of the Fire.`,
         body: `Recited just before the salam. (al-Baqarah 201)`
       },
     ],
@@ -226,7 +223,6 @@ const EN = {
       { title: `What breaks the fast`, body: `Knowingly eating, drinking, or being intimate with one's spouse. Eating out of forgetfulness does not break it — you continue the moment you remember.` },
       {
         title: `Those who do not fast`, body: `The sick, the traveller, the pregnant and nursing woman, the menstruating woman, the very elderly. Some make it up later; those with a permanent barrier give fidyah. This is not an evasion but the ruling of the religion itself.`,
-        tr: `Whoever among you is ill or on a journey shall fast the same number of other days.`
       },
       { title: `Not just the stomach`, body: `The Prophet said that Allah has no need for the hunger of one who does not give up false speech and acting upon it. (Bukhari, Fasting 8) Fasting is not a diet but a discipline.` },
       {

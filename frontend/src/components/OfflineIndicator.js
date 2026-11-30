@@ -1,8 +1,10 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { WifiOff } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function OfflineIndicator() {
+  const tt = useTx();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function OfflineIndicator() {
         >
           <div className="bg-red-500 text-white px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-bold pointer-events-auto">
             <WifiOff size={14} />
-            İnternet bağlantısı yok, çevrimdışı moddasınız
+            {tt("İnternet bağlantısı yok, çevrimdışı moddasınız")}
           </div>
         </motion.div>
       )}

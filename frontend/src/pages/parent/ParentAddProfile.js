@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, Camera } from 'lucide-react';
@@ -5,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
 
 export default function ParentAddProfile() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [gender, setGender] = useState('erkek');
 
@@ -20,7 +22,7 @@ export default function ParentAddProfile() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.primary, margin: 0 }}>
-          Yeni Çocuk Ekle
+          {tt("Yeni Çocuk Ekle")}
         </h1>
       </div>
 
@@ -44,10 +46,10 @@ export default function ParentAddProfile() {
         {/* Form */}
         <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#4B5563', marginBottom: '8px', fontFamily: TYPOGRAPHY.fonts.primary }}>Çocuğun Adı</label>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#4B5563', marginBottom: '8px', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Çocuğun Adı")}</label>
             <input
               type="text"
-              placeholder="Ali"
+              placeholder={tt("Ali")}
               style={{
                 width: '100%', padding: '16px', borderRadius: RADIUS.xl,
                 border: '1px solid #E5E7EB', background: '#FFFFFF',
@@ -58,7 +60,7 @@ export default function ParentAddProfile() {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#4B5563', marginBottom: '8px', fontFamily: TYPOGRAPHY.fonts.primary }}>Yaşı</label>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#4B5563', marginBottom: '8px', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Yaşı")}</label>
             <input
               type="number"
               placeholder="7"
@@ -72,7 +74,7 @@ export default function ParentAddProfile() {
           </div>
 
           <div>
-            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#4B5563', marginBottom: '8px', fontFamily: TYPOGRAPHY.fonts.primary }}>Cinsiyet</label>
+            <label style={{ display: 'block', fontSize: '14px', fontWeight: 700, color: '#4B5563', marginBottom: '8px', fontFamily: TYPOGRAPHY.fonts.primary }}>{tt("Cinsiyet")}</label>
             <div style={{ display: 'flex', gap: '16px' }}>
               <button
                 onClick={() => setGender('kiz')}
@@ -85,7 +87,7 @@ export default function ParentAddProfile() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
                 }}
               >
-                Kız
+                {tt("Kız")}
               </button>
               <button
                 onClick={() => setGender('erkek')}
@@ -98,7 +100,7 @@ export default function ParentAddProfile() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
                 }}
               >
-                Erkek
+                {tt("Erkek")}
               </button>
             </div>
           </div>
@@ -115,7 +117,7 @@ export default function ParentAddProfile() {
             boxShadow: '0 4px 10px rgba(16, 185, 129, 0.3)'
           }}
         >
-          Kaydet
+          {tt("Kaydet")}
         </button>
       </div>
     </div>

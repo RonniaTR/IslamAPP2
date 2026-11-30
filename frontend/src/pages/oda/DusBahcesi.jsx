@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -556,6 +557,7 @@ export function Lanterns({ benim, onun, onunVar, bagli, durum, myMic = false, pe
 
 /** Uçan kalpler ve şakayık çiçekleri (her iki taraftan). */
 export function Hearts({ list }) {
+  const tt = useTx();
   return (
     <div aria-hidden style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 55, overflow: 'hidden' }}>
       <AnimatePresence>
@@ -598,7 +600,7 @@ export function Hearts({ list }) {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  Şakayık 🌸
+                  {tt("Şakayık 🌸")}
                 </span>
               </>
             ) : (

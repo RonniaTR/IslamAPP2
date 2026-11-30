@@ -3,6 +3,7 @@
 // Her durak: sinematik özet + karışık etkileşimler (soru, sıralama).
 // Tüm bilgiler yaygın kabul gören siyer kaynaklarına dayanır.
 // step türleri: { type:'mc', q, o, a, exp } | { type:'order', title, items }
+import { meal, kaynak } from './kuran';
 
 export const ADVENTURE = [
   {
@@ -91,7 +92,7 @@ export const ADVENTURE = [
     steps: [
       { type: 'mc', q: 'Hudeybiye Antlaşması hangi yıl imzalandı?', o: ['628 (Hicri 6)', '624', '630', '632'], a: 0, exp: 'Hicretin 6. yılında Mekkelilerle imzalandı.' },
       { type: 'mc', q: 'Müslümanlar o yıl hangi amaçla yola çıkmıştı?', o: ['Umre (Kâbe ziyareti)', 'Savaş', 'Ticaret', 'Hac'], a: 0, exp: 'Umre niyetiyle ihramlı ve silahsız yola çıkmışlardı.' },
-      { type: 'mc', q: "Kur'an bu antlaşmayı nasıl niteledi?", o: ["'Apaçık bir fetih' (Fetih 1)", 'Bir yenilgi', 'Bir imtihan', 'Bir ceza'], a: 0, exp: "'Biz sana apaçık bir fetih verdik' (Fetih 1) — barış, fetihlerin kapısı oldu." },
+      { type: 'mc', q: "Kur'an bu antlaşmayı nasıl niteledi?", o: ["'Apaçık bir fetih' (Fetih 1)", 'Bir yenilgi', 'Bir imtihan', 'Bir ceza'], a: 0, exp: `"${meal('48:1')}" (${kaynak('48:1')}; meal: Rowad) — barış, fetihlerin kapısı oldu.` },
       { type: 'mc', q: 'Antlaşma görünüşte nasıldı, sonuçta ne oldu?', o: ['Aleyhte görünüyordu; İslam barış döneminde hızla yayıldı', 'Lehte görünüyordu; bozuldu', 'Hiç uygulanmadı', 'Savaşı başlattı'], a: 0, exp: 'İki yıl içinde Müslümanların sayısı katlandı; 630\'da Mekke fethedildi.' },
     ],
   },

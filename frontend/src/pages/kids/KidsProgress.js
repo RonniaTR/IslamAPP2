@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft } from 'lucide-react';
@@ -5,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { TYPOGRAPHY, RADIUS, SHADOWS } from '../../styles/designTokens';
 
 export default function KidsProgress() {
+  const tt = useTx();
   const navigate = useNavigate();
 
   const stats = [
@@ -36,7 +38,7 @@ export default function KidsProgress() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, margin: 0 }}>
-          İlerlemem
+          {tt("İlerlemem")}
         </h1>
       </div>
 
@@ -50,16 +52,16 @@ export default function KidsProgress() {
               <circle cx="50" cy="50" r="45" fill="none" stroke="#10B981" strokeWidth="10" strokeDasharray="283" strokeDashoffset="70" strokeLinecap="round" />
             </svg>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontSize: '14px', color: '#6B7280', fontWeight: 700, fontFamily: TYPOGRAPHY.fonts.kids }}>Seviye</span>
+              <span style={{ fontSize: '14px', color: '#6B7280', fontWeight: 700, fontFamily: TYPOGRAPHY.fonts.kids }}>{tt("Seviye")}</span>
               <span style={{ fontSize: '48px', fontWeight: 800, color: '#1F2937', lineHeight: 1 }}>4</span>
             </div>
           </div>
           
           <p style={{ fontSize: '16px', fontWeight: 700, color: '#10B981', fontFamily: TYPOGRAPHY.fonts.kids, margin: '0 0 8px 0', textAlign: 'center' }}>
-            Harika gidiyorsun!
+            {tt("Harika gidiyorsun!")}
           </p>
           <p style={{ fontSize: '14px', color: '#6B7280', fontFamily: TYPOGRAPHY.fonts.kids, margin: 0, textAlign: 'center' }}>
-            Sonraki seviyeye 25 puan kaldı.
+            {tt("Sonraki seviyeye 25 puan kaldı.")}
           </p>
         </div>
 
@@ -91,7 +93,7 @@ export default function KidsProgress() {
         {/* Weekly Activity */}
         <div style={{ background: '#FFFFFF', borderRadius: RADIUS['2xl'], padding: '24px', boxShadow: SHADOWS.sm }}>
           <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, margin: '0 0 24px 0' }}>
-            Haftalık Aktivite
+            {tt("Haftalık Aktivite")}
           </h2>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', height: '150px' }}>
             {weeklyData.map((data, i) => (

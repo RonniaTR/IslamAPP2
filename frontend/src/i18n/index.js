@@ -30,6 +30,13 @@ const CHAIN = {
   ar: [AR, EN],
 };
 
+/** Tarih ve sayı biçimi için seçili dilin yerel ayarı (Arapçada miladi takvim ve Latin rakam). */
+export function yerel() {
+  let l = 'tr';
+  try { l = localStorage.getItem('app_lang') || 'tr'; } catch { /* yok */ }
+  return l === 'en' ? 'en-GB' : l === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'tr-TR';
+}
+
 export function ttFor(lang, text) {
   if (!text || lang === 'tr') return text;
   const chain = CHAIN[lang];
@@ -42,8 +49,15 @@ export function ttFor(lang, text) {
 }
 
 export function useTx() {
-  const { lang } = useLang();
+  // Dil sağlayıcısının dışında (ör. hata ekranı) da çökmesin: dil yoksa metin olduğu gibi döner
+  const { lang } = useLang() || {};
   return (text) => ttFor(lang, text);
+}
+
+/** JSX içinde hook kullanılamayan yerler için: <T>Metin</T> → seçili dildeki karşılığı. */
+export function T({ children }) {
+  const tt = useTx();
+  return typeof children === 'string' ? tt(children) : children;
 }
 
 export default useTx;

@@ -1,6 +1,6 @@
 // 📍 KALDIĞIN YER — uygulamanın her yerinden "devam et" için tek kaynak.
 // Kur'an (sure/âyet), Mushaf (sayfa), kütüphane kitapları (Müslüman Olmak, Hikmet Mecmuası Sayı 1 & 2)
-// ve Dönüş Odası (Kırk Perde) okunurken kendi anahtarlarına yazar; burada en son dokunulan seçilir.
+// Siyer-i Nebî (sahne) ve Dönüş Odası (Kırk Perde) okunurken kendi anahtarlarına yazar; burada en son dokunulan seçilir.
 import { QURAN_PUBLIC } from '../config/quranAccess';
 
 const oku = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -57,6 +57,19 @@ export function devamAdaylari() {
       });
     }
   });
+  // Siyer-i Nebî: en son açılan sahne
+  const sy = oku('siyer_son_v1');
+  if (sy && sy.pid && sy.sid) {
+    out.push({
+      anahtar: `siyer:${sy.pid}:${sy.sid}`,
+      etiket: 'Siyer-i Nebî',
+      baslik: sy.baslik || 'Siyer-i Nebî',
+      alt: 'Kaldığın sahneden devam',
+      oran: null,
+      yol: `/siyer/${sy.pid}/${sy.sid}`,
+      ts: sy.ts || 0,
+    });
+  }
   // Dönüş Odası (Kırk Perde) yolculuğu
   const prof = oku('islamic_path_profile_v1');
   if (prof && prof.mode === 'return' && prof.returnStartedAt) {
@@ -83,7 +96,8 @@ export function devamSec(konum) {
   if (!a) return null;
   const hedefYol = a.yol.split('?')[0];
   if (konum.pathname.startsWith('/quran/') || konum.pathname.startsWith('/mushaf')) return null;
-  if (['/chat', '/multiplayer', '/donus'].some((y) => konum.pathname.startsWith(y))) return null;
+  if (['/chat', '/multiplayer', '/donus', '/odul'].some((y) => konum.pathname.startsWith(y))) return null;
+  if (konum.pathname.startsWith('/siyer') && a.anahtar.startsWith('siyer:')) return null; // Siyer'in kendi "Kaldığın yer" kartı var
   if (hedefYol === konum.pathname) return null;
   return a;
 }

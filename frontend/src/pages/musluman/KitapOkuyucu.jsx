@@ -1,9 +1,13 @@
+import { useTx } from '../../i18n';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useMotionValue, useTransform, animate, AnimatePresence } from 'framer-motion';
 import {
-  ArrowLeft, List, Bookmark, BookmarkCheck, Volume2, Square, Mic, MicOff, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X, Moon, Sun, Share2, Download, Copy, BookMarked,
+  ArrowLeft, List, Bookmark, BookmarkCheck, Volume2, Square, Mic, MicOff, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X, Moon, Sun, Share2, Download, Copy, BookMarked, Headphones, Pause, Lock,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { enIyiTurkceSes, anlatimHizi, cumlele } from '../../services/anlatim';
+import { sesKaydi, useErisimPuani, paketBul } from '../../services/paketler';
 import { KITAP, MECMUA, FONT, SAYFA } from './tema';
 import {
   Blok, GENISLIK, ICERIK_Y, ARALIK, BASLIK_Y, ALT_Y, paragrafStili, parcaHtml, blokMetni, ayetEtiketi,
@@ -88,6 +92,7 @@ function Olcer({ kitap, onBitti }) {
 
 /* ——— Tek sayfa ——— */
 const Sayfa = React.memo(function Sayfa({ i, kitap, dizgi, taraf, isaretli, onGit }) {
+  const tt = useTx();
   const s = dizgi.sayfalar[i];
   if (!s) return null;
   const mecmua = kitap.tema === 'mecmua';
@@ -123,7 +128,7 @@ const Sayfa = React.memo(function Sayfa({ i, kitap, dizgi, taraf, isaretli, onGi
         <div aria-hidden style={{ position: 'absolute', top: 0, bottom: 0, [sirt]: 0, width: 34, background: `linear-gradient(to ${sirt === 'left' ? 'right' : 'left'}, rgba(60,40,10,${taraf === 'tek' ? 0.10 : 0.16}), transparent)`, pointerEvents: 'none' }} />
       )}
       {isaretli && (
-        <div aria-label="Ayraç" style={{ position: 'absolute', top: -2, right: 34, width: 16, height: 54, background: KITAP.kiremit, clipPath: 'polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)', boxShadow: '0 2px 4px rgba(0,0,0,.2)' }} />
+        <div aria-label={tt("Ayraç")} style={{ position: 'absolute', top: -2, right: 34, width: 16, height: 54, background: KITAP.kiremit, clipPath: 'polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)', boxShadow: '0 2px 4px rgba(0,0,0,.2)' }} />
       )}
     </div>
   );
@@ -208,6 +213,7 @@ const sesliOkumaVar = typeof window !== 'undefined' && 'speechSynthesis' in wind
 
 /* ——— OKUYUCU ——— */
 export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false }) {
+  const tt = useTx();
   const [hazir, setHazir] = useState(false);
   const [dizgi, setDizgi] = useState(() => kitap._dizgi || null);
   const ekran = useEkran();
@@ -454,14 +460,23 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
     };
     window.speechSynthesis.cancel();
     if (!metin.trim()) { zaman = setTimeout(sonraki, 1200); return () => clearTimeout(zaman); }
-    const u = new window.SpeechSynthesisUtterance(metin);
-    u.lang = 'tr-TR';
-    const ses = window.speechSynthesis.getVoices().find((v) => /^tr/i.test(v.lang));
-    if (ses) u.voice = ses;
-    u.rate = 0.95;
-    u.onend = () => { zaman = setTimeout(sonraki, 500); };
-    window.speechSynthesis.speak(u);
-    return () => { clearTimeout(zaman); u.onend = null; };
+    // Sayfa cümle cümle okunur (uzun metinde tarayıcı sesi kesmesin). Ses ve hız: Ayarlar → Sesli anlatım.
+    const parcalar = cumlele(metin);
+    let iptal = false; let simdiki = null;
+    const oku = (i) => {
+      if (iptal) return;
+      if (i >= parcalar.length) { zaman = setTimeout(sonraki, 500); return; }
+      const u = new window.SpeechSynthesisUtterance(parcalar[i]);
+      u.lang = 'tr-TR';
+      const ses = enIyiTurkceSes();
+      if (ses) u.voice = ses;
+      u.rate = 0.95 * anlatimHizi();
+      u.onend = () => oku(i + 1);
+      simdiki = u;
+      window.speechSynthesis.speak(u);
+    };
+    oku(0);
+    return () => { iptal = true; clearTimeout(zaman); if (simdiki) simdiki.onend = null; };
   }, [okuyor, idx, flip, cift, N, sayfaMetni, enSonGorunum, ilerle, sesiDurdur, bildir]);
 
   useEffect(() => () => { if (sesliOkumaVar) window.speechSynthesis.cancel(); }, []);
@@ -558,6 +573,26 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
     kitap.bolumler.forEach((b) => { if (dizgi.bolumSayfa[b.id] <= p) son = b; });
     return son;
   }, [dizgi, idx, cift, N, kitap.bolumler]);
+
+  // 🎧 Bâbın ses kaydı (data/sesKatalogu.js: 'kitap:<bolumId>' / 'mecmua:<bolumId>').
+  // Herkese açılmadıysa yalnız "Sesli Bâb · Erken Dinleyici" paketi açık olana çalar (puan harcanmaz).
+  const erisimP = useErisimPuani();
+  const navigateKayit = useNavigate();
+  const bolumKaydi = useMemo(() => (aktifBolum ? sesKaydi(`${mecmua ? 'mecmua' : 'kitap'}:${aktifBolum.id}`, erisimP) : { durum: 'yok' }), [aktifBolum, mecmua, erisimP]);
+  const kayitSesi = useRef(null);
+  const [kayitCaliyor, setKayitCaliyor] = useState(false);
+  useEffect(() => () => { if (kayitSesi.current) kayitSesi.current.pause(); }, []);
+  useEffect(() => { if (kayitSesi.current) { kayitSesi.current.pause(); kayitSesi.current = null; setKayitCaliyor(false); } }, [aktifBolum]);
+  const kayitDegis = () => {
+    if (bolumKaydi.durum === 'erken-kilitli') { navigateKayit('/odul#paketler'); return; }
+    if (kayitCaliyor && kayitSesi.current) { kayitSesi.current.pause(); setKayitCaliyor(false); return; }
+    if (!kayitSesi.current) {
+      kayitSesi.current = new Audio(bolumKaydi.kayit.url);
+      kayitSesi.current.onended = () => setKayitCaliyor(false);
+    }
+    if (sesliOkumaVar) window.speechSynthesis.cancel();
+    kayitSesi.current.play().then(() => setKayitCaliyor(true)).catch(() => setKayitCaliyor(false));
+  };
 
   // Aktif sayfadaki öne çıkan hikmet bloğu (Mühürlü Hikmet Kartı için)
   const sayfaHikmeti = useMemo(() => {
@@ -744,17 +779,25 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
     >
       {/* Üst çubuk */}
       <div style={{ position: 'absolute', top: 'env(safe-area-inset-top, 0px)', left: 0, right: 0, height: UST, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', zIndex: 20, opacity: arayuz ? 1 : 0, pointerEvents: arayuz ? 'auto' : 'none', transition: 'opacity .25s' }}>
-        <button type="button" aria-label="Kitabı kapat" onClick={onKapat} style={dugme}><ArrowLeft size={20} /></button>
+        <button type="button" aria-label={tt("Kitabı kapat")} onClick={onKapat} style={dugme}><ArrowLeft size={20} /></button>
         <div style={{ flex: 1, minWidth: 0, lineHeight: 1.15 }}>
           <div style={{ fontFamily: FONT.baslik, fontWeight: 800, fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{kitap.baslik}</div>
           <div style={{ fontFamily: FONT.arayuz, fontSize: 11, opacity: 0.7, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{aktifBolum ? aktifBolum.baslik : kitap.alt}</div>
         </div>
-        <button type="button" aria-label="İçindekiler" onClick={() => setCekmece(true)} style={dugme}><List size={19} /></button>
+        <button type="button" aria-label={tt("İçindekiler")} onClick={() => setCekmece(true)} style={dugme}><List size={19} /></button>
         <button type="button" aria-label={ayracVar ? 'Ayracı kaldır' : 'Ayraç koy'} onClick={ayracDegis} style={{ ...dugme, color: ayracVar ? '#E7A487' : dugme.color }}>{ayracVar ? <BookmarkCheck size={19} /> : <Bookmark size={19} />}</button>
         <button type="button" aria-label={kandil ? 'Kandil kipini kapat' : 'Kandil (gece) kipi'} onClick={kandilDegis} style={{ ...dugme, background: kandil ? 'rgba(217,190,126,.32)' : dugme.background, color: kandil ? '#FFE3A3' : dugme.color }}>
           {kandil ? <Sun size={18} /> : <Moon size={18} />}
         </button>
-        <button type="button" aria-label="Hikmet kartı paylaş veya deftere kaydet" onClick={() => setPaylasAcik(true)} style={dugme}><Share2 size={18} /></button>
+        <button type="button" aria-label={tt("Hikmet kartı paylaş veya deftere kaydet")} onClick={() => setPaylasAcik(true)} style={dugme}><Share2 size={18} /></button>
+        {bolumKaydi.durum !== 'yok' && (
+          <button type="button" data-testid="bab-kaydi"
+            aria-label={bolumKaydi.durum === 'erken-kilitli' ? `Ses kaydı ${paketBul(bolumKaydi.paket) ? paketBul(bolumKaydi.paket).esik : ''} puanda erken açılır` : kayitCaliyor ? 'Ses kaydını durdur' : 'Bâbı ses kaydından dinle'}
+            onClick={kayitDegis} style={{ ...dugme, position: 'relative', background: kayitCaliyor ? 'rgba(217,190,126,.3)' : dugme.background }}>
+            {kayitCaliyor ? <Pause size={17} /> : <Headphones size={18} />}
+            {bolumKaydi.durum === 'erken-kilitli' && <Lock size={10} style={{ position: 'absolute', right: 4, bottom: 4 }} />}
+          </button>
+        )}
         {sesliOkumaVar && (
           <button type="button" aria-label={okuyor ? 'Sesli okumayı durdur' : 'Sesli oku'} onClick={() => { if (okuyor) sesiDurdur(); else { okuyorRef.current = true; setOkuyor(true); } }} style={{ ...dugme, background: okuyor ? 'rgba(217,190,126,.3)' : dugme.background }}>
             {okuyor ? <Square size={16} /> : <Volume2 size={19} />}
@@ -772,7 +815,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
         {!dizgi && (
           <div style={{ textAlign: 'center', fontFamily: FONT.arayuz, fontSize: 13, opacity: 0.8 }}>
             <motion.div animate={{ rotateY: [0, -170, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }} style={{ width: 34, height: 46, margin: '0 auto 14px', background: KITAP.kagit, borderRadius: 3, transformOrigin: 'left center' }} />
-            Sayfalar diziliyor…
+            {tt("Sayfalar diziliyor…")}
           </div>
         )}
         {dizgi && (
@@ -817,7 +860,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
             <span style={{ fontFamily: FONT.arayuz, fontSize: 11.5, fontWeight: 700, minWidth: 64 }}>s. {gorunenNo} / {N}</span>
             <input
               type="range"
-              aria-label="Sayfaya git"
+              aria-label={tt("Sayfaya git")}
               min={1}
               max={N}
               value={cift ? Math.max(1, Math.min(N, idx)) : idx + 1}
@@ -826,12 +869,12 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
             />
           </div>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 6, padding: '6px 10px 8px' }}>
-            <button type="button" aria-label="10 sayfa geri" onClick={() => ilerle(-10)} style={kucukDugme}><ChevronsLeft size={15} />10</button>
-            <button type="button" aria-label="5 sayfa geri" onClick={() => ilerle(-5)} style={kucukDugme}><ChevronsLeft size={15} />5</button>
-            <button type="button" aria-label="Önceki sayfa" onClick={() => ilerle(-1)} style={{ ...kucukDugme, minWidth: 48 }}><ChevronLeft size={18} /></button>
-            <button type="button" aria-label="Sonraki sayfa" onClick={() => ilerle(1)} style={{ ...kucukDugme, minWidth: 48, background: 'rgba(217,190,126,.22)' }}><ChevronRight size={18} /></button>
-            <button type="button" aria-label="5 sayfa ileri" onClick={() => ilerle(5)} style={kucukDugme}>5<ChevronsRight size={15} /></button>
-            <button type="button" aria-label="10 sayfa ileri" onClick={() => ilerle(10)} style={kucukDugme}>10<ChevronsRight size={15} /></button>
+            <button type="button" aria-label={tt("10 sayfa geri")} onClick={() => ilerle(-10)} style={kucukDugme}><ChevronsLeft size={15} />10</button>
+            <button type="button" aria-label={tt("5 sayfa geri")} onClick={() => ilerle(-5)} style={kucukDugme}><ChevronsLeft size={15} />5</button>
+            <button type="button" aria-label={tt("Önceki sayfa")} onClick={() => ilerle(-1)} style={{ ...kucukDugme, minWidth: 48 }}><ChevronLeft size={18} /></button>
+            <button type="button" aria-label={tt("Sonraki sayfa")} onClick={() => ilerle(1)} style={{ ...kucukDugme, minWidth: 48, background: 'rgba(217,190,126,.22)' }}><ChevronRight size={18} /></button>
+            <button type="button" aria-label={tt("5 sayfa ileri")} onClick={() => ilerle(5)} style={kucukDugme}>5<ChevronsRight size={15} /></button>
+            <button type="button" aria-label={tt("10 sayfa ileri")} onClick={() => ilerle(10)} style={kucukDugme}>10<ChevronsRight size={15} /></button>
           </div>
         </div>
       )}
@@ -867,8 +910,8 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
               style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: 'min(360px, 88vw)', background: mecmua ? '#FBFAF6' : KITAP.kagit, color: KITAP.murekkep, zIndex: 41, display: 'flex', flexDirection: 'column', paddingTop: 'env(safe-area-inset-top)', boxShadow: '8px 0 30px rgba(0,0,0,.35)' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', padding: '14px 14px 8px' }}>
-                <div style={{ flex: 1, fontFamily: FONT.baslik, fontWeight: 800, fontSize: 20 }}>İçindekiler</div>
-                <button type="button" aria-label="Kapat" onClick={() => setCekmece(false)} style={{ ...dugme, background: 'rgba(0,0,0,.06)', color: KITAP.murekkep }}><X size={18} /></button>
+                <div style={{ flex: 1, fontFamily: FONT.baslik, fontWeight: 800, fontSize: 20 }}>{tt("İçindekiler")}</div>
+                <button type="button" aria-label={tt("Kapat")} onClick={() => setCekmece(false)} style={{ ...dugme, background: 'rgba(0,0,0,.06)', color: KITAP.murekkep }}><X size={18} /></button>
               </div>
               <div style={{ overflowY: 'auto', flex: 1, padding: '0 14px 18px' }}>
                 {kitap.bolumler.map((b) => {
@@ -888,7 +931,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
 
                 {ayraclar.length > 0 && (
                   <>
-                    <div style={{ fontFamily: FONT.arayuz, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 800, color: KITAP.kiremit, margin: '16px 4px 6px' }}>Ayraçlar</div>
+                    <div style={{ fontFamily: FONT.arayuz, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 800, color: KITAP.kiremit, margin: '16px 4px 6px' }}>{tt("Ayraçlar")}</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {ayraclar.map((a) => (
                         <button key={a} type="button" onClick={() => { setCekmece(false); git(a); }} style={{ border: `1px solid ${KITAP.kiremit}55`, background: '#FBEDE7', color: KITAP.kiremit, borderRadius: 999, padding: '5px 11px', fontFamily: FONT.arayuz, fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>s. {a + 1}</button>
@@ -897,7 +940,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
                   </>
                 )}
 
-                <div style={{ fontFamily: FONT.arayuz, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 800, color: KITAP.zumrut, margin: '18px 4px 6px' }}>Komut yaz</div>
+                <div style={{ fontFamily: FONT.arayuz, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', fontWeight: 800, color: KITAP.zumrut, margin: '18px 4px 6px' }}>{tt("Komut yaz")}</div>
                 <form
                   onSubmit={(e) => { e.preventDefault(); const k = komutCoz(komutMetni); setCekmece(false); uygula(k, komutMetni); setKomutMetni(''); }}
                   style={{ display: 'flex', gap: 6 }}
@@ -905,15 +948,15 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
                   <input
                     value={komutMetni}
                     onChange={(e) => setKomutMetni(e.target.value)}
-                    placeholder="ör. beş sayfa geç · 40. sayfa · geri"
-                    aria-label="Okuyucu komutu"
+                    placeholder={tt("ör. beş sayfa geç · 40. sayfa · geri")}
+                    aria-label={tt("Okuyucu komutu")}
                     style={{ flex: 1, minWidth: 0, border: `1px solid ${KITAP.kenar}`, borderRadius: 10, padding: '10px 12px', fontFamily: FONT.arayuz, fontSize: 14, background: '#fff', color: KITAP.murekkep }}
                   />
-                  <button type="submit" style={{ border: 0, borderRadius: 10, background: KITAP.zumrut, color: '#fff', padding: '0 14px', fontFamily: FONT.arayuz, fontWeight: 700 }}>Git</button>
+                  <button type="submit" style={{ border: 0, borderRadius: 10, background: KITAP.zumrut, color: '#fff', padding: '0 14px', fontFamily: FONT.arayuz, fontWeight: 700 }}>{tt("Git")}</button>
                 </form>
                 <p style={{ fontFamily: FONT.arayuz, fontSize: 11.5, lineHeight: 1.5, color: KITAP.soluk, margin: '8px 4px 0' }}>
                   {TanimliTanima ? 'Mikrofon düğmesine basıp aynı komutları sesle de söyleyebilirsin. ' : 'Bu cihazda sesli komut desteklenmiyor; komutu yazabilirsin. '}
-                  Sayfanın sağ kenarına dokun: ileri · sol kenarına: geri · ortasına: menüyü gizle/göster · sürükle: sayfayı elinle çevir.
+                  {tt("Sayfanın sağ kenarına dokun: ileri · sol kenarına: geri · ortasına: menüyü gizle/göster · sürükle: sayfayı elinle çevir.")}
                 </p>
               </div>
             </motion.aside>
@@ -957,9 +1000,9 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                 <span style={{ fontFamily: FONT.arayuz, fontSize: 10.5, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 800, color: '#E0C47A' }}>
-                  ✦ Mühürlü Hikmet Kartı ✦
+                  {tt("✦ Mühürlü Hikmet Kartı ✦")}
                 </span>
-                <button type="button" aria-label="Kapat" onClick={() => setPaylasAcik(false)} style={{ ...dugme, width: 32, height: 32 }}>
+                <button type="button" aria-label={tt("Kapat")} onClick={() => setPaylasAcik(false)} style={{ ...dugme, width: 32, height: 32 }}>
                   <X size={16} />
                 </button>
               </div>
@@ -981,7 +1024,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
                   style={{ border: 0, borderRadius: 14, padding: '11px 8px', background: 'linear-gradient(135deg, #E9CB86, #C9A24E)', color: '#2A1E06', fontFamily: FONT.arayuz, fontWeight: 800, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, cursor: 'pointer' }}
                 >
                   <Download size={17} />
-                  <span>Görsel Kart</span>
+                  <span>{tt("Görsel Kart")}</span>
                 </button>
                 <button
                   type="button"
@@ -989,7 +1032,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
                   style={{ border: '1px solid rgba(224,196,122,0.35)', borderRadius: 14, padding: '11px 8px', background: 'rgba(255,255,255,0.08)', color: '#F8F2E4', fontFamily: FONT.arayuz, fontWeight: 700, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, cursor: 'pointer' }}
                 >
                   <BookMarked size={17} color="#E0C47A" />
-                  <span>Deftere Ekle</span>
+                  <span>{tt("Deftere Ekle")}</span>
                 </button>
                 <button
                   type="button"
@@ -997,7 +1040,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
                   style={{ border: '1px solid rgba(224,196,122,0.35)', borderRadius: 14, padding: '11px 8px', background: 'rgba(255,255,255,0.08)', color: '#F8F2E4', fontFamily: FONT.arayuz, fontWeight: 700, fontSize: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, cursor: 'pointer' }}
                 >
                   <Copy size={17} color="#E0C47A" />
-                  <span>Kopyala</span>
+                  <span>{tt("Kopyala")}</span>
                 </button>
               </div>
             </motion.div>
@@ -1012,7 +1055,7 @@ export default function KitapOkuyucu({ kitap, baslangic, onKapat, baski = false 
   if (baski) {
     return createPortal(
       <div id="mo-baski-kok" style={{ position: 'absolute', inset: 0, zIndex: 1800 }}>
-        {dizgi ? <BaskiGorunumu kitap={kitap} dizgi={dizgi} /> : <div style={{ padding: 40, color: '#fff', background: '#333', minHeight: '100vh', fontFamily: FONT.arayuz }}>Sayfalar diziliyor…</div>}
+        {dizgi ? <BaskiGorunumu kitap={kitap} dizgi={dizgi} /> : <div style={{ padding: 40, color: '#fff', background: '#333', minHeight: '100vh', fontFamily: FONT.arayuz }}>{tt("Sayfalar diziliyor…")}</div>}
         {hazir && !dizgi && <Olcer kitap={kitap} onBitti={olcumBitti} />}
       </div>,
       document.body,

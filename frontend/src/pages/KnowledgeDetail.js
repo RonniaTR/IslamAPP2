@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Bookmark, Share2, Type, List, Loader } from 'lucide-react';
@@ -8,6 +9,7 @@ import api from '../api';
 import { fetchWithCache } from '../services/cache';
 
 export default function KnowledgeDetail() {
+  const tt = useTx();
   const { cardId } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
@@ -61,7 +63,7 @@ export default function KnowledgeDetail() {
         <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 transition-opacity hover:opacity-70">
           <ChevronLeft size={24} color="#FFF" />
           <span className="font-extrabold text-lg tracking-tight text-white" style={{ fontFamily: TYPOGRAPHY.fonts.heading }}>
-            Makale Okuma
+            {tt("Makale Okuma")}
           </span>
         </button>
         <div className="flex items-center gap-3">

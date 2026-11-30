@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Scissors, Timer, SkipForward, LogOut } from 'lucide-react';
@@ -29,6 +30,7 @@ function Spotlights({ dim }) {
 }
 
 export default function OnikiBasamak({ theme, onXP = () => {}, onEvent = () => {} }) {
+  const tt = useTx();
   const pool = useMemo(() => createPool(), []);
   const [step, setStep] = useState(0);
   const [q, setQ] = useState(() => pool.byLevel('easy'));
@@ -107,8 +109,8 @@ export default function OnikiBasamak({ theme, onXP = () => {}, onEvent = () => {
           {end.won && <Confetti count={60} />}
           <p style={{ position: 'relative', fontSize: 11, letterSpacing: 3, color: '#E2B85A', fontWeight: 800 }}>{end.won ? 'ZİRVE' : end.walked ? 'ÇEKİLDİN' : 'YARIŞMA BİTTİ'}</p>
           <motion.p initial={{ scale: 0.5 }} animate={{ scale: 1 }} transition={{ type: 'spring', bounce: 0.5 }} style={{ position: 'relative', fontFamily: 'var(--font-heading)', fontSize: 64, fontWeight: 600, margin: '8px 0 0', color: '#FFF1C2' }}>{end.score}</motion.p>
-          <p style={{ position: 'relative', margin: '0 0 20px', color: '#CFC6E6' }}>nur · {Math.round(end.score / 10)} XP</p>
-          <button type="button" onClick={restart} style={{ position: 'relative', minHeight: 54, padding: '0 32px', borderRadius: 27, background: '#E2B85A', color: '#2A1E05', fontWeight: 800, fontSize: 16 }}>Yeniden sahneye çık</button>
+          <p style={{ position: 'relative', margin: '0 0 20px', color: '#CFC6E6' }}>{tt("nur ·")} {Math.round(end.score / 10)} {tt("XP")}</p>
+          <button type="button" onClick={restart} style={{ position: 'relative', minHeight: 54, padding: '0 32px', borderRadius: 27, background: '#E2B85A', color: '#2A1E05', fontWeight: 800, fontSize: 16 }}>{tt("Yeniden sahneye çık")}</button>
         </motion.div>
       </div>
     );
@@ -132,7 +134,7 @@ export default function OnikiBasamak({ theme, onXP = () => {}, onEvent = () => {
           ))}
         </div>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <span style={{ fontSize: 12, letterSpacing: 2, color: '#CFC6E6', fontWeight: 700 }}>{step + 1}. BASAMAK{SAFE.includes(step) ? ' · BARAJ' : ''}</span>
+          <span style={{ fontSize: 12, letterSpacing: 2, color: '#CFC6E6', fontWeight: 700 }}>{step + 1}{tt(". BASAMAK")}{SAFE.includes(step) ? ' · BARAJ' : ''}</span>
           <AnimatePresence mode="wait">
             <motion.span key={step} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ fontFamily: 'var(--font-heading)', fontSize: 30, fontWeight: 600, color: '#FFF1C2' }}>{LADDER[step]}</motion.span>
           </AnimatePresence>
@@ -141,7 +143,7 @@ export default function OnikiBasamak({ theme, onXP = () => {}, onEvent = () => {
         <div style={{ position: 'relative', height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.12)', margin: '10px 0 4px', overflow: 'hidden' }}>
           <motion.div animate={{ width: `${Math.min(100, (time / LIMIT) * 100)}%`, background: time <= 7 ? '#E07A5F' : '#E2B85A' }} transition={{ duration: 0.9, ease: 'linear' }} style={{ height: '100%' }} />
         </div>
-        <p style={{ position: 'relative', textAlign: 'end', fontSize: 12, margin: 0, color: time <= 7 ? '#E07A5F' : '#CFC6E6', fontVariantNumeric: 'tabular-nums' }}>{time} sn</p>
+        <p style={{ position: 'relative', textAlign: 'end', fontSize: 12, margin: 0, color: time <= 7 ? '#E07A5F' : '#CFC6E6', fontVariantNumeric: 'tabular-nums' }}>{time} {tt("sn")}</p>
       </div>
 
       {/* JOKERLER + ÇEKİL */}
@@ -157,18 +159,18 @@ export default function OnikiBasamak({ theme, onXP = () => {}, onEvent = () => {
         <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => finish(current, false, true)} disabled={qState !== 'ask' || step === 0}
           style={{ flex: 1, minHeight: 48, borderRadius: 16, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, fontSize: 11, fontWeight: 700,
             background: 'transparent', color: '#C4553E', border: '1px solid #C4553E55', opacity: step === 0 ? 0.4 : 1 }}>
-          <LogOut size={16} aria-hidden /> Çekil ({current})
+          <LogOut size={16} aria-hidden /> {tt("Çekil (")}{current})
         </motion.button>
       </div>
 
       <QuestionCard q={q} color="#6E5BB0" state={qState} picked={picked} hidden={hidden} onPick={lock} theme={theme} />
 
       {qState === 'locked' && (
-        <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.2, repeat: Infinity }} style={{ textAlign: 'center', fontFamily: 'var(--font-heading)', fontSize: 18, marginTop: 14, color: theme.textSecondary }}>Son kararın…</motion.p>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.2, repeat: Infinity }} style={{ textAlign: 'center', fontFamily: 'var(--font-heading)', fontSize: 18, marginTop: 14, color: theme.textSecondary }}>{tt("Son kararın…")}</motion.p>
       )}
       {qState === 'reveal' && picked === q.correct && step < LADDER.length - 1 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-          <button type="button" onClick={next} style={{ minHeight: 52, padding: '0 28px', borderRadius: 26, background: '#1E5A44', color: '#fff', fontWeight: 800, fontSize: 15 }}>Sonraki basamak · {LADDER[step + 1]}</button>
+          <button type="button" onClick={next} style={{ minHeight: 52, padding: '0 28px', borderRadius: 26, background: '#1E5A44', color: '#fff', fontWeight: 800, fontSize: 15 }}>{tt("Sonraki basamak ·")} {LADDER[step + 1]}</button>
         </motion.div>
       )}
     </div>

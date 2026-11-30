@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Check, Play, ChevronLeft, BookOpen, Trophy } from 'lucide-react';
@@ -29,6 +30,7 @@ function chapterQuestions(story, chapter) {
 }
 
 export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
+  const tt = useTx();
   const [view, setView] = useState('list'); // list | map | intro | play | result
   const [story, setStory] = useState(null);
   const [chapterIdx, setChapterIdx] = useState(0);
@@ -102,7 +104,7 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
     return (
       <div className="px-5 w-full max-w-md mx-auto">
         <p className="text-xs text-center mb-4" style={{ color: theme.textSecondary }}>
-          Bir kıssa seç, bölüm bölüm ilerle. Her bölüm +{CHAPTER_BONUS} XP bonus, hikâye bitince rozet!
+          {tt("Bir kıssa seç, bölüm bölüm ilerle. Her bölüm +")}{CHAPTER_BONUS} {tt("XP bonus, hikâye bitince rozet!")}
         </p>
         <div className="space-y-3">
           {STORIES.map((s, i) => {
@@ -121,7 +123,7 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
                   <div className="h-1.5 rounded-full overflow-hidden" style={{ background: `${theme.textSecondary}18` }}>
                     <div className="h-full rounded-full" style={{ width: `${(done / total) * 100}%`, background: s.color }} />
                   </div>
-                  <p className="text-[9px] mt-1 font-bold" style={{ color: s.color }}>{done}/{total} bölüm</p>
+                  <p className="text-[9px] mt-1 font-bold" style={{ color: s.color }}>{done}/{total} {tt("bölüm")}</p>
                 </div>
               </motion.button>
             );
@@ -137,7 +139,7 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
     return (
       <div className="px-5 w-full max-w-md mx-auto">
         <button onClick={() => setView('list')} className="flex items-center gap-1 text-xs font-bold mb-3" style={{ color: theme.gold }}>
-          <ChevronLeft size={14} /> Hikâyeler
+          <ChevronLeft size={14} /> {tt("Hikâyeler")}
         </button>
         <div className="text-center mb-5">
           <span className="text-5xl block mb-2">{story.emoji}</span>
@@ -168,7 +170,7 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
                     border: `1px solid ${state === 'current' ? `${story.color}50` : theme.cardBorder}`,
                     opacity: state === 'locked' ? 0.55 : 1,
                   }}>
-                    <p className="text-xs font-black" style={{ color: theme.textPrimary }}>Bölüm {ci + 1}: {ch.title}</p>
+                    <p className="text-xs font-black" style={{ color: theme.textPrimary }}>{tt("Bölüm")} {ci + 1}: {ch.title}</p>
                     <p className="text-[9px] mt-0.5 line-clamp-1" style={{ color: theme.textSecondary }}>{ch.narrative}</p>
                   </div>
                   {state === 'current' && <Play size={15} style={{ color: story.color }} />}
@@ -187,11 +189,11 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
     return (
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="px-5 w-full max-w-md mx-auto">
         <button onClick={() => setView('map')} className="flex items-center gap-1 text-xs font-bold mb-3" style={{ color: theme.gold }}>
-          <ChevronLeft size={14} /> Harita
+          <ChevronLeft size={14} /> {tt("Harita")}
         </button>
         <div className="rounded-3xl p-6 text-center mb-4" style={{ background: `linear-gradient(170deg, ${story.color}16, ${theme.surface})`, border: `1.5px solid ${story.color}45` }}>
           <span className="text-4xl block mb-2">{story.emoji}</span>
-          <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: story.color }}>Bölüm {chapterIdx + 1}</p>
+          <p className="text-[10px] font-black uppercase tracking-wider" style={{ color: story.color }}>{tt("Bölüm")} {chapterIdx + 1}</p>
           <h2 className="text-xl font-black mb-3" style={{ fontFamily: 'Playfair Display, serif', color: theme.textPrimary }}>{ch.title}</h2>
           <div className="rounded-2xl p-4 text-start" style={{ background: `${theme.bg}90`, border: `1px solid ${theme.cardBorder}` }}>
             <BookOpen size={14} style={{ color: story.color }} className="mb-2" />
@@ -200,7 +202,7 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
         </div>
         <button onClick={beginQuestions} className="w-full py-3.5 rounded-2xl font-black text-base flex items-center justify-center gap-2 active:scale-95 transition-all"
           style={{ background: `linear-gradient(135deg, ${story.color}, ${story.color}cc)`, color: '#fff' }}>
-          <Play size={16} fill="#fff" /> Soruları Cevapla ({chapterQuestions(story, ch).length} soru)
+          <Play size={16} fill="#fff" /> {tt("Soruları Cevapla (")}{chapterQuestions(story, ch).length} {tt("soru)")}
         </button>
       </motion.div>
     );
@@ -217,17 +219,17 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
         <h2 className="text-2xl font-black mb-1" style={{ color: passed ? theme.gold : theme.textPrimary }}>
           {storyDone ? 'Hikâye Tamamlandı!' : passed ? 'Bölüm Geçildi!' : 'Biraz Daha Çalış'}
         </h2>
-        {storyDone && <p className="text-xs font-black mb-1" style={{ color: '#10B981' }}>🏅 "{story.badge}" rozeti kazanıldı! (+{STORY_BONUS} bonus)</p>}
-        <p className="text-sm mb-1" style={{ color: theme.textSecondary }}>{correct}/{queue.length} doğru {passed && `· +${xp} XP`}</p>
-        {!passed && <p className="text-[10px] mb-4" style={{ color: theme.textSecondary }}>Geçmek için en az %60 doğru gerekli</p>}
+        {storyDone && <p className="text-xs font-black mb-1" style={{ color: '#10B981' }}>🏅 "{story.badge}{tt("\" rozeti kazanıldı! (+")}{STORY_BONUS} {tt("bonus)")}</p>}
+        <p className="text-sm mb-1" style={{ color: theme.textSecondary }}>{correct}/{queue.length} {tt("doğru")} {passed && `· +${xp} XP`}</p>
+        {!passed && <p className="text-[10px] mb-4" style={{ color: theme.textSecondary }}>{tt("Geçmek için en az %60 doğru gerekli")}</p>}
         <div className="flex gap-2.5 mt-5">
           <button onClick={() => setView('map')} className="flex-1 py-3 rounded-2xl font-bold text-sm" style={{ background: `${theme.gold}16`, border: `1px solid ${theme.gold}40`, color: theme.gold }}>
-            Haritaya Dön
+            {tt("Haritaya Dön")}
           </button>
           <button onClick={passed && chapterIdx + 1 < story.chapters.length ? () => startChapter(chapterIdx + 1) : beginQuestions}
             className="flex-1 py-3 rounded-2xl font-black text-sm flex items-center justify-center gap-1.5"
             style={{ background: story.color, color: '#fff' }}>
-            {passed && chapterIdx + 1 < story.chapters.length ? <>Sonraki Bölüm →</> : <><Trophy size={14} /> Tekrar Dene</>}
+            {passed && chapterIdx + 1 < story.chapters.length ? <>{tt("Sonraki Bölüm →")}</> : <><Trophy size={14} /> {tt("Tekrar Dene")}</>}
           </button>
         </div>
       </motion.div>
@@ -243,7 +245,7 @@ export default function StoryMode({ theme, onXP, onEvent = () => {} }) {
           {story.emoji} {story.chapters[chapterIdx].title}
         </span>
         <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: theme.surface, color: theme.textPrimary }}>{idx + 1}/{queue.length}</span>
-        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} XP</span>
+        <span className="px-3 py-1.5 rounded-full text-sm font-bold" style={{ background: `${theme.gold}18`, color: theme.gold }}>{xp} {tt("XP")}</span>
       </div>
       <div className="h-1.5 rounded-full overflow-hidden mb-5" style={{ background: `${theme.textSecondary}20` }}>
         <motion.div className="h-full rounded-full" animate={{ width: `${(idx / Math.max(1, queue.length)) * 100}%` }} style={{ background: story.color }} />

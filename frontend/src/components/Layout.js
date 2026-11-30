@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { memo, useMemo, useRef, useState, useCallback, useEffect } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Compass, Gamepad2, Calendar, User, BookOpen, Route } from 'lucide-react';
@@ -9,6 +10,7 @@ import MuhurMenu from './nav/MuhurMenu';
 import GunKarti from './nav/GunKarti';
 import { yolDegisti, gunuIsaretle } from '../services/kazanim';
 import { bildirimleriKur } from '../services/bildirim';
+import PaketMujdesi from './erisim/PaketMujdesi';
 
 const iconMap = { Home, Compass, Gamepad2, Calendar, User, BookOpen, Route };
 
@@ -165,6 +167,7 @@ const NavTab = memo(function NavTab({ icon: Icon, label, active, isCenter, theme
 });
 
 export default memo(function Layout({ children }) {
+  const tt = useTx();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { t, lang } = useLang();
@@ -212,7 +215,7 @@ export default memo(function Layout({ children }) {
               <circle cx="20" cy="20" r="18" fill="none" stroke={theme.primary || '#0D5C2F'} strokeWidth="1.5" opacity="0.3" />
             </svg>
             <span style={{ fontSize: '20px', fontWeight: 800, color: theme.textPrimary, letterSpacing: '-0.02em' }}>
-              İslami Yaşam
+              {tt("İslami Yaşam")}
             </span>
           </div>
 
@@ -242,6 +245,9 @@ export default memo(function Layout({ children }) {
           {children || <Outlet />}
         </div>
       </main>
+
+      {/* Erişim puanı eşik geçince "Artık yeterli bilgiye eriştin" müjdesi + kandil gecesi tema hatırlatması */}
+      <PaketMujdesi />
 
       {/* MOBILE: Mühür menü — kapsül + Devam Kemeri; aşağı kaydırınca tek bir mühre dönüşür (components/nav/MuhurMenu) */}
       {!hideNav && (

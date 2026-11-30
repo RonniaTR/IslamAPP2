@@ -1,3 +1,4 @@
+import { useTx, yerel } from '../i18n';
 import React from 'react';
 import ProfilKisisel from '../components/profil/ProfilKisisel';
 import { motion } from 'framer-motion';
@@ -14,6 +15,7 @@ import { getUpcomingDays, CALENDAR_NOTE } from '../services/islamicCalendar';
 import { getHistory, getBadges, localKey } from '../services/pathEngine';
 
 export default function ProfilePage() {
+  const tt = useTx();
   const { theme } = useTheme();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
@@ -60,11 +62,11 @@ export default function ProfilePage() {
       {/* Header */}
       <header className="sticky top-0 z-50 px-6 py-4 flex justify-between items-center backdrop-blur-md border-b"
         style={{ background: `${theme.navBg}E6`, borderBottomColor: theme.cardBorder }}>
-        <h1 className="text-2xl font-bold font-serif" style={{ color: theme.textPrimary }}>Profil</h1>
+        <h1 className="text-2xl font-bold font-serif" style={{ color: theme.textPrimary }}>{tt("Profil")}</h1>
         <div className="flex gap-3">
-          <button onClick={handleLogout} className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors" title="Çıkış Yap">
+          <button onClick={handleLogout} className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors" title={tt("Çıkış Yap")}>
             <LogOut size={20} />
-            <span className="text-sm font-semibold hidden md:inline">Çıkış Yap</span>
+            <span className="text-sm font-semibold hidden md:inline">{tt("Çıkış Yap")}</span>
           </button>
           <button onClick={() => navigate('/settings')} className="p-2 rounded-full transition-colors" style={{ hover: { background: theme.surfaceLight }}}>
             <Settings size={24} style={{ color: theme.textSecondary }} />
@@ -90,6 +92,7 @@ export default function ProfilePage() {
 
 // 1. Hero Profil Alanı
 function ProfileHero({ profile }) {
+  const tt = useTx();
   const nextLevelXP = profile.level * 1000;
   const progressPercent = Math.min((profile.xp / nextLevelXP) * 100, 100);
 
@@ -104,7 +107,7 @@ function ProfileHero({ profile }) {
           {profile.avatarUrl ? (
             <img
               src={profile.avatarUrl}
-              alt="Profile"
+              alt={tt("Profile")}
               referrerPolicy="no-referrer"
               className="w-full h-full rounded-full border-4 border-[color:var(--bg-primary)] object-cover bg-gray-800"
             />
@@ -115,7 +118,7 @@ function ProfileHero({ profile }) {
           )}
         </div>
         <div className="absolute -bottom-2 -right-2 bg-[#f59e0b] text-black font-bold px-3 py-1 rounded-full text-sm border-2 border-[color:var(--bg-primary)] shadow-lg shadow-amber-500/20">
-          Seviye {profile.level}
+          {tt("Seviye")} {profile.level}
         </div>
       </div>
 
@@ -132,15 +135,15 @@ function ProfileHero({ profile }) {
           <div className="bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] h-full rounded-full" style={{ width: `${progressPercent}%` }}></div>
         </div>
         <div className="flex justify-between text-sm text-gray-400 max-w-md font-medium">
-          <span className="text-[#fbbf24]">{profile.xp} <span className="text-gray-400">/ {nextLevelXP} XP</span></span>
-          <span>Sonraki seviye için <span className="text-[#fbbf24]">{nextLevelXP - profile.xp} XP</span> kaldı</span>
+          <span className="text-[#fbbf24]">{profile.xp} <span className="text-gray-400">/ {nextLevelXP} {tt("XP")}</span></span>
+          <span>{tt("Sonraki seviye için")} <span className="text-[#fbbf24]">{nextLevelXP - profile.xp} {tt("XP")}</span> {tt("kaldı")}</span>
         </div>
       </div>
 
       <div className="flex md:flex-col gap-4 w-full md:w-auto mt-4 md:mt-0 justify-between md:justify-start">
-        <StatBadge icon={<Flame className="text-orange-500" />} value={Object.values(getHistory()).filter(h => h.done > 0).length} label="Yolda gün" />
-        <StatBadge icon={<Trophy className="text-yellow-500" />} value={getBadges().filter(b => b.earned).length} label="Rozet" />
-        <StatBadge icon={<Star className="text-yellow-400" />} value={profile.xp} label="Toplam XP" />
+        <StatBadge icon={<Flame className="text-orange-500" />} value={Object.values(getHistory()).filter(h => h.done > 0).length} label={tt("Yolda gün")} />
+        <StatBadge icon={<Trophy className="text-yellow-500" />} value={getBadges().filter(b => b.earned).length} label={tt("Rozet")} />
+        <StatBadge icon={<Star className="text-yellow-400" />} value={profile.xp} label={tt("Toplam XP")} />
       </div>
     </motion.div>
   );
@@ -163,6 +166,7 @@ function StatBadge({ icon, value, label }) {
 
 // Yaklaşan İslami Özel Günler Takvimi
 function UpcomingSpecialDays() {
+  const tt = useTx();
   // Tek takvim kaynağı: services/islamicCalendar.js
   const nextDays = getUpcomingDays(2);
 
@@ -172,7 +176,7 @@ function UpcomingSpecialDays() {
     <div className="bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-3xl p-6">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-bold flex items-center gap-2">
-          <Calendar size={20} className="text-emerald-500" /> Yaklaşan Özel Günler
+          <Calendar size={20} className="text-emerald-500" /> {tt("Yaklaşan Özel Günler")}
         </h3>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -203,6 +207,7 @@ function UpcomingSpecialDays() {
 
 // 3. Öğrenme Yolculuğum
 function LearningJourney({ journey = [], navigate }) {
+  const tt = useTx();
   // Gerçek ilerleme verisi yoksa bölüm hiç gösterilmez (sahte yüzde yok).
   if (!journey.length) return null;
   const data = journey;
@@ -211,9 +216,9 @@ function LearningJourney({ journey = [], navigate }) {
     <div className="bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-3xl p-6">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-lg font-bold flex items-center gap-2">
-          <Target size={20} className="text-emerald-500" /> Öğrenme Yolculuğum
+          <Target size={20} className="text-emerald-500" /> {tt("Öğrenme Yolculuğum")}
         </h3>
-        <button onClick={() => navigate('/discover')} className="text-sm text-gray-400 hover: flex items-center gap-1">Tümünü Gör <ChevronRight size={16} /></button>
+        <button onClick={() => navigate('/discover')} className="text-sm text-gray-400 hover: flex items-center gap-1">{tt("Tümünü Gör")} <ChevronRight size={16} /></button>
       </div>
 
       <div className="relative pt-8 pb-4 overflow-x-auto no-scrollbar">
@@ -237,7 +242,7 @@ function LearningJourney({ journey = [], navigate }) {
             <div className="w-14 h-14 rounded-full flex items-center justify-center border-4 border-[color:var(--bg-surface)] bg-[var(--bg-surface-light)]">
               <div className="w-4 h-4 rounded-full border-2 border-gray-500"></div>
             </div>
-            <div className="text-xs text-gray-500">Kilitli</div>
+            <div className="text-xs text-gray-500">{tt("Kilitli")}</div>
           </div>
         </div>
       </div>
@@ -247,6 +252,7 @@ function LearningJourney({ journey = [], navigate }) {
 
 // 4. İbadet İstatistikleri
 function WorshipStats({ stats = [] }) {
+  const tt = useTx();
   // If no stats, show default
   const defaultStats = [
     { label: "Kur'an", percent: 62, color: "bg-emerald-500" },
@@ -260,10 +266,10 @@ function WorshipStats({ stats = [] }) {
   return (
     <div className="bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-3xl p-6">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-lg font-bold">İbadet İstatistikleri</h3>
+        <h3 className="text-lg font-bold">{tt("İbadet İstatistikleri")}</h3>
         <select className="bg-transparent border border-black/5 dark:border-white/10 text-sm rounded-lg px-2 py-1 text-gray-300 outline-none">
-          <option>Bu Hafta</option>
-          <option>Bu Ay</option>
+          <option>{tt("Bu Hafta")}</option>
+          <option>{tt("Bu Ay")}</option>
         </select>
       </div>
 
@@ -294,6 +300,7 @@ function WorshipStats({ stats = [] }) {
 // Eski seri takvimi; yerini ProfilKisisel içindeki Gün çetelesi aldı (16. tur).
 // eslint-disable-next-line no-unused-vars
 function StreakCalendar() {
+  const tt = useTx();
   const hist = getHistory(); // { 'YYYY-MM-DD': { done, total } } — cihazdaki gerçek kayıt
   const activeCount = Object.values(hist).filter(h => h.done > 0).length;
   // Canlı tarih hesabı: Heatmap her zaman BUGÜN ile biter
@@ -320,10 +327,10 @@ function StreakCalendar() {
     <div className="bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-3xl p-6">
       <div className="flex justify-between items-center mb-2">
         <h3 className="text-lg font-bold flex items-center gap-2">
-          <Flame size={20} className="text-orange-500" /> Yolda Geçen Günler
+          <Flame size={20} className="text-orange-500" /> {tt("Yolda Geçen Günler")}
         </h3>
       </div>
-      <p className="text-sm text-gray-400 mb-6">{currentYear} • {activeCount} gün yoldaydın</p>
+      <p className="text-sm text-gray-400 mb-6">{currentYear} • {activeCount} {tt("gün yoldaydın")}</p>
       
       {/* Dynamic Contribution Graph ending on TODAY */}
       <div className="overflow-x-auto no-scrollbar">
@@ -352,7 +359,7 @@ function StreakCalendar() {
                 return (
                   <div 
                     key={rowIdx} 
-                    title={`${currentDate.toLocaleDateString('tr-TR')} ${isActive ? '(Aktif)' : ''}`}
+                    title={`${currentDate.toLocaleDateString(yerel())} ${isActive ? '(Aktif)' : ''}`}
                     className={`w-4 h-4 rounded-sm transition-all duration-300 hover:scale-125 hover:z-10 cursor-pointer ${bgClass}`}
                   ></div>
                 );
@@ -367,12 +374,13 @@ function StreakCalendar() {
 
 // 6. Son Dinlediklerim
 function RecentAudio({ audios = [], navigate }) {
+  const tt = useTx();
   if (audios.length === 0) return null; // Hide if none
 
   return (
     <div className="bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-3xl p-6">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-lg font-bold">Son Dinlediklerim</h3>
+        <h3 className="text-lg font-bold">{tt("Son Dinlediklerim")}</h3>
       </div>
       <div className="space-y-4">
         {audios.map((a, i) => (
@@ -398,13 +406,14 @@ function RecentAudio({ audios = [], navigate }) {
 
 // 7. Kaydedilenler
 function SavedItems({ saved = [], navigate }) {
+  const tt = useTx();
   if (saved.length === 0) return null;
 
   return (
     <div className="bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-3xl p-6">
       <div className="flex justify-between items-center mb-6">
         <h3 className="text-lg font-bold flex items-center gap-2">
-          <Bookmark size={20} className="text-emerald-500" /> Kaydedilenler
+          <Bookmark size={20} className="text-emerald-500" /> {tt("Kaydedilenler")}
         </h3>
       </div>
       <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2">

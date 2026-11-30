@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Flame, Star, Check, Lock, ArrowLeft, Home, BookOpen, Heart, Gamepad2, User } from 'lucide-react';
@@ -8,6 +9,7 @@ import { Typography } from '../components/ui/Typography';
 import api from '../api';
 
 export default function JourneyTracker() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { theme } = useTheme();
   const { user } = useAuth();
@@ -47,18 +49,18 @@ export default function JourneyTracker() {
         <button onClick={() => navigate(-1)} style={{ width: '40px', height: '40px', borderRadius: '50%', background: theme.surface, border: `1px solid ${theme.cardBorder}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: theme.textPrimary }}>
           <ArrowLeft size={20} />
         </button>
-        <Typography variant="h3" color="primary">İman Yolculuğu</Typography>
+        <Typography variant="h3" color="primary">{tt("İman Yolculuğu")}</Typography>
       </div>
 
       {/* Top Stats Bar */}
       <div style={{ padding: '0 20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '100px', background: `${theme.gold}15`, border: `1px solid ${theme.gold}30` }}>
           <Flame size={16} color={theme.gold} /> 
-          <Typography variant="bodySmall" weight={700} color="gold">{streak}. Gün</Typography>
+          <Typography variant="bodySmall" weight={700} color="gold">{streak}{tt(". Gün")}</Typography>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 16px', borderRadius: '100px', background: `${theme.gold}15`, border: `1px solid ${theme.gold}30` }}>
           <Star size={16} color={theme.gold} /> 
-          <Typography variant="bodySmall" weight={700} color="gold">{xp} XP</Typography>
+          <Typography variant="bodySmall" weight={700} color="gold">{xp} {tt("XP")}</Typography>
         </div>
       </div>
 
@@ -72,7 +74,7 @@ export default function JourneyTracker() {
               
               <div style={{ width: '60px', textAlign: 'right' }}>
                 <Typography variant="bodySmall" weight={600} color={item.status === 'locked' ? 'muted' : 'primary'}>
-                  {item.day}. Gün
+                  {item.day}{tt(". Gün")}
                 </Typography>
               </div>
 
@@ -133,7 +135,7 @@ export default function JourneyTracker() {
             cursor: 'pointer'
           }}
         >
-          Günlük Görevleri Gör
+          {tt("Günlük Görevleri Gör")}
         </button>
       </div>
 

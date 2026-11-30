@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Lock, Feather, Mail } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useTx } from '../../i18n';
+import { useTx, yerel } from '../../i18n';
 import { donusPalette, PHASE_COLORS, alpha } from '../../donus/palette';
 import {
   getLetter, saveLetter, canOpenLetter, openLetter, letterAgeDays,
@@ -182,7 +182,7 @@ export default function DonusMektup() {
             {tt('Kırk gün önce yazdın')}
           </p>
           <p className="text-[10px] mb-4" style={{ color: p.dim }}>
-            {new Date(letter.writtenAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+            {new Date(letter.writtenAt).toLocaleDateString(yerel(), { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
           <p className="text-[14px] leading-[1.95] whitespace-pre-wrap"
             style={{ fontFamily: 'var(--font-okuma)', color: p.text }}>

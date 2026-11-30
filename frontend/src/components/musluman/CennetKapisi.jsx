@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from 'framer-motion';
@@ -244,6 +245,7 @@ function NurZerreleri() {
 }
 
 export default function CennetKapisi({ onTamam }) {
+  const tt = useTx();
   const [evre, setEvre] = useState('dua'); // dua → aciliyor → gecis
   const [ses, setSes] = useState(bahceAcikMi);
   const bitti = useRef(false);
@@ -300,7 +302,7 @@ export default function CennetKapisi({ onTamam }) {
   return createPortal(
     <motion.div
       role="dialog"
-      aria-label="Müslüman Olmak — açılış"
+      aria-label={tt("Müslüman Olmak — açılış")}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.6 } }}
@@ -348,7 +350,7 @@ export default function CennetKapisi({ onTamam }) {
           {ses ? <Volume2 size={19} /> : <VolumeX size={19} />}
         </button>
         <button type="button" onClick={gec} style={{ height: 42, padding: '0 16px', borderRadius: 14, border: '1px solid rgba(255,255,255,.4)', background: 'rgba(255,255,255,.22)', color: '#2B2A3A', fontFamily: FONT.arayuz, fontWeight: 700, fontSize: 13, backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}>
-          Geç
+          {tt("Geç")}
         </button>
       </div>
 
@@ -372,11 +374,11 @@ export default function CennetKapisi({ onTamam }) {
               </motion.svg>
               <span style={{ height: 1, width: 54, background: 'linear-gradient(90deg, #B8913F, transparent)' }} />
             </div>
-            <div style={{ fontFamily: FONT.arayuz, fontSize: 10.5, letterSpacing: '0.28em', textTransform: 'uppercase', color: '#8A6A2A', fontWeight: 800 }}>Kapıyı dua ile aç</div>
-            <div style={{ fontFamily: FONT.baslik, fontStyle: 'italic', fontWeight: 600, fontSize: 16, color: '#5E5A55', marginTop: 10 }}>Bismillâhirrahmânirrahîm</div>
-            <div style={{ fontFamily: FONT.baslik, fontStyle: 'italic', fontWeight: 800, fontSize: 32, lineHeight: '38px', color: '#0F4A3A', marginTop: 6 }}>Rabbi zidnî ilmâ</div>
-            <div style={{ fontFamily: FONT.govde, fontSize: 16, color: '#2A2A2A', marginTop: 4 }}>“Rabbim, ilmimi artır.”</div>
-            <div style={{ fontFamily: FONT.arayuz, fontSize: 11, color: '#6B6660', marginTop: 4, fontWeight: 600 }}>Tâhâ sûresi, 114. âyetten</div>
+            <div style={{ fontFamily: FONT.arayuz, fontSize: 10.5, letterSpacing: '0.28em', textTransform: 'uppercase', color: '#8A6A2A', fontWeight: 800 }}>{tt("Kapıyı dua ile aç")}</div>
+            <div style={{ fontFamily: FONT.baslik, fontStyle: 'italic', fontWeight: 600, fontSize: 16, color: '#5E5A55', marginTop: 10 }}>{tt("Bismillâhirrahmânirrahîm")}</div>
+            <div style={{ fontFamily: FONT.baslik, fontStyle: 'italic', fontWeight: 800, fontSize: 32, lineHeight: '38px', color: '#0F4A3A', marginTop: 6 }}>{tt("Rabbi zidnî ilmâ")}</div>
+            <div style={{ fontFamily: FONT.govde, fontSize: 16, color: '#2A2A2A', marginTop: 4 }}>{tt("“Rabbim! İlmimi arttır.”")}</div>
+            <div style={{ fontFamily: FONT.arayuz, fontSize: 11, color: '#6B6660', marginTop: 4, fontWeight: 600 }}>{tt("Tâhâ sûresi, 114. âyetten")}</div>
             <motion.button
               type="button"
               onClick={amin}
@@ -392,7 +394,7 @@ export default function CennetKapisi({ onTamam }) {
                 transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 1.8, ease: 'easeInOut' }}
                 style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '40%', background: 'linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent)', skewX: -18, pointerEvents: 'none' }}
               />
-              <span style={{ position: 'relative' }}>Âmin</span>
+              <span style={{ position: 'relative' }}>{tt("Âmin")}</span>
             </motion.button>
           </motion.div>
         )}

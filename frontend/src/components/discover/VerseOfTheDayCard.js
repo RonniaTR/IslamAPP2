@@ -9,54 +9,31 @@ import { SURAHS, verseAudioUrl } from '../../data/surahData';
 import { fetchTafsir, mealCredit } from '../../services/mealService';
 import { mealOnYukle } from '../../pages/mushaf/AyetKarti';
 import { alfa, karistir } from '../../styles/renk';
+import { ayet, adres } from '../../data/kuran';
 
 // 📖 GÜNÜN AYETİ (Keşfet) — her gün bir ayet; "Farklı ayet" ile değişir.
-//  • Arapça metin Mushaf ile aynı kaynaktan (Tanzil / alquran.cloud) alınır ve cihazda saklanır; ağ yoksa
-//    kayıtlı kısa metin gösterilir (ayetin tamamı değilse sonuna "…" konur).
+//  • Arapça metin Mushaf ile aynı kaynaktan (Tanzil, Osmanî hat) üretilmiş veriden gelir (data/kuran); elle yazılmaz,
+//    ağ gerektirmez.
 //  • Meal Rowad (QuranEnc) mealidir ve DEĞİŞTİRİLMEDEN gösterilir; künyesi altında yazar. Elle yazılmış meal yoktur.
 //  • Uzun ayetlerde yazı boyu kendiliğinden küçülür: kart ekrana sığar, satırlar taşmaz.
 //  • Kısa tefsir (Muhtasar) açılır-kapanır; arka plan kodla çizilen girih desenidir (dış resim yok).
 
 const AYETLER = [
-  { s: 94, a: 5, kisa: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', tam: true },
-  { s: 13, a: 28, kisa: 'الَّذِينَ آمَنُوا وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ اللَّهِ ۗ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', tam: true },
-  { s: 3, a: 139, kisa: 'وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ', tam: true },
-  { s: 93, a: 7, kisa: 'وَوَجَدَكَ ضَالًّا فَهَدَىٰ', tam: true },
-  { s: 2, a: 152, kisa: 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ', tam: true },
-  { s: 2, a: 286, kisa: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا', tam: false },
-  { s: 39, a: 53, kisa: 'لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ ۚ إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا', tam: false },
-  { s: 65, a: 3, kisa: 'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ', tam: false },
-  { s: 94, a: 6, kisa: 'إِنَّ مَعَ الْعُسْرِ يُسْرًا', tam: true },
-  { s: 20, a: 114, kisa: 'وَقُل رَّبِّ زِدْنِي عِلْمًا', tam: false },
+  { s: 94, a: 5, ref: adres('94:5') },
+  { s: 13, a: 28, ref: adres('13:28') },
+  { s: 3, a: 139, ref: adres('3:139') },
+  { s: 93, a: 7, ref: adres('93:7') },
+  { s: 2, a: 152, ref: adres('2:152') },
+  { s: 2, a: 286, ref: adres('2:286') },
+  { s: 39, a: 53, ref: adres('39:53') },
+  { s: 65, a: 3, ref: adres('65:3') },
+  { s: 94, a: 6, ref: adres('94:6') },
+  { s: 20, a: 114, ref: adres('20:114') },
 ];
-const AR_ONBELLEK = 'ayet_metin_v1:';
 
 function gununSirasi() {
   const d = new Date();
   return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) % AYETLER.length;
-}
-
-/** Ayetin Mushaf metni: önce cihaz, sonra ağ; ikisi de yoksa kayıtlı kısa metin. */
-function useAyetMetni(v) {
-  const [metin, setMetin] = useState(() => { try { return localStorage.getItem(AR_ONBELLEK + v.s + ':' + v.a) || null; } catch { return null; } });
-  useEffect(() => {
-    const k = AR_ONBELLEK + v.s + ':' + v.a;
-    let kayitli = null;
-    try { kayitli = localStorage.getItem(k); } catch { /* yok */ }
-    setMetin(kayitli);
-    if (kayitli) return undefined;
-    let canli = true;
-    fetch(`https://api.alquran.cloud/v1/ayah/${v.s}:${v.a}/quran-uthmani`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        const t = j && j.data && j.data.text;
-        if (!t || !canli) return;
-        try { localStorage.setItem(k, t); } catch { /* kota */ }
-        setMetin(t);
-      }).catch(() => {});
-    return () => { canli = false; };
-  }, [v.s, v.a]);
-  return metin || (v.tam ? v.kisa : `${v.kisa} …`);
 }
 
 function GirihDesen({ renk }) {
@@ -89,7 +66,7 @@ export function VerseOfTheDayCard() {
   const [kopyalandi, setKopyalandi] = useState(false);
   const ses = useRef(null);
   const v = AYETLER[sira];
-  const arapca = useAyetMetni(v);
+  const arapca = ayet(v.ref);
   const sureAd = SURAHS[v.s - 1]?.name || String(v.s);
 
   useEffect(() => {

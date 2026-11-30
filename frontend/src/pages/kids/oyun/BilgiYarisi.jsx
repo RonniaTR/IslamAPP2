@@ -1,3 +1,4 @@
+import { useTx } from '../../../i18n';
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Star } from 'lucide-react';
@@ -78,6 +79,7 @@ function SoruYolu({ toplam, sira, sonuclar }) {
 }
 
 export default function BilgiYarisi({ oyuncular = ['Ben'], soruSayisi = 8, onYildiz, onBitti }) {
+  const tt = useTx();
   const kisiBasi = Math.max(1, Math.min(soruSayisi, Math.floor(KIDS_QUESTIONS.length / oyuncular.length)));
   const toplam = kisiBasi * oyuncular.length;   // herkes eşit sayıda soru alır
   const sorular = useMemo(() => karistir(KIDS_QUESTIONS).slice(0, toplam)
@@ -157,7 +159,7 @@ export default function BilgiYarisi({ oyuncular = ['Ben'], soruSayisi = 8, onYil
         <motion.div key={sira} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ type: 'spring', stiffness: 220, damping: 24 }}
           style={{ background: '#fff', borderRadius: '44px 44px 24px 24px', padding: '22px 18px 18px', boxShadow: '0 8px 0 #DFF3E2', border: '3px solid #DFF3E2' }}>
           <p style={{ margin: '0 0 4px', fontSize: 12, fontWeight: 800, letterSpacing: 1, color: RENK.yesil, textTransform: 'uppercase', textAlign: 'center' }}>
-            {coklu ? `Sıra ${oyuncular[kim]}'de · ` : ''}{sira + 1}. soru
+            {coklu ? `Sıra ${oyuncular[kim]}'de · ` : ''}{sira + 1}{tt(". soru")}
           </p>
           <h3 style={{ margin: '0 0 16px', fontSize: 20, lineHeight: 1.35, fontWeight: 900, color: RENK.murekkep, textAlign: 'center' }}>{s.q}</h3>
           <div style={{ display: 'grid', gap: 10 }}>
@@ -180,8 +182,8 @@ export default function BilgiYarisi({ oyuncular = ['Ben'], soruSayisi = 8, onYil
               );
             })}
           </div>
-          {sansAktif && !secim && <p style={{ margin: '12px 0 0', textAlign: 'center', fontWeight: 800, color: '#9B6A10' }}>↺ İkinci Şans hazır: yanılırsan bir daha deneyebilirsin.</p>}
-          {denenen.length > 0 && !secim && <p style={{ margin: '12px 0 0', textAlign: 'center', fontWeight: 800, color: RENK.yanlis }}>Olmadı, bir daha dene!</p>}
+          {sansAktif && !secim && <p style={{ margin: '12px 0 0', textAlign: 'center', fontWeight: 800, color: '#9B6A10' }}>{tt("↺ İkinci Şans hazır: yanılırsan bir daha deneyebilirsin.")}</p>}
+          {denenen.length > 0 && !secim && <p style={{ margin: '12px 0 0', textAlign: 'center', fontWeight: 800, color: RENK.yanlis }}>{tt("Olmadı, bir daha dene!")}</p>}
           {secim && (
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} style={{ marginTop: 14, textAlign: 'center' }}>
               <p style={{ margin: '0 0 10px', fontWeight: 900, fontSize: 17, color: secim.dogru ? RENK.yesil : RENK.yanlis }}>
@@ -197,7 +199,7 @@ export default function BilgiYarisi({ oyuncular = ['Ben'], soruSayisi = 8, onYil
         </motion.div>
       </AnimatePresence>
 
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 22, paddingTop: 4 }} aria-label="Jokerler">
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 22, paddingTop: 4 }} aria-label={tt("Jokerler")}>
         {JOKERLER.map((j) => (
           <JokerRozet key={j.id} j={j} kullanildi={jok[kim][j.id] && !(j.id === 'sans' && sansAktif)} aktif={j.id === 'sans' && sansAktif} onClick={() => jokerKullan(j.id)} />
         ))}

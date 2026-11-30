@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles } from 'lucide-react';
@@ -8,6 +9,7 @@ import { useLocation } from 'react-router-dom';
 // Tüm sayfaların üzerinde float eder (App.js'e eklenir).
 
 export default function CompanionAI() {
+  const tt = useTx();
   const [message, setMessage] = useState(null);
   const [isVisible, setIsVisible] = useState(false);
   const location = useLocation();
@@ -90,10 +92,10 @@ export default function CompanionAI() {
             </div>
             <div className="pe-6">
               <h4 className="text-[12px] font-black tracking-wider uppercase mb-1" style={{ color: '#C8A55A' }}>
-                Yol Arkadaşın
+                {tt("Yol Arkadaşın")}
               </h4>
               <p className="text-[14px] leading-relaxed" style={{ color: '#EAF5EE', fontFamily: 'var(--font-okuma)' }}>
-                {message}
+                {tt(message)}
               </p>
             </div>
           </div>

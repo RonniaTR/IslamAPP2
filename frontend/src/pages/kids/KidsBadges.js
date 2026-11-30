@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, SlidersHorizontal } from 'lucide-react';
@@ -23,6 +24,7 @@ const BADGES = [
 ];
 
 export default function KidsBadges() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('all');
 
@@ -42,7 +44,7 @@ export default function KidsBadges() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, margin: 0 }}>
-          Rozetlerim
+          {tt("Rozetlerim")}
         </h1>
         <button style={{ background: '#F3F4F6', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '20px', display: 'flex', alignItems: 'center' }}>
           <SlidersHorizontal size={20} color="#4B5563" />

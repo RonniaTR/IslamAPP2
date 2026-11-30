@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { READING_THEMES, vaktinTemasi } from '../../services/readingSettings';
@@ -7,6 +8,7 @@ import { READING_THEMES, vaktinTemasi } from '../../services/readingSettings';
 // (satırlar, vurgu rengi, kıvrık köşe). Üstteki "Vakte göre" anahtarı açıkken kâğıt saate göre kendiliğinden değişir.
 
 function Kagit({ t, secili, simdi, onClick }) {
+  const tt = useTx();
   const gunduz = t.gunes >= 0;
   const gx = 12 + t.gunes * 76;
   const gy = 30 - Math.sin(Math.PI * Math.max(0, t.gunes)) * 20;
@@ -45,7 +47,7 @@ function Kagit({ t, secili, simdi, onClick }) {
           <path d="M92 158 L108 142" stroke={t.border} strokeWidth="1" />
         </svg>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 10, fontFamily: '"Fraunces", Georgia, serif', fontWeight: 800, fontSize: 15, color: t.text }}>{t.name}</div>
-        {simdi && <span style={{ position: 'absolute', top: 62, left: 8, fontSize: 9, fontWeight: 800, letterSpacing: 1, padding: '2px 6px', borderRadius: 6, background: t.accent, color: t.dark ? '#111' : '#fff' }}>ŞİMDİ</span>}
+        {simdi && <span style={{ position: 'absolute', top: 62, left: 8, fontSize: 9, fontWeight: 800, letterSpacing: 1, padding: '2px 6px', borderRadius: 6, background: t.accent, color: t.dark ? '#111' : '#fff' }}>{tt("ŞİMDİ")}</span>}
       </div>
       <div style={{ marginTop: 6, fontSize: 10.5, color: 'rgba(128,128,128,0.9)', fontVariantNumeric: 'tabular-nums' }}>
         {String(t.saat[0]).padStart(2, '0')}:00–{String(t.saat[1]).padStart(2, '0')}:00
@@ -55,6 +57,7 @@ function Kagit({ t, secili, simdi, onClick }) {
 }
 
 export default function VakitKagitlari({ settings, set, rt }) {
+  const tt = useTx();
   const simdiki = vaktinTemasi();
   const otomatik = !!settings.otomatik;
   return (
@@ -68,7 +71,7 @@ export default function VakitKagitlari({ settings, set, rt }) {
             transition={otomatik ? { duration: 3, repeat: Infinity, ease: 'easeInOut' } : {}} />
         </svg>
         <span style={{ flex: 1 }}>
-          <span style={{ display: 'block', fontWeight: 800, fontSize: 14.5 }}>Vakte göre</span>
+          <span style={{ display: 'block', fontWeight: 800, fontSize: 14.5 }}>{tt("Vakte göre")}</span>
           <span style={{ display: 'block', fontSize: 12, color: rt.secondary }}>{otomatik ? `Şimdi ${simdiki.name} kâğıdı; saat geçtikçe kendiliğinden değişir` : 'Kâğıt, günün vaktine göre kendiliğinden değişsin'}</span>
         </span>
         <span style={{ width: 44, height: 26, borderRadius: 13, background: otomatik ? rt.accent : `${rt.secondary}40`, position: 'relative', flexShrink: 0 }}>

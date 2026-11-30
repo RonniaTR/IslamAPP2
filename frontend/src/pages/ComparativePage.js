@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Search, Sparkles, ChevronDown, ChevronUp, Loader, Loader2, Globe, ArrowLeft } from 'lucide-react';
@@ -28,6 +29,7 @@ const CATEGORY_LABELS = {
 };
 
 export default function ComparativePage() {
+  const tt = useTx();
   const { theme } = useTheme();
   const { lang } = useLang();
   const navigate = useNavigate();
@@ -122,9 +124,9 @@ export default function ComparativePage() {
             <ArrowLeft size={18} style={{ color: theme.textPrimary }} />
           </button>
           <div>
-            <h1 className="text-lg font-bold" style={{ color: theme.textPrimary }}>Karşılaştırmalı Dinler</h1>
+            <h1 className="text-lg font-bold" style={{ color: theme.textPrimary }}>{tt("Karşılaştırmalı Dinler")}</h1>
             <p className="text-xs" style={{ color: theme.textSecondary }}>
-              {topics.length} konu · Kur'an, İncil ve Tevrat'ta ortak konular
+              {topics.length} {tt("konu · Kur'an, İncil ve Tevrat'ta ortak konular")}
             </p>
           </div>
           <Globe size={24} className="ms-auto" style={{ color: theme.gold }} />
@@ -134,7 +136,7 @@ export default function ComparativePage() {
         <div className="relative mt-3">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: theme.textSecondary }} />
           <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Konu ara..."
+            placeholder={tt("Konu ara...")}
             className="w-full rounded-xl ps-10 pe-3 py-2.5 text-sm outline-none"
             style={{ background: theme.inputBg, border: `1px solid ${theme.inputBorder}`, color: theme.textPrimary }} />
         </div>
@@ -148,7 +150,7 @@ export default function ComparativePage() {
             style={selectedCategory === 'all'
               ? { background: `${theme.gold}20`, color: theme.gold, border: `1px solid ${theme.gold}30` }
               : { background: theme.inputBg, color: theme.textSecondary, border: `1px solid ${theme.inputBorder}` }}>
-            Tümü ({topics.length})
+            {tt("Tümü (")}{topics.length})
           </button>
           {Object.entries(CATEGORY_LABELS).map(([id, cat]) => {
             const count = topics.filter(t => t.category === id).length;
@@ -172,7 +174,7 @@ export default function ComparativePage() {
           <div className="flex justify-center py-8"><Loader className="animate-spin" style={{ color: theme.gold }} /></div>
         ) : filteredTopics.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-sm" style={{ color: theme.textSecondary }}>Konu bulunamadı</p>
+            <p className="text-sm" style={{ color: theme.textSecondary }}>{tt("Konu bulunamadı")}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
@@ -215,7 +217,7 @@ export default function ComparativePage() {
           </button>
           <div className="flex-1">
             <h1 className="text-lg font-bold" style={{ color: theme.textPrimary }}>{topicName}</h1>
-            <p className="text-xs" style={{ color: theme.textSecondary }}>Karşılaştırmalı inceleme</p>
+            <p className="text-xs" style={{ color: theme.textSecondary }}>{tt("Karşılaştırmalı inceleme")}</p>
           </div>
         </div>
       </div>
@@ -229,7 +231,7 @@ export default function ComparativePage() {
             <div className="rounded-xl border p-4" style={{ background: theme.cardBg, borderColor: theme.cardBorder }}>
               <div className="flex items-center gap-2 mb-3">
                 <Globe size={16} style={{ color: theme.gold }} />
-                <h3 className="text-sm font-semibold" style={{ color: theme.gold }}>Karşılaştırmalı Analiz</h3>
+                <h3 className="text-sm font-semibold" style={{ color: theme.gold }}>{tt("Karşılaştırmalı Analiz")}</h3>
               </div>
               <div className="text-sm leading-relaxed" style={{ color: theme.textPrimary }}
                 dangerouslySetInnerHTML={{ __html: formatText(comparisonText) }} />
@@ -261,7 +263,7 @@ export default function ComparativePage() {
                       <div className="p-4 space-y-3" style={{ background: theme.cardBg }}>
                         {data.original && (
                           <div className="rounded-lg p-3" style={{ background: theme.inputBg }}>
-                            <div className="text-[10px] font-medium mb-1" style={{ color }}>Orijinal Metin</div>
+                            <div className="text-[10px] font-medium mb-1" style={{ color }}>{tt("Orijinal Metin")}</div>
                             <p className="text-sm leading-relaxed" style={{ color: theme.textPrimary, fontFamily: key === 'islam' ? 'Amiri, serif' : 'inherit', direction: (key === 'islam' || key === 'judaism') ? 'rtl' : 'ltr' }}>
                               {data.original}
                             </p>
@@ -269,7 +271,7 @@ export default function ComparativePage() {
                         )}
                         {data.translation && (
                           <div>
-                            <div className="text-[10px] font-medium mb-1" style={{ color: theme.textSecondary }}>Türkçe Çeviri</div>
+                            <div className="text-[10px] font-medium mb-1" style={{ color: theme.textSecondary }}>{tt("Türkçe Çeviri")}</div>
                             <p className="text-sm leading-relaxed" style={{ color: theme.textPrimary }}>{data.translation}</p>
                           </div>
                         )}
@@ -296,13 +298,13 @@ export default function ComparativePage() {
           <div className="rounded-xl border p-4" style={{ background: theme.cardBg, borderColor: theme.cardBorder }}>
             <div className="flex items-center gap-2 mb-2">
               <Sparkles size={16} style={{ color: theme.gold }} />
-              <h3 className="text-sm font-semibold" style={{ color: theme.gold }}>AI Derinlemesine Analiz</h3>
+              <h3 className="text-sm font-semibold" style={{ color: theme.gold }}>{tt("AI Derinlemesine Analiz")}</h3>
             </div>
             {!aiAnalysis ? (
               <button onClick={getAiAnalysis} disabled={aiLoading}
                 className="w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all"
                 style={{ background: `${theme.gold}20`, color: theme.gold }}>
-                {aiLoading ? <><Loader2 size={14} className="animate-spin" /> Analiz ediliyor...</> : <><Sparkles size={14} /> Bu konuyu AI ile analiz et</>}
+                {aiLoading ? <><Loader2 size={14} className="animate-spin" /> {tt("Analiz ediliyor...")}</> : <><Sparkles size={14} /> {tt("Bu konuyu AI ile analiz et")}</>}
               </button>
             ) : (
               <div className="text-sm leading-relaxed mt-2" style={{ color: theme.textPrimary }}

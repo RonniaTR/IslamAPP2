@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  BookmarkPlus, CheckCircle2, Loader2, Search, Sparkles, Volume2, X, Link2, Share2,
-  ChevronLeft, ChevronRight, Minus, Plus, RotateCw, Languages,
+  BookmarkPlus, CheckCircle2, Loader2, Search, Volume2, X, Share2, ShieldCheck,
+  ChevronLeft, ChevronRight, Minus, Plus, RotateCw, Languages, Image as ImageIcon,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useLang } from '../contexts/LangContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTx } from '../i18n';
 import api from '../api';
-import localHadiths from '../data/hadiths.json';
+import yerelHadisler from '../data/hadiths.json';
+import { hadisPaketi, HADIS_KUNYE } from '../services/hadisKaynagi';
 import { ayikla, ozet, okunus } from './hadis/hadisMetni';
 import { alfa, karistir } from '../styles/renk';
 
@@ -20,7 +22,13 @@ import { alfa, karistir } from '../styles/renk';
 //      Anlam · Arapça (metin; "tane tane" kelime kelime, kelimeye dokununca tahlil) · Okunuş (Arapça okumayanlar
 //      ve yabancılar için Latin harfli, yaklaşık) · Sened (râvi zinciri).
 //  • Günün hadisi: çevrilen kart (önü Türkçe, arkası Arapça + okunuş).
-// Renkler aktif temadan gelir. Veri cihazdadır; sunucu varsa daha geniş seçki ondan gelir.
+// Renkler aktif temadan gelir.
+//  • KAYNAK: HadeethEnc.com paketi (Arapça asıl, resmî çeviri, derece, tahrîc, şerh — services/hadisKaynagi.js).
+//    Paket yoksa eski seçki gösterilir ve çevirisinin kaynağının doğrulanmadığı açıkça yazılır.
+//  • Yapay zekâ hadis şerhi yazmaz, râvi değerlendirmesi yapmaz (sıfır hata ilkesi). Şerh yalnız kaynaktan gelir.
+
+// Eski seçkideki "explanation" alanı her hadiste aynı kalıp cümleydi; gerçek şerh değildir, gösterilmez.
+const localHadiths = yerelHadisler.map(({ explanation, ...h }) => h);
 
 const SAYFA = 20;
 const BOY_ANAHTAR = 'hadis_yazi_boyu';
@@ -40,28 +48,14 @@ function SahihRozet({ h, theme, tt }) {
   );
 }
 
-function RaviZinciri({ chain, theme, tt }) {
-  if (!chain || !chain.chain || !chain.chain.length) return null;
-  const renk = (r) => (r === 'sika' ? '#10B981' : r === 'saduk' ? '#F59E0B' : '#EF4444');
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 10 }}>
-      {chain.chain.map((ravi, i) => (
-        <React.Fragment key={i}>
-          <span style={{ fontSize: 11.5, padding: '3px 9px', borderRadius: 12, background: alfa(renk(ravi.reliability), 0.14), color: renk(ravi.reliability), fontWeight: 600 }}>{ravi.name}</span>
-          {i < chain.chain.length - 1 && <span style={{ color: theme.textSecondary }}>→</span>}
-        </React.Fragment>
-      ))}
-      {chain.grade && <span style={{ width: '100%', fontSize: 11, color: theme.textSecondary }}>{tt('Hüküm')}: {chain.grade_label || chain.grade}</span>}
-    </div>
-  );
-}
-
 export default function HadithPage() {
   const { lang } = useLang() || {};
   const { user } = useAuth();
   const { theme } = useTheme();
   const tt = useTx();
+  const navigate = useNavigate();
   const [hadiths, setHadiths] = useState(localHadiths);
+  const [paket, setPaket] = useState(null);        // HadeethEnc baskı bilgisi; null ise eski seçki
   const [secili, setSecili] = useState('all');
   const [sorgu, setSorgu] = useState('');
   const [gosterilen, setGosterilen] = useState(SAYFA);
@@ -78,21 +72,25 @@ export default function HadithPage() {
   const [savedId, setSavedId] = useState(null);
   const [wordPopup, setWordPopup] = useState(null);
   const [wordLoading, setWordLoading] = useState(false);
-  const [raviData, setRaviData] = useState({});
-  const [raviLoading, setRaviLoading] = useState(null);
-  const [aiExplain, setAiExplain] = useState({});
-  const [explainLoading, setExplainLoading] = useState(null);
-  const [detailLevel, setDetailLevel] = useState('ozet');
   const audioRef = useRef(null);
 
   useEffect(() => {
     let mounted = true;
-    api.get('/hadith/all').then((r) => { if (mounted && Array.isArray(r.data) && r.data.length > localHadiths.length) setHadiths(r.data); }).catch(() => {});
+    hadisPaketi(lang === 'en' ? 'en' : 'tr').then((p) => {
+      if (!mounted) return;
+      if (p) { setHadiths(p.hadisler); setPaket(p.edition); setSecili('all'); return; }
+      setPaket(null);
+      // Paket yoksa: eski seçki (sunucudaki geniş liste de aynı doğrulanmamış veridir)
+      api.get('/hadith/all').then((r) => { if (mounted && Array.isArray(r.data) && r.data.length > localHadiths.length) setHadiths(r.data.map(({ explanation, ...x }) => x)); }).catch(() => {});
+    });
     return () => { mounted = false; if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; } };
-  }, []);
+  }, [lang]);
 
   // Metinler bir kez bölümlenir (sened/metin, râvi/söz/tahrîc)
-  const hazir = useMemo(() => hadiths.map((h) => ({ ...h, _: ayikla(h) })), [hadiths]);
+  const hazir = useMemo(() => hadiths.map((h) => ({ ...h, _: h._ || ayikla(h) })), [hadiths]);
+  // Kart altındaki kısa künye: HadeethEnc'te tahrîc metni, eski seçkide kitap ve bab
+  const kunyeKisa = (x) => (x.kaynak === 'hadeethenc' ? x.source : [tt('Buhârî'), tt(x.bookTr)].filter(Boolean).join(', '));
+  const kunye = HADIS_KUNYE[lang === 'en' ? 'en' : 'tr'];
   const kategoriler = useMemo(() => {
     const m = new Map();
     hazir.forEach((h) => { const id = h.categoryId || h.category; if (id) m.set(id, { id, ad: h.category || id, n: (m.get(id)?.n || 0) + 1 }); });
@@ -154,7 +152,7 @@ export default function HadithPage() {
     setSavingId(null);
   };
   const paylas = (x) => {
-    const metin = `“${x._.soz}”\n\n${x.source}${x.number ? `, ${x.number}` : ''}`;
+    const metin = `“${x._.soz}”\n\n${[x.source, x.number].filter(Boolean).join(', ')}${x.kaynak === 'hadeethenc' ? `\n${kunye}` : ''}`;
     if (navigator.share) navigator.share({ title: tt('Hadis-i şerif'), text: metin }).catch(() => {});
     else navigator.clipboard?.writeText(metin).catch(() => {});
   };
@@ -165,21 +163,6 @@ export default function HadithPage() {
     catch { setWordPopup({ word, analysis: null }); }
     finally { setWordLoading(false); }
   }, [wordLoading, lang]);
-  const handleRavi = useCallback(async (id) => {
-    if (raviData[id] || raviLoading) return;
-    setRaviLoading(id);
-    try { const { data } = await api.get(`/hadith/v2/ravi-chain/${id}`); setRaviData((p) => ({ ...p, [id]: data })); } catch { /* yok */ }
-    finally { setRaviLoading(null); }
-  }, [raviData, raviLoading]);
-  const handleExplain = useCallback(async (x) => {
-    if (aiExplain[x.id] || explainLoading) return;
-    setExplainLoading(x.id);
-    try {
-      const { data } = await api.post('/hadith/v2/explain', { hadith_text: x._.soz || x.turkish, source: x.source, detail: detailLevel, language: lang === 'en' ? 'en' : 'tr' });
-      setAiExplain((p) => ({ ...p, [x.id]: data.explanation }));
-    } catch { /* yok */ }
-    finally { setExplainLoading(null); }
-  }, [aiExplain, explainLoading, detailLevel, lang]);
 
   const koyu = theme.isDark;
   const arRenk = koyu ? (theme.goldLight || theme.gold) : karistir(theme.gold, '#000000', 0.35);
@@ -192,7 +175,7 @@ export default function HadithPage() {
         {/* Başlık */}
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12 }}>
           <div style={{ flex: 1 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: theme.gold }}>{hadiths.length} {tt('hadis')} · {tt('Sahîh-i Buhârî')}</span>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1.6, textTransform: 'uppercase', color: theme.gold }}>{hadiths.length} {tt('hadis')} · {paket ? 'HadeethEnc.com' : tt('Sahîh-i Buhârî')}</span>
             <h1 style={{ margin: '2px 0 0', fontFamily: 'var(--font-heading)', fontSize: 28, fontWeight: 700 }}>{tt('Hadis-i Şerifler')}</h1>
           </div>
           <svg width="64" height="56" viewBox="0 0 64 56" aria-hidden>
@@ -204,6 +187,12 @@ export default function HadithPage() {
             <path d="M32 54 C40 49 50 48 60 49 L60 33 C50 32 40 33 32 38 Z" fill={theme.surface} stroke={theme.gold} strokeWidth="1.3" />
           </svg>
         </div>
+
+        {!paket && (
+          <p data-testid="hadis-dogrulama-notu" style={{ margin: '12px 0 0', padding: '10px 14px', borderRadius: 16, fontSize: 12, lineHeight: 1.5, background: alfa(theme.gold, 0.1), color: theme.textSecondary }}>
+            {tt('Bu seçkinin Türkçe çevirisinin kaynağı doğrulanıyor. Doğrulanmış hadis paketi (HadeethEnc.com) yüklenince Arapça asıl, resmî çeviri, derece ve şerh birlikte gösterilir.')}
+          </p>
+        )}
 
         {/* Günün hadisi — çevrilen kart */}
         {gunun && (
@@ -229,7 +218,7 @@ export default function HadithPage() {
                     </>
                   )}
                   <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 12, color: theme.textSecondary }}>{gunun.source} · {gunun.number}</span>
+                    <span style={{ fontSize: 12, color: theme.textSecondary }}>{[gunun.source, gunun.number].filter(Boolean).join(' · ')}</span>
                     <SahihRozet h={gunun} theme={theme} tt={tt} />
                   </div>
                 </div>
@@ -270,11 +259,11 @@ export default function HadithPage() {
               <span style={{ flex: 1, padding: '14px 16px 14px 14px', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: katRenk(x.categoryId || x.category) }}>{tt(x.category)}{x.theme && x.theme !== x.category ? ` · ${tt(x.theme)}` : ''}</span>
-                  <span style={{ marginInlineStart: 'auto', fontSize: 11, color: theme.textSecondary }}>#{x.number}</span>
+                  {x.number ? <span style={{ marginInlineStart: 'auto', fontSize: 11, color: theme.textSecondary }}>#{x.number}</span> : null}
                 </span>
                 <span style={{ fontFamily: 'var(--font-okuma)', fontSize: 16, lineHeight: 1.6 }}>“{ozet(x._.soz, 200)}”</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 11.5, color: theme.textSecondary }}>{tt('Buhârî')}, {tt(x.bookTr)}</span>
+                  <span style={{ fontSize: 11.5, color: theme.textSecondary }}>{kunyeKisa(x)}</span>
                   <SahihRozet h={x} theme={theme} tt={tt} />
                   <span style={{ marginInlineStart: 'auto', fontSize: 11.5, fontWeight: 700, color: theme.gold, display: 'flex', alignItems: 'center', gap: 2 }}>{tt('Oku')} <ChevronRight size={14} /></span>
                 </span>
@@ -303,7 +292,7 @@ export default function HadithPage() {
                 <div style={{ width: 44, height: 5, borderRadius: 3, background: alfa(theme.textSecondary, 0.35), margin: '0 auto 10px' }} />
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ width: 10, height: 10, borderRadius: 5, background: katRenk(h.categoryId || h.category) }} />
-                  <span style={{ fontSize: 12, fontWeight: 700, color: theme.textSecondary }}>{tt(h.category)} · {tt('Buhârî')} {h.number}</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: theme.textSecondary }}>{[tt(h.category), h.kaynak === 'hadeethenc' ? '' : `${tt('Buhârî')} ${h.number || ''}`.trim()].filter(Boolean).join(' · ')}</span>
                   <SahihRozet h={h} theme={theme} tt={tt} />
                   <span style={{ marginInlineStart: 'auto', display: 'flex', gap: 6 }}>
                     <button type="button" aria-label={tt('Yazıyı küçült')} onClick={() => boyDegis(-2)} style={kucuk}><Minus size={15} /></button>
@@ -339,26 +328,29 @@ export default function HadithPage() {
                             <p style={{ margin: '6px 0 0', lineHeight: 1.5 }}>{h._.tahric}</p>
                           </details>
                         )}
-                        {/* Yapay zekâ açıklaması (isteğe bağlı) */}
-                        <div style={{ marginTop: 16, padding: 14, borderRadius: 18, background: alfa(theme.gold, 0.08), border: `1px solid ${alfa(theme.gold, 0.2)}` }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <Sparkles size={14} color={theme.gold} />
-                            <span style={{ fontSize: 12.5, fontWeight: 700 }}>{tt('Açıklama')}</span>
-                            <span style={{ marginInlineStart: 'auto', display: 'flex', gap: 4 }}>
-                              {[['ozet', 'Özet'], ['orta', 'Orta'], ['akademik', 'Akademik']].map(([id, ad]) => (
-                                <button key={id} type="button" onClick={() => setDetailLevel(id)} style={{ height: 26, padding: '0 9px', borderRadius: 13, fontSize: 11, fontWeight: 700, border: 'none', background: detailLevel === id ? theme.gold : theme.bg, color: detailLevel === id ? '#1A1406' : theme.textSecondary }}>{tt(ad)}</button>
-                              ))}
-                            </span>
-                          </div>
-                          {aiExplain[h.id] ? (
-                            <p style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{aiExplain[h.id]}</p>
-                          ) : (
-                            <button type="button" onClick={() => handleExplain(h)} disabled={explainLoading === h.id} style={{ marginTop: 10, height: 36, padding: '0 14px', borderRadius: 18, border: 'none', background: theme.gold, color: '#1A1406', fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                              {explainLoading === h.id ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {tt('Bu hadisi açıkla')}
-                            </button>
-                          )}
-                          <p style={{ margin: '8px 0 0', fontSize: 10.5, color: theme.textSecondary }}>{tt('Açıklama yapay zekâ ile hazırlanır; hadis metninin yerine geçmez.')}</p>
-                        </div>
+                        {h.kaynak === 'hadeethenc' && (
+                          <>
+                            <p style={{ margin: '14px 0 0', fontSize: 12.5, color: theme.textSecondary, display: 'flex', gap: 6, alignItems: 'flex-start' }}>
+                              <ShieldCheck size={14} color={theme.gold} style={{ flexShrink: 0, marginTop: 2 }} />
+                              <span>{h.source}{h.grade ? ` · ${h.grade}` : ''}</span>
+                            </p>
+                            {h.serh && (
+                              <div data-testid="hadis-serh" style={{ marginTop: 14, padding: 14, borderRadius: 18, background: alfa(theme.gold, 0.08), border: `1px solid ${alfa(theme.gold, 0.2)}` }}>
+                                <span style={{ fontSize: 12.5, fontWeight: 700 }}>{tt('Şerh')}</span>
+                                <p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.65, whiteSpace: 'pre-line' }}>{h.serh}</p>
+                              </div>
+                            )}
+                            {h.faydalar && h.faydalar.length > 0 && (
+                              <div style={{ marginTop: 12 }}>
+                                <span style={{ fontSize: 12.5, fontWeight: 700 }}>{tt('Hadisten faydalar')}</span>
+                                <ul style={{ margin: '6px 0 0', paddingInlineStart: 20, fontSize: 13.5, lineHeight: 1.6, listStyleType: 'disc' }}>
+                                  {h.faydalar.map((f, i) => <li key={i} style={{ marginBottom: 4 }}>{f}</li>)}
+                                </ul>
+                              </div>
+                            )}
+                            <p style={{ margin: '12px 0 0', fontSize: 10.5, color: theme.textSecondary }}>{kunye}</p>
+                          </>
+                        )}
                       </>
                     )}
 
@@ -407,11 +399,6 @@ export default function HadithPage() {
                       <>
                         <p style={{ margin: '0 0 8px', fontSize: 12.5, color: theme.textSecondary }}>{tt('Sened: hadisi Efendimizden (s.a.v.) bize ulaştıran râviler zinciri.')}</p>
                         <p dir="rtl" lang="ar" style={{ margin: 0, fontFamily: "'Amiri', serif", fontSize: boy + 4, lineHeight: 1.95, textAlign: 'right', color: theme.textSecondary }}>{h._.sened}</p>
-                        {raviData[h.id] ? <RaviZinciri chain={raviData[h.id]} theme={theme} tt={tt} /> : (
-                          <button type="button" onClick={() => handleRavi(h.id)} disabled={raviLoading === h.id} style={{ marginTop: 12, height: 36, padding: '0 14px', borderRadius: 18, border: `1px solid ${theme.gold}`, background: 'transparent', color: theme.gold, fontSize: 12.5, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                            {raviLoading === h.id ? <Loader2 size={14} className="animate-spin" /> : <Link2 size={14} />} {tt('Râvileri çıkar')}
-                          </button>
-                        )}
                       </>
                     )}
                   </motion.div>
@@ -428,6 +415,8 @@ export default function HadithPage() {
                   {savingId === h.id ? <Loader2 size={16} className="animate-spin" /> : savedId === h.id ? <CheckCircle2 size={16} /> : <BookmarkPlus size={16} />} {tt(savedId === h.id ? 'Kaydedildi' : 'Kaydet')}
                 </button>
                 <button type="button" onClick={() => paylas(h)} style={{ flex: 1, height: 46, borderRadius: 23, border: 'none', background: theme.gold, color: '#1A1406', fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><Share2 size={16} /> {tt('Paylaş')}</button>
+                <button type="button" data-testid="hikmet-karti" aria-label={tt('Hikmet kartı')} onClick={() => navigate('/ayet-tablosu', { state: { hadis: { metin: h._.soz, kaynak: `${[h.source, h.number].filter(Boolean).join(', ')}${h.kaynak === 'hadeethenc' ? ' · HadeethEnc.com' : ''}` } } })}
+                  style={{ ...kucuk, width: 46, height: 46, borderRadius: 23 }}><ImageIcon size={18} /></button>
                 <button type="button" onClick={() => git(1)} disabled={acik >= filtreli.length - 1} aria-label={tt('Sonraki')} style={{ ...kucuk, width: 46, height: 46, borderRadius: 23, opacity: acik >= filtreli.length - 1 ? 0.4 : 1 }}><ChevronRight size={19} /></button>
               </div>
             </motion.div>

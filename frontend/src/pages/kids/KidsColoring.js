@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, MoreHorizontal } from 'lucide-react';
@@ -10,6 +11,7 @@ const COLORING_BOOKS = [
 ];
 
 export default function KidsColoring() {
+  const tt = useTx();
   const navigate = useNavigate();
 
   return (
@@ -24,7 +26,7 @@ export default function KidsColoring() {
           <ChevronLeft size={24} color="#4B5563" />
         </button>
         <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#1F2937', fontFamily: TYPOGRAPHY.fonts.kids, margin: 0 }}>
-          Boyama Zamanı
+          {tt("Boyama Zamanı")}
         </h1>
         <button style={{ background: '#F3F4F6', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '20px', display: 'flex', alignItems: 'center' }}>
           <MoreHorizontal size={20} color="#4B5563" />

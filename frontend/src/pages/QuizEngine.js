@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -6,6 +7,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { getRandomQuestions } from '../data/quizData'; 
 
 export default function QuizEngine() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { theme } = useTheme();
   
@@ -95,7 +97,7 @@ export default function QuizEngine() {
               <div className="flex items-center gap-2">
                 <div className="px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center gap-1">
                   <Trophy size={14} color="#FBBF24" />
-                  <span className="text-white text-xs font-bold">1250 Puan</span>
+                  <span className="text-white text-xs font-bold">{tt("1250 Puan")}</span>
                 </div>
               </div>
             </div>
@@ -105,9 +107,9 @@ export default function QuizEngine() {
               <div className="w-16 h-16 mx-auto bg-white/10 rounded-[20px] backdrop-blur-md flex items-center justify-center mb-4 border border-white/20 shadow-lg">
                 <Award size={32} color="#FBBF24" />
               </div>
-              <h1 className="text-3xl font-extrabold text-white mb-2 tracking-tight">Kendini Test Et</h1>
+              <h1 className="text-3xl font-extrabold text-white mb-2 tracking-tight">{tt("Kendini Test Et")}</h1>
               <p className="text-white/80 text-sm font-medium px-4 leading-relaxed">
-                İslami bilgini ölç, puanları topla ve liderlik tablosunda yüksel. Hangi modda yarışmak istersin?
+                {tt("İslami bilgini ölç, puanları topla ve liderlik tablosunda yüksel. Hangi modda yarışmak istersin?")}
               </p>
             </div>
           </div>
@@ -115,7 +117,7 @@ export default function QuizEngine() {
 
         {/* Mode Selection */}
         <div className="px-5">
-          <h2 className="text-[17px] font-extrabold mb-4" style={{ color: theme.textPrimary }}>Oyun Modunu Seç</h2>
+          <h2 className="text-[17px] font-extrabold mb-4" style={{ color: theme.textPrimary }}>{tt("Oyun Modunu Seç")}</h2>
           
           <div className="flex flex-col gap-4">
             <AnimatePresence>
@@ -167,7 +169,7 @@ export default function QuizEngine() {
           {streak >= 3 && (
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-orange-100 border border-orange-200">
               <Flame size={14} className="text-orange-500" />
-              <span className="text-xs font-bold text-orange-600">{streak}x Seri!</span>
+              <span className="text-xs font-bold text-orange-600">{streak}{tt("x Seri!")}</span>
             </motion.div>
           )}
           <div className="flex items-center gap-1 px-3 py-1.5 rounded-full shadow-sm border" style={{ background: theme.surface, borderColor: theme.cardBorder }}>
@@ -180,8 +182,8 @@ export default function QuizEngine() {
       {/* Progress Bar */}
       <div className="mb-8">
         <div className="flex justify-between text-xs font-bold mb-2" style={{ color: theme.textSecondary }}>
-          <span>Soru {currentIndex + 1}</span>
-          <span>{questions.length} Soru</span>
+          <span>{tt("Soru")} {currentIndex + 1}</span>
+          <span>{questions.length} {tt("Soru")}</span>
         </div>
         <div className="h-2.5 w-full rounded-full overflow-hidden" style={{ background: theme.cardBorder }}>
           <motion.div 

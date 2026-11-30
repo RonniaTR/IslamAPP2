@@ -1,3 +1,4 @@
+import { useTx } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, Youtube, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { motion } from 'framer-motion';
 import api from '../api';
 
 export default function MealAudioPage() {
+  const tt = useTx();
   const navigate = useNavigate();
   const { t } = useLang();
   const { theme } = useTheme();
@@ -25,7 +27,7 @@ export default function MealAudioPage() {
           <Youtube size={24} style={{ color: '#EF4444' }} />
           <h1 className="text-xl font-bold" style={{ color: theme.textPrimary, fontFamily: 'Playfair Display, serif' }}>{t.listen_meal || 'Meal Dinle'}</h1>
         </div>
-        <p className="text-sm" style={{ color: theme.textSecondary }}>Mazlum Kiper · 30 {t.juz || 'Cüz'}</p>
+        <p className="text-sm" style={{ color: theme.textSecondary }}>{tt("Mazlum Kiper · 30")} {t.juz || 'Cüz'}</p>
       </div>
       <div className="px-4 space-y-2 pb-6">
         {juzList.map((juz, i) => (

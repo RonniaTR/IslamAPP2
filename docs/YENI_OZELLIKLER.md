@@ -1160,3 +1160,260 @@ Gelir modeline geçilirse (şu an yok, bkz. 0.5) önce bir fikri mülkiyet avuka
 - **Hız:** Sayfadaki surelerin meali sayfa açılınca her görünümde önceden yüklenir (`mealOnYukle`, oturum önbelleği); dokununca meal beklemeden belirir.
 - Meal ve İkisi görünümlerinde meal paragrafına dokunmak da kartı açar.
 - İlk kullanımda Mushaf sayfasının üstünde kısa bir ipucu çıkar.
+
+## 22. Siyer-i Nebî: "Parşömen & Stüdyo" tasarım dili
+
+Samet'in prototipindeki (`siyer_i_neb_tasar_m_prototipleri.html`) tasarım dili uygulamaya aktarıldı. Eski ünite/konu sayfasının yerine geçer; eski konular kaybolmadı, "kısa sahne" olarak perdelerin içinde duruyor.
+
+**22.1 Yapı** (`data/siyer/perdeler.js`)
+- **6 Perde (dönem):** her perdede şu alanlar var:
+  - numara, başlık, alt başlık, tarih aralığı, dönemin iklimi, "Dönemin Ruhu" metni, şartlar;
+  - amblem: kodla çizilmiş, insan figürü yok;
+  - test eşlemesi.
+- **Sahneler:** iki türü var.
+  - **tam:** atmosfer anlatımı (p1), sahnenin ayeti, nüzul notu ve bağlam, devamı (p2), Kalbe Düşen Hikmet, kaynak.
+  - **kısa:** mevcut `siyerData.js` konuları. İleride "tam"a çevrilecek.
+- Toplam 24 sahne: 7'si tam (prototipteki sahneler), 17'si kısa.
+- **Ayet kuralı:** Veride Arapça ayet ve meal YOK, yalnız referans var (`{ s, a: [ilk, son] }`). Arapça Mushaf'la aynı kaynaktan gelir ve cihazda saklanır; `QURAN_PUBLIC` kapalıysa gösterilmez. Meal Rowad'dır, değiştirilmeden ve künyesiyle gösterilir.
+- **Tarih doğruluğu düzeltmesi:** Prototipte her ayet "O An İnen Vahiy" diye etiketliydi; bu çoğu sahne için yanlıştı. Artık `iliski` alanı var:
+  - `nazil` → **O An İnen Vahiy** (yalnız Hira'daki Alak 1-5);
+  - `anlatir` → **Bu Olayı Anlatan Ayet** (Fîl, Tevbe 40, Enfâl 9);
+  - `isik` → **Sahneye Işık Tutan Ayet** (Enbiyâ 107, İnşirâh, Nasr).
+  - Her ayetin ne zaman indiği `nuzul` notunda ekranda yazar.
+- **Prototip metinlerinde yapılan küçük düzeltmeler:**
+  - Tâif duasının sözü aslına yaklaştırıldı.
+  - Hz. Hatice'nin tesellisi Buhârî metnine yaklaştırıldı.
+  - "Kızıldeniz yönünden" ifadesi "deniz tarafından" yapıldı.
+  - İnşirâh'ın Tâif'ten sonra indiği izlenimi düzeltildi (Mekke'nin ilk yıllarında indi).
+- `siyerData.js`'te iki düzeltme:
+  - "Müşrikler Müşrikler" tekrarı kaldırıldı.
+  - Hendek'te müşrikler "helak oldu" değil, "kuşatmayı bırakıp dağıldı".
+- **Doğrulama:** Bütün sahnelerde `dogrulama: 'bekliyor'` var. Yayından önce bir hoca şunları kontrol etmeli: rivayetler, tarihler, kaynak sayfa numaraları.
+
+**22.2 Ekranlar** (`pages/SiyerPage.js`, `pages/siyer/*`)
+- **Hub (`/siyer`):**
+  - başlık;
+  - Aktif Dönem ve Okunan sayaçları;
+  - Kaldığın yer kartı;
+  - yatay kayan perde kartları (amblem ve ilerleme çubuğuyla);
+  - geometrik desenli "Dönemin Ruhu" şeridi;
+  - Perdenin Sahneleri (tahmini süre, okundu ve kayıtlı işaretleriyle);
+  - Perdenin Ayetleri.
+- **Sahne (`/siyer/:perde/:sahne`):** üstte Sesli Siyer Odası, altında sıcak parşömen okuma alanı. Okuma alanında şunlar var:
+  - künye rozetleri, Dönemin İklimi;
+  - süslü ilk harf;
+  - altın çerçeveli ayet bloğu;
+  - Kalbe Düşen Hikmet, kaynak;
+  - önceki/sonraki sahne (perdeler arası geçer);
+  - yazı boyu, paylaş, kaydet.
+- **Geniş ekran (≥1180 px):** prototipteki gibi solda sahneler, sağda stüdyo ile parşömen yan yana durur.
+- **Mini oynatıcı:** Stüdyo ekrandan çıkınca üst çubukta küçük oynat/duraklat düğmesi ve ince altın ilerleme çizgisi belirir.
+- **Tam Ekran Dinleme Odası:**
+  - büyük oynatıcı; önceki/sonraki sahne; ±1 cümle (kayıtta ±10 sn);
+  - dalga, hız, fon ney;
+  - o an okunan cümle;
+  - sahnenin ayet kartı;
+  - Esc ile kapanır, boşlukla oynatılır.
+- **Perde Tefekkürü:** perdenin testleri (`siyerQuizzes`). 3 ve üzeri doğruda +50 XP verilir, aynı test için günde bir kez (`awardXPOnce`; eski sayfada her seferinde veriliyordu ve puan hesabında çift sayım vardı).
+- **Okundu:** sahnenin sonuna gelince ya da anlatım bitince işaretlenir (bir kez) ve +1 ilim puanı verilir. "Kaldığın yer" ayrıca `services/devam.js` adaylarına eklendi.
+
+**22.3 Ses altyapısı** (`pages/siyer/useAnlatim.js`)
+- **Kayıt varsa:** sahnede `ses: { url, sure }` tanımlıysa kayıt çalar ve "Anlatıcı: Samet" yazar (`ANLATICI`). Kayıtla şunlar çalışır: gerçek süre, hız (1 / 1.25 / 1.5 / 0.85), dalgaya dokunup sarma.
+- **Kayıt yoksa:** cihazın Türkçe sesiyle cümle cümle okunur. "s.a.v.", "Hz.", "b." gibi kısaltmalar açılarak okunur. Süre harf sayısından tahmin edilir ve ekranda "≈" ile gösterilir.
+- **Kayıt ekleme:** dosya `public/sesler/siyer/<perde>-<sahne>.mp3` (ya da Storage adresi) olur; sahneye `ses: { url: '/sesler/siyer/p1-fil.mp3', sure: 255 }` yazılır. Başka değişiklik gerekmez.
+- **Fon Ney:** uygulamanın kendi sentez neyi (`services/ambient.js`, telifsiz).
+  - Yalnız anlatım çalarken açılır; kullanıcının kendi fon sesi zaten çalıyorsa ona dokunulmaz.
+  - Varsayılanı **kapalı**: çalgı hassasiyeti olan kullanıcılar için.
+- Dalga yalnız `transform` ile oynar (60 fps); "hareketi azalt" ayarında durur.
+
+**22.4 Tema ve dil**
+- Renkler `pages/siyer/siyerRenk.js`'te temadan türetilir:
+  - "derin" ton (stüdyo, dönem şeridi, hikmet kutusu, seçili perde) temanın koyu ana renginden üretilir: Ravza'da çam yeşili, Huşu'da lacivert, Sevgi'de gül kurusu, Bereket'te toprak.
+  - Parşömen her temada sıcak kâğıttır; mürekkep ve süs rengi temadan gelir.
+- Arayüz metinleri İngilizce ve Arapça çevrildi (i18n "r22"). Siyer anlatımı şimdilik Türkçedir ve İngilizce/Arapça arayüzde bu not gösterilir. Türkçe içerik sağdan sola arayüzde de soldan sağa akar.
+
+**Değişen / yeni dosyalar:**
+- Yeni:
+  - `src/data/siyer/perdeler.js`
+  - `src/pages/siyer/siyerRenk.js`
+  - `src/pages/siyer/useAnlatim.js`
+  - `src/pages/siyer/SesOdasi.jsx`
+  - `src/pages/siyer/NuzulBlogu.jsx`
+  - `src/pages/siyer/SahneOkuma.jsx`
+  - `src/pages/siyer/PerdeTesti.jsx`
+  - `src/pages/siyer/Amblem.jsx`
+- Değişen:
+  - `src/pages/SiyerPage.js` (baştan)
+  - `src/App.js` (`/siyer/:pid/:sid` yolu)
+  - `src/services/devam.js`
+  - `src/data/siyerData.js`
+  - `src/index.css` (`syr-*`)
+  - `src/i18n/en.js`, `src/i18n/ar.js`
+
+**Sonraki adımlar (telifsiz içerik ve altyapı):**
+1. 17 kısa sahneyi "tam" sahneye çevirmek. Her biri için gerekenler: ayet referansı, ilişki türü, hikmet, kaynak.
+2. Samet'in ses kayıtları: sahne başına bir mp3 ve `ses` alanı.
+3. Hoca onayından sonra `dogrulama: 'onaylandi'` yapmak.
+4. İstenirse perde ve sahne içeriğini Firestore'dan yönetmek. Veri modeli buna hazır.
+
+## 23. Ödül Köşesi (isteğe bağlı ödüllü reklam)
+
+**Neden bu yapı:** AdMob, ödüllü reklamda "bizi destekle / destek için izle" gibi ifadeleri yasaklıyor. Reklamın karşılığında gerçek bir uygulama içi ödül verilmesi gerekiyor. Bu yüzden "destek reklam odası" yerine **Ödül Köşesi** kuruldu (`/odul`, Ayarlar'daki kartla açılır).
+
+**Ödüller** (`services/odulReklam.js` → `ODULLER`):
+- 1 reklam → 12 saat reklamsız (r24'te 24 saatten 12 saate indirildi).
+- 3 reklam (ayrı ayrı) → 3 gün reklamsız.
+- 2 reklam → Necef tesbih (kalıcı).
+- 2 reklam → Gül ağacı tesbih (kalıcı). Tesbih Çek'te kilitli türe dokununca Ödül Köşesi açılır.
+
+**Kurallar:**
+- Reklamı kullanıcı kendisi başlatır ve istediği an kapatabilir. Ödül yalnız sonuna kadar izlenince verilir.
+- Ne kazanılacağı ve kaç reklam gerektiği, izlemeden önce düğmenin altında yazar.
+- Günde en çok 5 ödüllü reklam izlenebilir (`GUNLUK_SINIR`).
+
+**Ara reklam politikası:** Yayına ara reklam eklenecekse önce `araReklamUygunMu(yol)` kontrol edilir, ardından `araReklamSayildi()` çağrılır.
+- Günde en çok 2 ara reklam gösterilir.
+- Reklamsız süre içinde ara reklam yok.
+- Kur'an, namaz, zikir, kıble, hatim, hıfz ekranlarında ve çocuk modunda ara reklam yok.
+
+**Üç görünüm (Samet seçecek):** Sayfanın üstünde geçici bir seçici var (`odul_panel_bicim`). Seçim yapılınca seçici kaldırılır.
+- **Kandil Rafı:** Günün 5 hakkı rafta 5 kandil olarak durur, her izleme bir kandil yakar. Altında ödül kartları var.
+- **Hazine Sandığı:** Seçilen ödül sandıkta durur; halka dolar, ödül kazanılınca kapak açılır.
+- **Ödül Vitrini:** Büyük, yana kaydırılan ödül kartları.
+
+**Sağlayıcı:**
+- **Yerel uygulama (gerçek reklam):**
+  - Kurulum: `npm i @capacitor-community/admob && npx cap sync`.
+  - `.env` dosyasına `REACT_APP_ADMOB_ODUL_ID=ca-app-pub-…/…` eklenir.
+  - Android manifest'e AdMob uygulama kimliği yazılır.
+- **localhost ya da `REACT_APP_ODUL_DEMO=true`:** 5 saniyelik ÖRNEK reklam ekranı açılır; kapatılırsa ödül verilmez.
+- **Web yayını:** Ödül kazanılamaz; köşe yalnız bilgi verir.
+
+**AdMob panelinde mutlaka:** Engelleme kontrolleri → hassas kategoriler: kumar, alkol, flört, astroloji/fal, siyaset. Sayfada "kapalıdır" yazıyor, bu ayar yapılmadan yayına çıkılmamalı.
+
+**Dosyalar:**
+- Yeni: `src/services/odulReklam.js`, `src/pages/odul/OdulKosesiPage.jsx`, `src/pages/odul/OdulParcalari.jsx`.
+- Değişen: `src/App.js` (`/odul` yolu), `src/pages/SettingsPage.js` (Ödül Köşesi kartı), `src/pages/zikir/TesbihCek.jsx` (ödüllü tesbihler), `src/index.css` (`odl-*`), `src/i18n/en.js`, `src/i18n/ar.js`.
+
+
+## 24. Erişim puanı: Müslüman Olmak ve Hikmet Mecmuası kilitleri
+
+**Fikir:** Kitap ve mecmua uygulamanın kendi eseri; asıl ödül bunlar. Bölümler, puan biriktikçe kalıcı olarak açılır.
+
+**Puan hesabı:**
+- **ERİŞİM PUANI = Sevap Points + Ödül Puanı.**
+  - Sevap Points: uygulamayı kullandıkça gelir.
+  - Ödül Puanı: Ödül Köşesi'nde 1 reklam = +20.
+- İkisi de hiç azalmaz. Kilit açmak puan harcatmaz; eşik geçilince bölüm kendiliğinden ve kalıcı olarak açılır.
+- Ödül Puanı Sevap Points'e **karışmaz**: reklam izlemek "sevap" sayılmaz ve Sevap Points sayfasındaki "dindarlık ölçüsü değildir" notu bozulmaz. Bu iki puan yalnız kilitlerde toplanır.
+- Ödül Puanı `kazanim_v1.odul` alanında tutulur. Sevap Points ile birlikte Firestore'a yedeklenir; birleştirmede yüksek olan alınır.
+
+**Eşikler** (`services/erisim.js` → `KILITLER`, tek yer):
+- Kitap:
+  - Her zaman açık: Giriş, Temel, 1. bâb (Kalp), Kaynaklar.
+  - Puanla açılanlar: Dil 120 · El 240 · Ev 400 · Toplum 560 · İlim 750 · Tabiat 950 · Güç 1200 · Hadis sanılan sözler 1200.
+- Mecmua Sayı 1: editör yazısı, Bîrûnî ve kaynaklar açık; diğer yazılar 300.
+- Mecmua Sayı 2: editör yazısı, İbn Sînâ ve kaynaklar açık; diğer yazılar 700.
+- **Hız:** Günde yaklaşık 30 dakika kullanım 60 SP eder; günde 5 reklam 100 Ödül Puanı eder. Yalnız kullanımla bütün kitap yaklaşık 3 haftada açılır, reklamla birlikte yaklaşık 1–1,5 haftada.
+
+**Ekranlar:**
+- **Kitabın içinde:** Kilitli bölümün sayfası yerine kilit sayfası çıkar: eşik, ilerleme çubuğu ve "Ödül Köşesi'ne git" düğmesi. Sayfanın yüksekliği sabittir, dizgi bozulmaz.
+- **Kütüphane (Müslüman Olmak):**
+  - Erişim Kartı;
+  - kilitli bâblar kesik çizgiyle gösterilir, üstünde "120 puanda açılır" yazar;
+  - mecmua yazılarında kilit ve eşik görünür;
+  - yeni açılan bölüm için "Kilidi açıldı · Dil artık seninle" müjdesi çıkar (kapatılana kadar durur).
+- **Ödül Köşesi:**
+  - En üstte Erişim Kartı;
+  - ilk ödül "+20 Ödül Puanı";
+  - kazanınca "Kilidi açıldı: Dil ✨" ya da "… puan kaldı" yazar.
+- **Sevap Points sayfası:** Erişim Kartı ve "Ödül Puanı bu sayıya karışmaz" notu.
+
+**Seslendirme:** Bölümlere ses kaydı eklendiğinde aynı kilit sesi de kapsar, ek iş gerekmez.
+
+**Dosyalar:**
+- Yeni: `src/services/erisim.js`, `src/components/erisim/ErisimKarti.jsx`.
+- Değişen:
+  - `src/services/kazanim.js` (Ödül Puanı)
+  - `src/services/odulReklam.js` (12 saat, +20 puan ödülü)
+  - `src/pages/odul/*`
+  - `src/pages/musluman/MuslumanOlmakPage.jsx`
+  - `src/pages/musluman/sayfalar.jsx` (kilit bloğu)
+  - `src/pages/sevap/SevapPointsPage.jsx`
+  - `src/services/devam.js`
+  - `src/i18n/en.js`, `src/i18n/ar.js`
+
+## 25. Paketler (puanla açılan ödüller), Kandil Geceleri temaları, Hikmet kartı çerçeveleri, sesli anlatım düzeni
+
+**Kural (Samet):** Paket açmak puan HARCATMAZ, Sevap Points düşmez. Ödül Puanı (reklam) Sevap Points'e asla girmez. **Erişim puanı = Sevap Points + Ödül Puanı**; eşik yetince paket kendiliğinden ve kalıcı açılır. Açılınca her yerde ortak müjde çıkar: "Artık yeterli bilgiye eriştin".
+
+**Paketler** (`services/paketler.js` → `PAKETLER`, tek yer):
+
+| Puan | Paket | Tür |
+|---|---|---|
+| 150 | Necef tesbih | tesbih |
+| 200 | Tezhip çerçevesi | hikmet kartı |
+| 300 | Gül ağacı tesbih | tesbih |
+| 350 | Siyer & Kıssa · Erken Dinleyici | ses |
+| 400 | Kandil Geceleri Temaları (5 tema) | tema |
+| 450 | Şemse çerçevesi | hikmet kartı |
+| 500 | Akik tesbih | tesbih |
+| 600 | Sesli Bâb · Erken Dinleyici | ses |
+| 650 | Mihrap çerçevesi | hikmet kartı |
+| 800 | Firuze tesbih | tesbih |
+| 1100 | Abanoz tesbih | tesbih |
+
+- Tesbihler artık reklamla değil, eşikle açılır (r23'teki "2 reklam → tesbih" kaldırıldı). Ödül Köşesi'nde reklamın ödülü yalnız şunlardır: +20 Ödül Puanı, 12 saat reklamsız, 3 gün reklamsız.
+- **Ödül Köşesi → "Paketler" bölümü** (`/odul#paketler`): her paket önizlemesi, ilerleme çubuğu ve "… puan kaldı" ya da "Açık · Kullan" durumuyla görünür.
+- **Müjde** (`components/erisim/PaketMujdesi.jsx`, Layout'ta):
+  - Eşik geçilince yeni açılan bâblar, yazılar ve paketler "Aç ›" düğmeleriyle listelenir.
+  - Okuma, Kur'an, zikir, çocuk ve Ödül Köşesi ekranlarında araya girmez.
+  - Müslüman Olmak sayfasındaki ayrı müjde kaldırıldı; tek müjde bu.
+
+**Kandil Geceleri temaları** (`contexts/ThemeContext.js` → `KANDIL_TEMALARI`):
+- Beş tema: Mevlid, Regaib, Miraç, Berat, Kadir. Her birinin kendi kemer pencere manzarası var.
+- Ayarlar → Tema altında "Kandil Geceleri Temaları" bölümünde durur. Kilitliyken pencerede kilit ve eşik görünür; dokununca Paketler'e gidilir.
+- **Mübarek gece hatırlatması:** `getActiveNight()` o geceyi bulur. Paket açıksa "Bu gece Miraç Kandili · Temayı aç" kartı çıkar. Tema bu kartla açıldıysa gece bitince eski temaya kendiliğinden dönülür.
+- Tema düğmesiyle sırayla değiştirmede (`toggleTheme`) kandil temaları atlanır.
+
+**Hikmet kartı çerçeveleri** (`pages/ayet/tabloCiz.js`):
+- Yeni stiller **Tezhip** (lâcivert, altın cetvel, köşe gülleri, tepelik), **Şemse** (deri cilt, şemse madalyon, köşebent) ve **Mihrap** (kat kat kemer, mukarnas, kandil). Hepsi kodla çizilir; dış görsel yok.
+- Kilitli çerçevede kilit ve eşik görünür.
+- **Hadis kartı:** Hadis okuyucuda yeni görsel düğmesi var. Ayet Tablosu "Hikmet Kartı" kipinde açılır: metin değiştirilmez, altında kaynak yazar.
+
+**Sesli anlatım düzeni** (`services/anlatim.js`, `data/sesKatalogu.js`):
+- **Ortak cihaz sesi (Web Speech):**
+  - En doğal Türkçe ses kendiliğinden seçilir: önce Natural/Online/Neural sesler, sonra Google ve Microsoft sesleri.
+  - Kısaltmalar açılarak okunur ("s.a.v." → "sallallahu aleyhi vesellem").
+  - Metin cümle cümle okunur, böylece uzun metinde tarayıcının sesi kesmesi önlenir.
+- **Ayarlar → Sesli anlatım:** ses seçimi, okuma hızı (0,75–1,3) ve "Sesi dene" düğmesi.
+- **Kullanıldığı yerler:**
+  - Siyer: seçilen ses ve hız uygulanır.
+  - Kitap okuyucu: sayfa cümle cümle okunur; seçilen ses ve hız uygulanır.
+  - Kıssalar: backend TTS yerine cihaz sesi kullanılır; daha hızlıdır ve Render maliyeti yoktur.
+- **Ses kaydı kataloğu:** `data/sesKatalogu.js`'e tek satır eklemek yeter.
+  - Anahtar biçimi: `siyer:p1/fil`, `kitap:dil`, `mecmua:biruni`, `kissa:<id>`.
+  - Alanlar: `url`, `sure`, `herkeseAcilis`, `paket`.
+- **Erken dinleme:** `herkeseAcilis` tarihinden önce kayıt yalnız ilgili "Erken Dinleyici" paketi açık olana çalar; diğerleri o arada cihaz sesiyle dinler.
+  - Siyer stüdyosunda "🔒 Ses kaydını erken dinle · 350 puanda" çipi görünür.
+  - Kitapta araç çubuğunda 🎧 düğmesi görünür (paket kapalıysa üstünde kilit var).
+
+**Dosyalar:**
+- Yeni:
+  - `src/services/paketler.js`, `src/services/anlatim.js`, `src/data/sesKatalogu.js`
+  - `src/components/erisim/PaketMujdesi.jsx`, `src/components/anlatim/AnlatimAyari.jsx`
+  - `src/pages/odul/PaketVitrini.jsx`
+- Değişen:
+  - `services/odulReklam.js`
+  - `pages/odul/OdulKosesiPage.jsx`
+  - `pages/zikir/TesbihCek.jsx`
+  - `contexts/ThemeContext.js`
+  - `components/tema/TemaPencereleri.jsx`
+  - `pages/SettingsPage.js`
+  - `components/Layout.js`
+  - `pages/ayet/tabloCiz.js`, `pages/ayet/AyetTablosuPage.jsx`
+  - `pages/HadithPage.js`
+  - `pages/siyer/useAnlatim.js`, `pages/siyer/SesOdasi.jsx`, `pages/SiyerPage.js`
+  - `pages/musluman/KitapOkuyucu.jsx`, `pages/musluman/MuslumanOlmakPage.jsx`
+  - `pages/StoriesPage.js`
+  - `i18n/en.js`, `i18n/ar.js`

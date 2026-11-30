@@ -82,7 +82,7 @@ export const SIYER_UNITS = [
       },
       {
         title: 'd) Habeşistan Hicreti ve Boykot Yılları',
-        content: 'Baskılar artınca Peygamberimizin izniyle Müslümanlar adaletli hükümdar Necaşi’nin ülkesi Habeşistan’a hicret etti (615-617). Müşrikler Müşrikler Müslümanlara 3 yıl süren ağır bir iktisadi ve sosyal boykot uyguladı.'
+        content: 'Baskılar artınca Peygamberimizin izniyle Müslümanlar adaletli hükümdar Necaşi’nin ülkesi Habeşistan’a hicret etti (615-617). Müşrikler Müslümanlara 3 yıl süren ağır bir iktisadi ve sosyal boykot uyguladı.'
       },
       {
         title: 'e) Hüzün Yılı & Mi\'rac Mucizesi',
@@ -107,7 +107,7 @@ export const SIYER_UNITS = [
       },
       {
         title: 'c) Büyük Savaşlar: Bedir, Uhud, Hendek',
-        content: '624 Bedir Zaferi: 300 kişilik İslam ordusu 1000 kişilik müşrik ordusunu yendi. 625 Uhud Savaşı: Okçuların tepeden ayrılmasıyla çetin bir imtihan yaşandı, Hz. Hamza şehit oldu. 627 Hendek Savaşı: Selman-ı Farisi’nin teklifiyle Medine çevresine hendek kazıldı, fırtına ile müşrikler helak oldu.'
+        content: '624 Bedir Zaferi: 300 kişilik İslam ordusu 1000 kişilik müşrik ordusunu yendi. 625 Uhud Savaşı: Okçuların tepeden ayrılmasıyla çetin bir imtihan yaşandı, Hz. Hamza şehit oldu. 627 Hendek Savaşı: Selman-ı Farisi’nin teklifiyle Medine çevresine hendek kazıldı, çıkan fırtına üzerine müşrikler kuşatmayı bırakıp dağıldı.'
       },
       {
         title: 'd) Hudeybiye Barışı ve Mekke’nin Fethi (630)',

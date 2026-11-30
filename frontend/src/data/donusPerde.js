@@ -1,3 +1,4 @@
+import { ayet, meal, adres, kaynak, kaynakVeKunye } from './kuran';
 import EN from './donusPerde.en';
 // frontend/src/data/donusPerde.js
 // 🎭 KIRK PERDE — Dönüş Odası'nın anlatı katmanı
@@ -341,11 +342,11 @@ export const PERDELER = [
     title: `Fâtiha'nın ilk cümlesi`,
     kalan: `Hamd, kırık kalbin teşekkürüdür.`,
     sure: 90,
-    dua: {
-      title: 'Fâtiha Suresi (İlk Ayetler)',
-      arabic: 'الْحَمْدُ للّهِ رَبِّ الْعَالَمِينَ ۞ الرَّحْمـنِ الرَّحِيمِ ۞ إِيَّاكَ نَعْبُدُ وإِيَّاكَ نَسْتَعِينُ',
-      okunus: 'Elhamdü lillâhi rabbil \'âlemîn. Er-rahmânir-rahîm. İyyâke na\'büdü ve iyyâke neste\'în.',
-      meal: 'Hamd, âlemlerin Rabbi, Rahmân ve Rahîm olan Allah\'a mahsustur. Yalnız sana kulluk eder, yalnız senden yardım dileriz.',
+    dua: { ayet: adres('1:2-5'), kunye: kaynakVeKunye('1:2-5'),
+      title: 'Fâtiha Sûresi (2-5. âyetler)',
+      arabic: ayet('1:2-5'),
+      okunus: 'Elhamdü lillâhi rabbil \'âlemîn. Er-rahmânir-rahîm. Mâliki yevmid-dîn. İyyâke na\'büdü ve iyyâke neste\'în.',
+      meal: meal('1:2-5'),
     },
     lines: [
       { t: 0,  text: `Namazda her rekatta okuduğun o sure var ya: Fâtiha — Açılış.` },
@@ -426,11 +427,11 @@ export const PERDELER = [
     title: `Gönül darlığı ve İnşirah`,
     kalan: `Şüphesiz her zorlukla birlikte bir kolaylık vardır.`,
     sure: 89,
-    dua: {
+    dua: { ayet: adres('94:1-8'), kunye: kaynakVeKunye('94:1-8'),
       title: 'İnşirah Suresi',
-      arabic: 'أَلَمْ نَشْرَحْ لَكَ صَدْرَكَ ۞ وَوَضَعْنَا عَنكَ وِزْرَكَ ۞ الَّذِي أَنقَضَ ظَهْرَكَ ۞ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',
-      okunus: 'Elem neşrah leke sadrak. Ve vedaknâ anke vizrak. Ellezî enkada zahrak. Fe-inne me\'al \'usri yusrâ.',
-      meal: 'Biz senin göğsünü açıp genişletmedik mi? Belini büken yükünü üzerinden kaldırmadık mı? Şüphesiz her zorlukla beraber bir kolaylık vardır.',
+      arabic: ayet('94:1-8'),
+      okunus: 'Elem neşrah leke sadrak. Ve veda\'nâ anke vizrak. Ellezî enkada zahrak. Ve refa\'nâ leke zikrak. Fe-inne me\'al \'usri yusrâ. İnne me\'al \'usri yusrâ. Fe-izâ ferağte fensab. Ve ilâ rabbike ferğab.',
+      meal: meal('94:1-8'),
     },
     lines: [
       { t: 0,  text: `Bazen dünya üzerine gelir. Göğsün daralır, nefes almak zorlaşır.` },
@@ -454,11 +455,11 @@ export const PERDELER = [
     title: `İkinci perdenin sonu`,
     kalan: `Temeller atıldı. Yol artık daha görünür.`,
     sure: 87,
-    dua: {
+    dua: { ayet: adres('2:255'), kunye: kaynakVeKunye('2:255'),
       title: 'Ayetel Kürsi',
-      arabic: 'اللّهُ لاَ إِلَـهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ',
-      okunus: 'Allâhü lâ ilâhe illâ hüvel-hayyül-kayyûm. Lâ te\'hüzühû sinetün ve lâ nevm.',
-      meal: 'Allah, O\'ndan başka ilah yoktur. O diridir, kayyûmdur (her şeyi ayakta tutandır). O\'nu ne bir uyuklama tutar ne de uyku.',
+      arabic: ayet('2:255'),
+      okunus: 'Allâhü lâ ilâhe illâ hüvel-hayyül-kayyûm. Lâ te\'huzühû sinetün ve lâ nevm. Lehû mâ fis-semâvâti ve mâ fil-ard. Men zellezî yeşfe\'u \'indehû illâ bi-iznih. Ya\'lemü mâ beyne eydîhim ve mâ halfehüm. Ve lâ yuhîtûne bi-şey\'in min \'ilmihî illâ bimâ şâ\'. Vesi\'a kürsiyyühüs-semâvâti vel-ard. Ve lâ yeûdühû hıfzuhumâ. Ve hüvel-\'aliyyül-\'azîm.',
+      meal: meal('2:255'),
     },
     lines: [
       { t: 0,  text: `On beş gün geride kaldı.` },
@@ -577,11 +578,11 @@ export const PERDELER = [
     title: `Kur'an'ın kalbi, Tevhidin özü`,
     kalan: `Tek olan, çokluğun karmaşasını bitirir.`,
     sure: 85,
-    dua: {
+    dua: { ayet: adres('112:1-4'), kunye: kaynakVeKunye('112:1-4'),
       title: 'İhlâs Suresi',
-      arabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+      arabic: ayet('112:1-4'),
       okunus: 'Kul hüvellâhü ehad. Allâhüssamed. Lem yelid ve lem yûled. Ve lem yekün lehû küfüven ehad.',
-      meal: 'De ki: O Allah birdir. Allah Samed\'dir (Her şey O\'na muhtaçtır, O hiçbir şeye muhtaç değildir). O doğurmamış ve doğmamıştır. Hiçbir şey O\'nun dengi değildir.',
+      meal: meal('112:1-4'),
     },
     lines: [
       { t: 0,  text: `Dört kısa cümle. Ezberlemesi en kolay, anlaması en derin sûre: İhlâs.` },
@@ -824,11 +825,11 @@ export const PERDELER = [
     title: `Kapıdaki Sınav`,
     kalan: `İbadetin en sessizi ve en ağırı anne babadır.`,
     sure: 85,
-    dua: {
+    dua: { ayet: adres('17:24#8-12'), kunye: kaynakVeKunye('17:24#8-12'),
       title: 'Anne Baba İçin Dua',
-      arabic: 'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
+      arabic: ayet('17:24#8-12'),
       okunus: 'Rabbirhamhümâ kemâ rabbeyânî sağıyrâ.',
-      meal: 'Rabbim! Onlar beni küçükken nasıl yetiştirdilerse sen de onlara öyle merhamet et.',
+      meal: meal('17:24#8-12'),
     },
     lines: [
       { t: 0,  text: `Kur'an'da Allah'a kulluk emrinin hemen yanında, hiç sekmeden "anne babaya iyilik" emri gelir.` },
@@ -1194,15 +1195,24 @@ export const SIR_TAM = {
 
 const OVERLAYS = { en: EN };
 
+// Kur'an'dan olan dua adresle tutulur; Arapça, meal ve künye arayüz dilinde resmî veriden (data/kuran) dolar.
+function kuranDua(dua, lang) {
+  if (!dua || !dua.ayet) return dua;
+  const dil = lang === 'tr' ? 'tr' : 'en';
+  return { ...dua, title: dil === 'tr' ? dua.title : kaynak(dua.ayet, 'en'), arabic: ayet(dua.ayet), meal: meal(dua.ayet, dil), kunye: kaynakVeKunye(dua.ayet, dil) };
+}
+
 function localize(base, lang) {
-  if (!base || !lang || lang === 'tr') return base;
+  if (!base) return base;
+  if (!lang || lang === 'tr') return { ...base, dua: kuranDua(base.dua, 'tr') };
   const ov = (OVERLAYS[lang] || OVERLAYS.en || {})[base.day];
-  if (!ov) return base;
+  if (!ov) return { ...base, dua: kuranDua(base.dua, lang) };
   return {
     ...base,
     title: ov.title || base.title,
     kalan: ov.kalan || base.kalan,
     kaynak: ov.kaynak || base.kaynak,
+    dua: kuranDua(base.dua, lang),
     lines: Array.isArray(ov.lines) && ov.lines.length === base.lines.length
       ? base.lines.map((l, i) => ({ ...l, text: ov.lines[i] }))
       : base.lines,

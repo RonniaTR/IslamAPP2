@@ -1,0 +1,668 @@
+{
+ "_not": "Çeviri Masası çıktısı (/admin/ceviri). Elle düzenleme yerine paneli kullan.",
+ "kume": "mecmua",
+ "dil": "en",
+ "guncelleme": "2026-11-30",
+ "segmentler": {
+  "yayin/baslik": {
+   "en": "Hikmet Magazine",
+   "durum": "taslak",
+   "ozet": "baotjd",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/alt": {
+   "en": "Light and Measure",
+   "durum": "taslak",
+   "ozet": "11v9o43",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/kisaAd": {
+   "en": "Hikmet Magazine · Issue 1",
+   "durum": "taslak",
+   "ozet": "9ypc05",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/konu": {
+   "en": "Light and Measure",
+   "durum": "taslak",
+   "ozet": "11v9o43",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/baslik": {
+   "en": "A civilization of measure",
+   "durum": "taslak",
+   "ozet": "13m554t",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/alt": {
+   "en": "Measuring, weighing and observing in the universe of the Lord who raised the sky and set the balance.",
+   "durum": "taslak",
+   "ozet": "nc8flp",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/kisa": {
+   "en": "From the Editor",
+   "durum": "taslak",
+   "ozet": "1ku1zf8",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/kicker": {
+   "en": "From the Editor",
+   "durum": "taslak",
+   "ozet": "1ku1zf8",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/1/x": {
+   "en": "This issue is called *Light and Measure.* Because the scholars of our civilization measured, weighed and observed with the seriousness of worship. From a mountaintop they calculated the Earth's radius, in a dark room they traced the path of light, and they measured the length of a year in seconds.",
+   "durum": "taslak",
+   "ozet": "109r5vf",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/2/x": {
+   "en": "In these pages you will find their stories, their methods and small experiments you can try today. Our aim is not to boast about the past, but to awaken the same curiosity again.",
+   "durum": "taslak",
+   "ozet": "kd7fc6",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/3/baslik": {
+   "en": "Timeline of this issue",
+   "durum": "taslak",
+   "ozet": "1dxfqx2",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor/4/x": {
+   "en": "We do not load verses with \"scientific miracles.\" The Qur'an's invitation is to reflection; science is one of the answers people give to that invitation. Science changes and develops; we do not try to reinterpret revelation according to each of its new results.",
+   "durum": "taslak",
+   "ozet": "vg7tc9",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/baslik": {
+   "en": "Measuring the Earth from a mountain",
+   "durum": "taslak",
+   "ozet": "xvzloe",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/alt": {
+   "en": "An 11th-century scholar, a mountain, an astrolabe and trigonometry.",
+   "durum": "taslak",
+   "ozet": "1u9hyja",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/kisa": {
+   "en": "al-Biruni",
+   "durum": "taslak",
+   "ozet": "unrcxu",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/kicker": {
+   "en": "Earth science",
+   "durum": "taslak",
+   "ozet": "1meuu1p",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/0/x": {
+   "en": "Abu Rayhan al-Biruni (973–1048) was born in Khwarazm. He wrote works on mathematics, astronomy, geography, pharmacology and history. His book on India is considered an early and meticulous example of understanding a culture through its own sources.",
+   "durum": "taslak",
+   "ozet": "tzbubv",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/1/x": {
+   "en": "Earlier, in the time of Caliph al-Ma'mun, scholars had measured the size of the Earth by pacing out a one-degree arc on flat land. Al-Biruni found a more practical way: a single mountain was enough.",
+   "durum": "taslak",
+   "ozet": "1w6irdh",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/2/x": {
+   "en": "The method: three steps",
+   "durum": "taslak",
+   "ozet": "1r4rxnk",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/3/x/0": {
+   "en": "He calculated the height of the mountain (h) from angles measured at two points on the plain.",
+   "durum": "taslak",
+   "ozet": "1e6ppsa",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/3/x/1": {
+   "en": "He climbed to the summit and measured how far below the horizontal line the horizon appeared, that is, the dip angle (α).",
+   "durum": "taslak",
+   "ozet": "4wg8wh",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/3/x/2": {
+   "en": "The line of sight from the summit to the horizon is tangent to the Earth. From this right triangle he calculated the radius (R).",
+   "durum": "taslak",
+   "ozet": "1vys3pu",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/6/x": {
+   "en": "This angle is too small to notice with the eye: for someone looking from a hundred meters up, about a third of a degree. Al-Biruni's achievement lies both in finding the right method and in working carefully enough to measure such a small angle.",
+   "durum": "taslak",
+   "ozet": "1aoprpi",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/7/baslik": {
+   "en": "Try it yourself",
+   "durum": "taslak",
+   "ozet": "9wxhf2",
+   "kaynak": "claude-taslak"
+  },
+  "b:biruni/7/x": {
+   "en": "Open a calculator: for h = 0.5 km and α = 0.718°, compute the formula R = h × cos α ÷ (1 − cos α). You will get about 6,367 km. Change the angle to 0.72° and see how much the result changes. You'll see why care in measurement matters.",
+   "durum": "taslak",
+   "ozet": "xn3jfc",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/baslik": {
+   "en": "Light in the dark room",
+   "durum": "taslak",
+   "ozet": "qmwrrd",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/alt": {
+   "en": "What is seeing? The answer came from an experiment.",
+   "durum": "taslak",
+   "ozet": "1oxnp1d",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/kisa": {
+   "en": "Ibn al-Haytham",
+   "durum": "taslak",
+   "ozet": "18rzex8",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/kicker": {
+   "en": "Optics",
+   "durum": "taslak",
+   "ozet": "t838li",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/0/x": {
+   "en": "Ibn al-Haytham (c. 965 – c. 1040) was born in Basra and spent much of his life in Cairo. His *Kitab al-Manazir* (Book of Optics) rebuilt the science of light and vision.",
+   "durum": "taslak",
+   "ozet": "1098y7w",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/1/x": {
+   "en": "Some earlier thinkers believed we see because rays leaving the eye touch objects. Ibn al-Haytham argued the opposite: light reflects off objects and comes to the eye. He tried to show this not only by reasoning but by experiments.",
+   "durum": "taslak",
+   "ozet": "1eio1al",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/2/baslik": {
+   "en": "The dark room",
+   "durum": "taslak",
+   "ozet": "11cxcv4",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/3/x": {
+   "en": "Light entering through a small hole in the wall of a dark room forms an upside-down image of the outside scene on the opposite wall. The English name of today's photographic device, *camera,* comes from the Latin word for \"room.\"",
+   "durum": "taslak",
+   "ozet": "tigis3",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/4/x": {
+   "en": "The lesson of the method",
+   "durum": "taslak",
+   "ozet": "3w7gw6",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/5/x": {
+   "en": "Ibn al-Haytham's most lasting legacy is his insistence on testing a claim by observation and experiment. In his view, the seeker of truth should not trust blindly even the authorities he reads, but should examine and test them carefully.",
+   "durum": "taslak",
+   "ozet": "ylgfgf",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/6/baslik": {
+   "en": "Try it yourself",
+   "durum": "taslak",
+   "ozet": "9wxhf2",
+   "kaynak": "claude-taslak"
+  },
+  "b:heysem/6/x": {
+   "en": "Make a small hole with a needle at one end of a shoebox. Cut out the other end and tape tracing paper or baking paper in its place. Cover your head with a cloth and hold the box toward a bright window: you will see an upside-down image of the outside on the paper. Never look directly at the sun.",
+   "durum": "taslak",
+   "ozet": "1dulpgm",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/baslik": {
+   "en": "Putting the missing piece back",
+   "durum": "taslak",
+   "ozet": "10wsx1a",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/alt": {
+   "en": "\"Algebra\" comes from the title of a book, \"algorithm\" from the name of a scholar.",
+   "durum": "taslak",
+   "ozet": "1n1kv9w",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/kisa": {
+   "en": "al-Khwarizmi",
+   "durum": "taslak",
+   "ozet": "ucapso",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/kicker": {
+   "en": "Mathematics",
+   "durum": "taslak",
+   "ozet": "af1avq",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/0/x": {
+   "en": "Muhammad ibn Musa al-Khwarizmi worked in Baghdad in the 9th century, in the circle of the House of Wisdom (Bayt al-Hikma). His book on algebra, dedicated to Caliph al-Ma'mun, taught how to solve equations systematically and was one of the most influential works in establishing algebra as an independent science.",
+   "durum": "taslak",
+   "ozet": "obq3rw",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/1/x": {
+   "en": "*Jabr* means setting something broken back in place: completing the missing side of an equation. \"Algebra,\" which comes from the book's title, is today the name of a branch of mathematics. The Latin form of al-Khwarizmi's name, *Algoritmi,* became the word \"algorithm.\"",
+   "durum": "taslak",
+   "ozet": "o8nn8f",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/2/x": {
+   "en": "Al-Khwarizmi also explains why he wrote the book: to ease the calculations people constantly needed in dividing inheritances, in wills, lawsuits and trade, in surveying land and digging canals. His book has no symbols at all; everything is explained with words and figures.",
+   "durum": "taslak",
+   "ozet": "1nuovvp",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/3/baslik": {
+   "en": "Completing the square",
+   "durum": "taslak",
+   "ozet": "1jhaxf8",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/4/baslik": {
+   "en": "Try it yourself",
+   "durum": "taslak",
+   "ozet": "9wxhf2",
+   "kaynak": "claude-taslak"
+  },
+  "b:harezmi/4/x": {
+   "en": "Solve the equation x² + 6x = 16 with the same method. Hint: split 6x into four strips (each 1.5x) and add four small squares at the corners, each 1.5 × 1.5. What is the area of the large square, and what is its side? (Answer: x = 2)",
+   "durum": "taslak",
+   "ozet": "1p6upwk",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/baslik": {
+   "en": "A mind powered by water",
+   "durum": "taslak",
+   "ozet": "bsmx2n",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/alt": {
+   "en": "A book completed in 1206: fifty devices, each with a drawing and instructions for building it.",
+   "durum": "taslak",
+   "ozet": "w0hwz",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/kisa": {
+   "en": "al-Jazari",
+   "durum": "taslak",
+   "ozet": "nfwhfk",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/kicker": {
+   "en": "Engineering",
+   "durum": "taslak",
+   "ozet": "137kosz",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/0/x": {
+   "en": "Badi' al-Zaman al-Jazari was an engineer working at the Artuqid court in today's Diyarbakır. In his book, completed in 1206, he described fifty devices with detailed drawings.",
+   "durum": "taslak",
+   "ozet": "n162uv",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/1/x": {
+   "en": "Even the book's title carries a philosophy: *A useful work combining knowledge and practice.* Al-Jazari does not just describe ideas; he writes the measurements of the parts and the order of assembly so that the reader can build the device himself.",
+   "durum": "taslak",
+   "ozet": "1faono6",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/2/baslik": {
+   "en": "Fifty devices, six sections",
+   "durum": "taslak",
+   "ozet": "g3flc7",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/3/x": {
+   "en": "The elephant clock, water-raising machines, ablution jugs that pour water by themselves… Solutions used in these devices, such as the crank, gears and float control, are counted among the important links in the history of machines.",
+   "durum": "taslak",
+   "ozet": "5it66y",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/4/baslik": {
+   "en": "Look around you",
+   "durum": "taslak",
+   "ozet": "1x3ugez",
+   "kaynak": "claude-taslak"
+  },
+  "b:cezeri/4/x": {
+   "en": "Open the lid of the toilet cistern at home: a float rises as the water rises and cuts off the water at a certain level. Float-controlled devices of this kind also appear in al-Jazari's book. The ancestor of many automatic devices we use today is an idea this simple.",
+   "durum": "taslak",
+   "ozet": "1m6we8w",
+   "kaynak": "claude-taslak"
+  },
+  "b:ulugbey/baslik": {
+   "en": "The length of a year",
+   "durum": "taslak",
+   "ozet": "1fmuljy",
+   "kaynak": "claude-taslak"
+  },
+  "b:ulugbey/alt": {
+   "en": "A giant wall quadrant in Samarkand and a year measured in seconds.",
+   "durum": "taslak",
+   "ozet": "1am4sm0",
+   "kaynak": "claude-taslak"
+  },
+  "b:ulugbey/kisa": {
+   "en": "Ulugh Beg",
+   "durum": "taslak",
+   "ozet": "ggpnl8",
+   "kaynak": "claude-taslak"
+  },
+  "b:ulugbey/kicker": {
+   "en": "Astronomy",
+   "durum": "taslak",
+   "ozet": "jdotku",
+   "kaynak": "claude-taslak"
+  },
+  "b:ulugbey/0/x": {
+   "en": "Timur's grandson Ulugh Beg (1394–1449) was both a ruler and an astronomer. In Samarkand he founded a madrasa, and in the 1420s a great observatory. He worked with scholars such as Qadizada al-Rumi, Ghiyath al-Din Jamshid al-Kashi and Ali Qushji.",
+   "durum": "taslak",
+   "ozet": "1lq6nfv",
+   "kaynak": "claude-taslak"
+  },
+  "b:ulugbey/1/x": {
+   "en": "The heart of the observatory was a giant meridian arc descending below ground. The observations made here were collected in the work *Zij-i Sultani*: the positions of about a thousand stars and detailed astronomical tables.",
+   "durum": "taslak",
+   "ozet": "oczmn1",
+   "kaynak": "claude-taslak"
+  },
+  "b:ulugbey/3/x": {
+   "en": "Ali Qushji later came to Istanbul and taught at the Hagia Sophia madrasa in the time of Mehmed the Conqueror. In 1577 Taqi al-Din founded an observatory in Istanbul. This is how knowledge traveled from one city to another, from a teacher to his student.",
+   "durum": "taslak",
+   "ozet": "tqgezf",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/baslik": {
+   "en": "The world on the map",
+   "durum": "taslak",
+   "ozet": "loopef",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/alt": {
+   "en": "A world drawn in Sicily and the map of a sailor from Gallipoli.",
+   "durum": "taslak",
+   "ozet": "1tev162",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/kisa": {
+   "en": "al-Idrisi and Piri Reis",
+   "durum": "taslak",
+   "ozet": "p5t1fa",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/kicker": {
+   "en": "Geography",
+   "durum": "taslak",
+   "ozet": "bqbuob",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/0/x": {
+   "en": "In 1154 al-Idrisi prepared a world map and a geography book describing it for King Roger II of Sicily. The book describes cities, roads, rivers and the distances between them, using information gathered from travelers. On this map, south is at the top.",
+   "durum": "taslak",
+   "ozet": "1movmuu",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/1/x": {
+   "en": "In 1513 Piri Reis drew a world map. The surviving part of the map is kept in Istanbul at the Topkapı Palace Museum; it shows the Atlantic Ocean, the coasts of Europe and Africa, and the coasts of the Americas. Piri Reis also noted the sources he used in preparing the map; among them is a map by Columbus.",
+   "durum": "taslak",
+   "ozet": "1djfr1d",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/2/x": {
+   "en": "His *Kitab-i Bahriye* (Book of the Sea), completed in 1521, is a sailing guide describing the ports, coasts, currents and dangerous shallows of the Mediterranean. Knowledge was a trust that saved sailors' lives.",
+   "durum": "taslak",
+   "ozet": "r0mbd1",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/3/baslik": {
+   "en": "Look at the map",
+   "durum": "taslak",
+   "ozet": "14knz9w",
+   "kaynak": "claude-taslak"
+  },
+  "b:harita/3/x": {
+   "en": "Find the latitude and longitude of the city you live in. Finding the direction of the Kaaba is in fact a geometry problem on a sphere: a line drawn on a flat map and the shortest path on a sphere are not the same. The Qibla page in the app does this calculation for you.",
+   "durum": "taslak",
+   "ozet": "17oohjk",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/baslik": {
+   "en": "Infinity drawn with a compass",
+   "durum": "taslak",
+   "ozet": "1ofkba5",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/alt": {
+   "en": "A star from two squares, a dome from a star.",
+   "durum": "taslak",
+   "ozet": "griq5o",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/kisa": {
+   "en": "Geometry and Sinan",
+   "durum": "taslak",
+   "ozet": "1ymdblr",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/kicker": {
+   "en": "Art and architecture",
+   "durum": "taslak",
+   "ozet": "1q00sti",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/0/x": {
+   "en": "In Islamic art, geometric patterns are drawn with compass and ruler. A circle, with squares and polygons placed inside it and repeated, covers a wall, a door, a ceiling. The pattern does not end at the edge; it seems to continue beyond the frame to infinity.",
+   "durum": "taslak",
+   "ozet": "ytafax",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/1/baslik": {
+   "en": "The eight-pointed star",
+   "durum": "taslak",
+   "ozet": "s7qtpq",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/2/x": {
+   "en": "Mimar Sinan (c. 1490 – 1588) built hundreds of buildings in his long life. According to his memoirs, the Şehzade Mosque was his apprentice work, the Süleymaniye his journeyman work, and the Selimiye in Edirne his masterpiece. The Selimiye was added to the UNESCO World Heritage List in 2011.",
+   "durum": "taslak",
+   "ozet": "139di55",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/3/x": {
+   "en": "The Selimiye's dome rests on eight great piers. The eightfold order speaks the same language of geometry as the eight-pointed star in the patterns: the same measure, from a small ornament to a giant dome.",
+   "durum": "taslak",
+   "ozet": "1uj08i5",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/4/baslik": {
+   "en": "Try it yourself",
+   "durum": "taslak",
+   "ozet": "9wxhf2",
+   "kaynak": "claude-taslak"
+  },
+  "b:sanat/4/x": {
+   "en": "Draw a circle with a compass. Draw a square touching the circle from inside. Then draw a second square in the same circle, rotated 45 degrees from the first. The eight-pointed star will appear by itself. Add a small circle in the middle and repeat the pattern side by side.",
+   "durum": "taslak",
+   "ozet": "1yjvoh9",
+   "kaynak": "claude-taslak"
+  },
+  "b:karaviyyin/baslik": {
+   "en": "A school founded by a woman",
+   "durum": "taslak",
+   "ozet": "fpzbki",
+   "kaynak": "claude-taslak"
+  },
+  "b:karaviyyin/alt": {
+   "en": "859, Fez: Fatima al-Fihri, who endowed her inheritance to learning.",
+   "durum": "taslak",
+   "ozet": "9tgx2k",
+   "kaynak": "claude-taslak"
+  },
+  "b:karaviyyin/kisa": {
+   "en": "al-Qarawiyyin",
+   "durum": "taslak",
+   "ozet": "5apu6b",
+   "kaynak": "claude-taslak"
+  },
+  "b:karaviyyin/kicker": {
+   "en": "History",
+   "durum": "taslak",
+   "ozet": "1f5nxdx",
+   "kaynak": "claude-taslak"
+  },
+  "b:karaviyyin/0/x": {
+   "en": "Fatima al-Fihri was the daughter of a wealthy merchant who had migrated with his family from Kairouan to Fez. With the inheritance left to her, she had a mosque built in Fez around 859. Al-Qarawiyyin, named after Kairouan, the family's city of origin, grew over time into a great center of learning.",
+   "durum": "taslak",
+   "ozet": "1g4yz5q",
+   "kaynak": "claude-taslak"
+  },
+  "b:karaviyyin/1/x": {
+   "en": "UNESCO and Guinness World Records cite al-Qarawiyyin as the oldest institution still providing education today. Its reorganization as a modern university took place in 1963.",
+   "durum": "taslak",
+   "ozet": "ranq41",
+   "kaynak": "claude-taslak"
+  },
+  "b:karaviyyin/2/x": {
+   "en": "This story is the story of a civilization of endowments (waqf): when wealth becomes a lasting good, it keeps benefiting people centuries after its owner.",
+   "durum": "taslak",
+   "ozet": "1lf5rk3",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/baslik": {
+   "en": "Looking and seeing",
+   "durum": "taslak",
+   "ozet": "chyli7",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/alt": {
+   "en": "The journey of a bee, mountains of many colors, and the awe of the scholar.",
+   "durum": "taslak",
+   "ozet": "i04imk",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/kisa": {
+   "en": "Reflection page",
+   "durum": "taslak",
+   "ozet": "1qckz2d",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/kicker": {
+   "en": "Reflection",
+   "durum": "taslak",
+   "ozet": "107b20f",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/1/x": {
+   "en": "A beehive is like a city living by the division of labor of thousands of creatures. Flying from flower to flower, the bee both makes honey and helps plants pollinate. The Qur'an tells us to look at this small creature and reflect.",
+   "durum": "taslak",
+   "ozet": "1bgp1bk",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/3/x": {
+   "en": "After speaking of mountains, people and animals of many colors, this verse mentions the scholars. An eye that knows how to look notices the Creator's measure in the diversity it sees and feels awe. Perhaps the most beautiful result of science is that it leads a person to humility.",
+   "durum": "taslak",
+   "ozet": "1xdv6s",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/4/baslik": {
+   "en": "This week",
+   "durum": "taslak",
+   "ozet": "1tggnbc",
+   "kaynak": "claude-taslak"
+  },
+  "b:tefekkur/4/x": {
+   "en": "For a week, look at the same place every day for five minutes (a tree, a plant pot, the sky) and note one thing you see. At the end of the week, read your notes. You will discover for yourself the difference between looking and seeing.",
+   "durum": "taslak",
+   "ozet": "3bqdw3",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/baslik": {
+   "en": "Sources for this issue",
+   "durum": "taslak",
+   "ozet": "1cvnvik",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/alt": {
+   "en": "Where did we get the figures and dates?",
+   "durum": "taslak",
+   "ozet": "1skx5tr",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/kisa": {
+   "en": "Sources",
+   "durum": "taslak",
+   "ozet": "9frnzx",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/kicker": {
+   "en": "Sources",
+   "durum": "taslak",
+   "ozet": "9frnzx",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/0/x/0": {
+   "en": "MacTutor History of Mathematics Archive, University of St Andrews: entries on al-Khwarizmi and Ulugh Beg.",
+   "durum": "taslak",
+   "ozet": "1yfmmfs",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/0/x/1": {
+   "en": "Published studies on al-Biruni's measurement of the Earth's radius from a mountaintop at Nandana (≈ 6,340 km).",
+   "durum": "taslak",
+   "ozet": "zrtn56",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/0/x/2": {
+   "en": "Published studies on the Zij-i Sultani and the Ulugh Beg Observatory (sidereal year: 365 d 6 h 10 min 8 s).",
+   "durum": "taslak",
+   "ozet": "18kc6k9",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/0/x/3": {
+   "en": "UNESCO and Guinness World Records entries: al-Qarawiyyin.",
+   "durum": "taslak",
+   "ozet": "1yx80qg",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/0/x/4": {
+   "en": "UNESCO World Heritage: Selimiye Mosque and its Social Complex (2011).",
+   "durum": "taslak",
+   "ozet": "v9xlxz",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/0/x/5": {
+   "en": "al-Jazari, al-Jami' bayn al-'ilm wa'l-'amal al-nafi' fi sina'at al-hiyal (1206).",
+   "durum": "taslak",
+   "ozet": "19tc5p6",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/0/x/6": {
+   "en": "Verse translations: English Translation — Rowwad Translation Center, QuranEnc.com (unchanged).",
+   "durum": "taslak",
+   "ozet": "115h0af",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar/1/x": {
+   "en": "Before publication, dates and figures will be checked again against the relevant entries of the TDV Encyclopedia of Islam. If you spot an error, write to us; we will correct it in the next edition.",
+   "durum": "taslak",
+   "ozet": "1gblaig",
+   "kaynak": "claude-taslak"
+  }
+ }
+}

@@ -1,0 +1,362 @@
+{
+ "_not": "Çeviri Masası çıktısı (/admin/ceviri). Elle düzenleme yerine paneli kullan.",
+ "kume": "mecmua2",
+ "dil": "en",
+ "guncelleme": "2026-11-30",
+ "segmentler": {
+  "yayin/baslik": {
+   "en": "Hikmet Magazine",
+   "durum": "taslak",
+   "ozet": "baotjd",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/alt": {
+   "en": "Healing, Water and Mercy",
+   "durum": "taslak",
+   "ozet": "lgo4tt",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/kisaAd": {
+   "en": "Hikmet Magazine · Issue 2",
+   "durum": "taslak",
+   "ozet": "94qix8",
+   "kaynak": "claude-taslak"
+  },
+  "yayin/konu": {
+   "en": "Healing, Water and Mercy",
+   "durum": "taslak",
+   "ozet": "lgo4tt",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor2/baslik": {
+   "en": "The mercy that keeps people alive",
+   "durum": "taslak",
+   "ozet": "1usr2hi",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor2/alt": {
+   "en": "The body is a trust; seeking healing, dressing wounds and showing compassion to every living being is the right of that trust.",
+   "durum": "taslak",
+   "ozet": "1y0uzre",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor2/kisa": {
+   "en": "From the Editor",
+   "durum": "taslak",
+   "ozet": "1ku1zf8",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor2/kicker": {
+   "en": "From the Editor",
+   "durum": "taslak",
+   "ozet": "1ku1zf8",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor2/1/x": {
+   "en": "In our first issue we followed the trail of scholars who measured the sky and the earth. In this second issue we turn our gaze to *people and living beings*: medicine, surgery and hospital architecture in Islamic civilization, and the ethics of endowments that cared that even a bird should not be cold.",
+   "durum": "taslak",
+   "ozet": "1286vpz",
+   "kaynak": "claude-taslak"
+  },
+  "b:editor2/3/x": {
+   "en": "This prophetic call refused to see illness as a helpless fate and opened the door to research and treatment. The hospitals (darüşşifa) founded in Damascus, Baghdad, Cairo, Kayseri, Sivas, Divriği and Edirne became hearths of compassion that welcomed every patient free of charge, without distinguishing between rich and poor, Muslim and non-Muslim.",
+   "durum": "taslak",
+   "ozet": "cbm3k0",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/baslik": {
+   "en": "Ibn Sina and the method of the Canon",
+   "durum": "taslak",
+   "ozet": "1hpijs1",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/alt": {
+   "en": "Reading an illness not only by its symptoms but together with water, air, sleep, diet and state of mind.",
+   "durum": "taslak",
+   "ozet": "xljhzv",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/kisa": {
+   "en": "Ibn Sina",
+   "durum": "taslak",
+   "ozet": "fv59e8",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/kicker": {
+   "en": "Medicine",
+   "durum": "taslak",
+   "ozet": "o9c0gn",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/0/x": {
+   "en": "Abu Ali al-Husayn ibn Abdullah Ibn Sina (980–1037) was born near Bukhara. At a young age he studied philosophy, mathematics and medicine. His most famous medical work, *al-Qanun fi'l-Tibb* (The Canon of Medicine), is an orderly five-volume encyclopedia combining the Greek, Indian and Islamic medical heritage before him with his own clinical observations.",
+   "durum": "taslak",
+   "ozet": "g22oxg",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/1/x": {
+   "en": "Four principles in clinical observation",
+   "durum": "taslak",
+   "ozet": "1v7jp9c",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/2/x/0": {
+   "en": "*Preventive medicine:* protecting health before illness comes, with clean water, balanced sleep, moderate movement and diet.",
+   "durum": "taslak",
+   "ozet": "a47gbs",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/2/x/1": {
+   "en": "*Observing contagion:* noting that some diseases can pass from person to person through very small elements in water and air, invisible to the eye.",
+   "durum": "taslak",
+   "ozet": "1p1lhfl",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/2/x/2": {
+   "en": "*Pulse and examination:* classifying the pulse's speed, regularity, fullness and rhythm into dozens of subheadings and using it in diagnosis.",
+   "durum": "taslak",
+   "ozet": "1j6xjig",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/2/x/3": {
+   "en": "*Testing medicines:* requiring that, to understand a new medicine's effect correctly, it be tested on a single disease under conditions free of side effects.",
+   "durum": "taslak",
+   "ozet": "1wxc9ag",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/3/baslik": {
+   "en": "Try it yourself",
+   "durum": "taslak",
+   "ozet": "9wxhf2",
+   "kaynak": "claude-taslak"
+  },
+  "b:ibnsina/3/x": {
+   "en": "Place your right index and middle fingers on the inside of your left wrist. Count your heartbeats for 15 seconds and multiply by 4. Then for 1 minute breathe in and out deeply and slowly through your nose (in for 4 seconds, out for 6 seconds) and measure your pulse again. Observe how calm breathing soothes the heart's rhythm.",
+   "durum": "taslak",
+   "ozet": "1q7321g",
+   "kaynak": "claude-taslak"
+  },
+  "b:zehravi/baslik": {
+   "en": "al-Zahrawi and healing hands",
+   "durum": "taslak",
+   "ozet": "18haars",
+   "kaynak": "claude-taslak"
+  },
+  "b:zehravi/alt": {
+   "en": "A surgeon in Córdoba: drawings of more than 200 instruments and a suture thread that dissolves in the body by itself.",
+   "durum": "taslak",
+   "ozet": "10qzk8e",
+   "kaynak": "claude-taslak"
+  },
+  "b:zehravi/kisa": {
+   "en": "al-Zahrawi",
+   "durum": "taslak",
+   "ozet": "1y7y0dc",
+   "kaynak": "claude-taslak"
+  },
+  "b:zehravi/kicker": {
+   "en": "Surgery",
+   "durum": "taslak",
+   "ozet": "2lyqb3",
+   "kaynak": "claude-taslak"
+  },
+  "b:zehravi/0/x": {
+   "en": "Abu al-Qasim al-Zahrawi (d. c. 1013) lived in Madinat al-Zahra near Córdoba in al-Andalus. He devoted the last volume of his thirty-volume medical encyclopedia *al-Tasrif* entirely to surgery. In the history of medicine, this volume is the work in which surgical instruments were described for the first time with pictures and their materials.",
+   "durum": "taslak",
+   "ozet": "qu7uze",
+   "kaynak": "claude-taslak"
+  },
+  "b:zehravi/1/x": {
+   "en": "Al-Zahrawi did not only draw the instruments; he designed them with his own hands so that they would not harm tissue during surgery. He developed fine saws that protect bone, forceps to remove a foreign object lodged in the throat, and fine-tipped needles for eye surgery.",
+   "durum": "taslak",
+   "ozet": "1ek7abx",
+   "kaynak": "claude-taslak"
+  },
+  "b:zehravi/2/x": {
+   "en": "He observed that natural thread obtained from animal gut (*catgut*), used to stitch internal wounds, was gradually dissolved and accepted by the body. He also left this advice to aspiring surgeons: *“A hand that does not know anatomy and does not feel compassion for its patient should not reach for the knife.”*",
+   "durum": "taslak",
+   "ozet": "p9g8sh",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/baslik": {
+   "en": "Hospitals: healing with the sound of water and musical modes",
+   "durum": "taslak",
+   "ozet": "1rryeko",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/alt": {
+   "en": "The Kayseri Gevher Nesibe (1206), Divriği (1228) and Edirne Bayezid II (1488) hospitals.",
+   "durum": "taslak",
+   "ozet": "xdny4r",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/kisa": {
+   "en": "Hospital",
+   "durum": "taslak",
+   "ozet": "1q93f5s",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/kicker": {
+   "en": "Architecture of healing",
+   "durum": "taslak",
+   "ozet": "1rwnxb2",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/0/x": {
+   "en": "In the Islamic world, hospitals were known as *bimaristan*, *darüşşifa* (house of healing) or *darüssıhha*. These buildings were not only places where medicine was given; they were places of peace designed to lift the patient's spirits.",
+   "durum": "taslak",
+   "ozet": "1etdwlu",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/1/baslik": {
+   "en": "The Edirne Hospital: Acoustic Dome and Fountain",
+   "durum": "taslak",
+   "ozet": "k7ces0",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/2/x": {
+   "en": "In the Bayezid II Hospital in Edirne, patient rooms were arranged around a large domed courtyard in the center. The sound of the fountain murmuring in the very middle of the courtyard spread gently and calmly to all the rooms thanks to the dome's acoustics.",
+   "durum": "taslak",
+   "ozet": "j3sy0x",
+   "kaynak": "claude-taslak"
+  },
+  "b:darussifa/3/x": {
+   "en": "According to the endowment deed, singers and musicians came on certain days of the week and performed pieces in the Rast, Hüseyni, Uşşak and Nihavend modes according to the patients' condition. Seasonal flowers and pleasant scents were placed in the rooms, and poor patients were given pocket money when discharged.",
+   "durum": "taslak",
+   "ozet": "1bisvei",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/baslik": {
+   "en": "Bird palaces and endowments on stone facades",
+   "durum": "taslak",
+   "ozet": "2cyo3n",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/alt": {
+   "en": "Little pavilions for sparrows on mosque walls, public fountains, and endowments protecting migratory birds.",
+   "durum": "taslak",
+   "ozet": "uf76lf",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/kisa": {
+   "en": "Birdhouses",
+   "durum": "taslak",
+   "ozet": "nbgjfr",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/kicker": {
+   "en": "Architecture of mercy",
+   "durum": "taslak",
+   "ozet": "lqhbmj",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/1/x": {
+   "en": "The compassion that this hadith instilled in the soul blossomed even on stone walls. Seljuk and Ottoman architects carved *birdhouses* (bird pavilions) into the south and east facades of mosques, madrasas, inns and bridges — sheltered from the wind and catching the morning sun.",
+   "durum": "taslak",
+   "ozet": "7pvf9r",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/2/baslik": {
+   "en": "Cross-section of a Bird Palace on a Stone Facade",
+   "durum": "taslak",
+   "ozet": "yt6tz4",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/3/x": {
+   "en": "These miniature pavilions, designed so that sparrows, swallows and pigeons would be protected from winter cold and their nests would not wear away the mosque stones, had small perches in front, wide eaves to keep off rainwater, and water bowls. Even on gravestones, small *bird basins* were carved so that rainwater would collect.",
+   "durum": "taslak",
+   "ozet": "171bzze",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/4/baslik": {
+   "en": "Your window today",
+   "durum": "taslak",
+   "ozet": "124qm8e",
+   "kaynak": "claude-taslak"
+  },
+  "b:kusevleri/4/x": {
+   "en": "Today, put a clean bowl of water for birds in a safe corner of your window or balcony. On hot or cold days, a quiet creature drinking from that water is your home's link in this chain of mercy that has lasted for centuries.",
+   "durum": "taslak",
+   "ozet": "szzs98",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/baslik": {
+   "en": "Sources for this issue",
+   "durum": "taslak",
+   "ozet": "1cvnvik",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/alt": {
+   "en": "The main works consulted for history, medicine and architecture.",
+   "durum": "taslak",
+   "ozet": "bdxx2m",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/kisa": {
+   "en": "Sources",
+   "durum": "taslak",
+   "ozet": "9frnzx",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/kicker": {
+   "en": "Sources",
+   "durum": "taslak",
+   "ozet": "9frnzx",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/0/baslik": {
+   "en": "Hadith and primary sources",
+   "durum": "taslak",
+   "ozet": "xzi6y",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/0/x/0": {
+   "en": "*Bukhari, al-Jami' al-Sahih:* Musaqat 9 (2363).",
+   "durum": "taslak",
+   "ozet": "gcibxu",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/0/x/1": {
+   "en": "*Muslim, al-Jami' al-Sahih:* Salam 153 (2244).",
+   "durum": "taslak",
+   "ozet": "lqriuj",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/0/x/2": {
+   "en": "*Abu Dawud, al-Sunan:* Tibb 1 (3855) · *Tirmidhi, al-Jami':* Tibb 2 (2038).",
+   "durum": "taslak",
+   "ozet": "ewtreu",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/0/x/3": {
+   "en": "*Verse translations:* Rowwad Translation Center (QuranEnc `english_rwwad`), An-Nahl 16:69.",
+   "durum": "taslak",
+   "ozet": "3740ud",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/1/baslik": {
+   "en": "History of science and civilization",
+   "durum": "taslak",
+   "ozet": "1df1zsy",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/1/x/0": {
+   "en": "*TDV Encyclopedia of Islam:* entries \"Ibn Sina\", \"al-Qanun fi'l-Tibb\", \"al-Zahrawi\", \"Bimaristan\", \"Darüşşifa\", \"Birdhouses\" and \"Waqf\" (islamansiklopedisi.org.tr).",
+   "durum": "taslak",
+   "ozet": "sfci4y",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/1/x/1": {
+   "en": "*Edirne Bayezid II Hospital (1488):* endowment deed records and the archive of the Trakya University Sultan Bayezid II Complex Health Museum.",
+   "durum": "taslak",
+   "ozet": "g029yk",
+   "kaynak": "claude-taslak"
+  },
+  "b:kaynaklar2/1/x/2": {
+   "en": "*Cengiz Bektaş:* Kuş Evleri / Bird Houses, Istanbul.",
+   "durum": "taslak",
+   "ozet": "5c90gn",
+   "kaynak": "claude-taslak"
+  }
+ }
+}

@@ -1,3 +1,4 @@
+import { useTx } from '../../i18n';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,6 +15,7 @@ const ink = '#24364A';
 const font = { fontFamily: "'Nunito', 'Noto Sans', sans-serif" };
 
 function Kartlar({ list, onDone, cta = 'Öğrendim ⭐' }) {
+  const tt = useTx();
   const [n, setN] = useState(1);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -28,18 +30,19 @@ function Kartlar({ list, onDone, cta = 'Öğrendim ⭐' }) {
         </motion.div>
       ))}
       {n < list.length
-        ? <button type="button" onClick={() => { sfx.tick(); setN(n + 1); }} style={{ ...bigBtn('#4A90D9', '#2F6DB0'), alignSelf: 'center' }}>Devam →</button>
+        ? <button type="button" onClick={() => { sfx.tick(); setN(n + 1); }} style={{ ...bigBtn('#4A90D9', '#2F6DB0'), alignSelf: 'center' }}>{tt("Devam →")}</button>
         : <button type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), alignSelf: 'center' }}>{cta}</button>}
     </div>
   );
 }
 
 function Hazirlik({ onDone }) {
+  const tt = useTx();
   const [on, setOn] = useState([]);
   const all = on.length === HAZIRLIK.length;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <p style={{ fontSize: 17, fontWeight: 700, margin: '0 0 4px', textAlign: 'center' }}>Namaza başlamadan önce bunlara dikkat ederiz. Her birine dokunup işaretle!</p>
+      <p style={{ fontSize: 17, fontWeight: 700, margin: '0 0 4px', textAlign: 'center' }}>{tt("Namaza başlamadan önce bunlara dikkat ederiz. Her birine dokunup işaretle!")}</p>
       {HAZIRLIK.map((h, k) => {
         const ok = on.includes(k);
         return (
@@ -52,12 +55,13 @@ function Hazirlik({ onDone }) {
           </motion.button>
         );
       })}
-      {all && <motion.button initial={{ scale: 0 }} animate={{ scale: 1 }} type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), alignSelf: 'center', marginTop: 6 }}>Hazırım! ⭐</motion.button>}
+      {all && <motion.button initial={{ scale: 0 }} animate={{ scale: 1 }} type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), alignSelf: 'center', marginTop: 6 }}>{tt("Hazırım! ⭐")}</motion.button>}
     </div>
   );
 }
 
 function Vakitler({ onDone }) {
+  const tt = useTx();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {VAKITLER.map((v, k) => {
@@ -65,7 +69,7 @@ function Vakitler({ onDone }) {
         return (
           <motion.div key={v.id} initial={{ opacity: 0, x: k % 2 ? 40 : -40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: k * 0.12, type: 'spring' }}
             style={{ borderRadius: 26, padding: '16px 16px 14px', background: `linear-gradient(135deg, ${v.sky[0]}, ${v.sky[1]})`, color: dark ? '#FFFFFF' : ink }}>
-            <p style={{ fontSize: 24, fontWeight: 900, margin: '0 0 10px' }}>{v.ad} namazı</p>
+            <p style={{ fontSize: 24, fontWeight: 900, margin: '0 0 10px' }}>{v.ad} {tt("namazı")}</p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {v.parca.map(([ad, n]) => (
                 <span key={ad} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 16, background: dark ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.75)', fontWeight: 800, fontSize: 15 }}>
@@ -76,16 +80,17 @@ function Vakitler({ onDone }) {
           </motion.div>
         );
       })}
-      <p style={{ fontSize: 14, color: '#7F8C8D', margin: 0, textAlign: 'center' }}>Rakamlar rekât sayısıdır. Farz rekâtlar Allah'ın emridir; sünnetler Peygamberimizin kıldığı rekâtlardır.</p>
-      <button type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), alignSelf: 'center' }}>Öğrendim ⭐</button>
+      <p style={{ fontSize: 14, color: '#7F8C8D', margin: 0, textAlign: 'center' }}>{tt("Rakamlar rekât sayısıdır. Farz rekâtlar Allah'ın emridir; sünnetler Peygamberimizin kıldığı rekâtlardır.")}</p>
+      <button type="button" onClick={onDone} style={{ ...bigBtn('#2D8A4E', '#1B6B3A'), alignSelf: 'center' }}>{tt("Öğrendim ⭐")}</button>
     </div>
   );
 }
 
 function Yapmayiz({ onDone }) {
+  const tt = useTx();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h3 style={{ fontSize: 21, fontWeight: 900, margin: 0 }}>Namaz kılarken…</h3>
+      <h3 style={{ fontSize: 21, fontWeight: 900, margin: 0 }}>{tt("Namaz kılarken…")}</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         {YAPMAYIZ.bozan.map((b, k) => (
           <motion.div key={k} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: k * 0.1, type: 'spring' }}
@@ -96,13 +101,14 @@ function Yapmayiz({ onDone }) {
           </motion.div>
         ))}
       </div>
-      <h3 style={{ fontSize: 21, fontWeight: 900, margin: '10px 0 0' }}>Namaz ne değildir?</h3>
+      <h3 style={{ fontSize: 21, fontWeight: 900, margin: '10px 0 0' }}>{tt("Namaz ne değildir?")}</h3>
       <Kartlar list={YAPMAYIZ.degil} onDone={onDone} />
     </div>
   );
 }
 
 export default function KidsNamaz() {
+  const tt = useTx();
   const navigate = useNavigate();
   const [ders, setDers] = useState(null);
   const [prog, setProg] = useState(loadKidsProgress);
@@ -115,7 +121,7 @@ export default function KidsNamaz() {
     <div style={{ minHeight: '100vh', background: '#F3FAF1', color: ink, paddingBottom: 110, ...font }}>
       <div style={{ position: 'relative' }}>
         <KidsScene id={d ? d.scene || 'cami' : 'cami'} height={180} />
-        <button type="button" onClick={() => (d ? setDers(null) : navigate('/kids'))} aria-label="Geri" style={{ position: 'absolute', top: 16, insetInlineStart: 16, width: 46, height: 46, borderRadius: 23, background: '#FFFFFF', boxShadow: '0 4px 12px rgba(0,0,0,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none' }}>
+        <button type="button" onClick={() => (d ? setDers(null) : navigate('/kids'))} aria-label={tt("Geri")} style={{ position: 'absolute', top: 16, insetInlineStart: 16, width: 46, height: 46, borderRadius: 23, background: '#FFFFFF', boxShadow: '0 4px 12px rgba(0,0,0,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: 'none' }}>
           <ChevronLeft size={26} color={ink} />
         </button>
         <h1 style={{ position: 'absolute', insetInlineStart: 20, bottom: 14, margin: 0, fontSize: 30, fontWeight: 900, color: '#1B4D2E', textShadow: '0 2px 0 #FFFFFF, 0 0 12px #FFFFFF' }}>{d ? d.title : 'Namaz Yolu'}</h1>
@@ -125,7 +131,7 @@ export default function KidsNamaz() {
         <AnimatePresence mode="wait">
           {!d ? (
             <motion.div key="harita" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'relative' }}>
-              <p style={{ fontSize: 17, fontWeight: 800, margin: '0 0 6px', color: '#5B6B73' }}>{done.length} / {DERSLER.length - 1} durak tamam</p>
+              <p style={{ fontSize: 17, fontWeight: 800, margin: '0 0 6px', color: '#5B6B73' }}>{done.length} / {DERSLER.length - 1} {tt("durak tamam")}</p>
               <svg viewBox="0 0 320 860" width="100%" style={{ position: 'absolute', top: 30, insetInlineStart: 0, zIndex: 0 }} aria-hidden>
                 <path d="M80 40 C 260 80, 260 140, 240 160 S 60 220, 80 260 S 260 340, 240 380 S 60 440, 80 480 S 260 560, 240 600 S 60 660, 80 700 S 260 780, 240 820" fill="none" stroke="#D7E8D3" strokeWidth="18" strokeLinecap="round" />
                 <path d="M80 40 C 260 80, 260 140, 240 160 S 60 220, 80 260 S 260 340, 240 380 S 60 440, 80 480 S 260 560, 240 600 S 60 660, 80 700 S 260 780, 240 820" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeDasharray="2 14" strokeLinecap="round" />
