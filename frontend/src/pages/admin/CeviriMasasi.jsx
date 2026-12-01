@@ -9,19 +9,12 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { YAYINLAR } from '../../data/muslumanOlmak';
 import { useAuth } from '../../contexts/AuthContext';
+import { yoneticiMi } from '../../services/yonetici';
 import {
   KUMELER, DURUMLAR, SOZLUK, bolutle, denetle, ozet, kumeCevirileri, yerelKaydet, yerelSil, disaAktar,
 } from '../../services/ceviriMasasi';
 
 const R = { kagit: '#FBF7EE', murekkep: '#1F2A24', soluk: '#6B6455', cizgi: '#E3DACA', yesil: '#0F4A3A', altin: '#9A7B2F' };
-
-function yoneticiMi(user) {
-  if (process.env.NODE_ENV !== 'production') return true;
-  // Yerel geliştirme makinesi (Capacitor uygulaması da localhost'ta çalışır; o sayılmaz)
-  try { if (['localhost', '127.0.0.1'].includes(window.location.hostname) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return true; } catch { /* yok */ }
-  const liste = (process.env.REACT_APP_YONETICI_EPOSTALARI || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  return !!(user && user.email && liste.includes(user.email.toLowerCase()));
-}
 
 function indir(ad, metin) {
   const url = URL.createObjectURL(new Blob([metin], { type: 'application/json' }));

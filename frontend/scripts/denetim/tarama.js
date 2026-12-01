@@ -48,6 +48,7 @@ const ORNEK = {
   '/oda/:id': [],
   '/quran/:surahNumber': ['/quran/1'],
   '/siyer/:pid/:sid': ['/siyer/p1/fil'],
+  '/siyer/sesli/:bid': ['/siyer/sesli/p1-b1', '/siyer/sesli/p1-b3'],
   '/yol/gun/:day': ['/yol/gun/1'],
 };
 const app = fs.readFileSync(path.join(KOK, 'src', 'App.js'), 'utf8');
@@ -97,11 +98,17 @@ async function tara(tarayici, port, dil, tema, liste, sonuc) {
     let olcum = { metin: '', tasma: 0 };
     try {
       await pg.goto(`http://localhost:${port}${r}`, { waitUntil: 'domcontentloaded', timeout: 20000 });
-      await pg.waitForTimeout(1200);
-      olcum = await pg.evaluate(() => ({
+      const olc = () => pg.evaluate(() => ({
         metin: (document.querySelector('main') || document.body).innerText || '',
         tasma: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
       }));
+      await pg.waitForTimeout(1200);
+      olcum = await olc();
+      // Ağır, tembel yüklenen ekranlar (ör. Çeviri Masası) geç açılabilir: boş görünürse 4 sn'ye kadar bekleyip yeniden ölç.
+      for (let i = 0; i < 4 && olcum.metin.split('\n').filter((s) => s.trim()).length < 2; i++) {
+        await pg.waitForTimeout(1000);
+        olcum = await olc();
+      }
     } catch (e) { hatalar.push(`yüklenmedi: ${String(e.message).slice(0, 120)}`); }
     const satirlar = olcum.metin.split('\n').map((s) => s.trim()).filter(Boolean);
     const k = { rota: r, dil, tema, hata: [...hatalar], bos: satirlar.length < 2, tasma: olcum.tasma > 2 ? olcum.tasma : 0 };

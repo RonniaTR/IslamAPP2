@@ -16,6 +16,7 @@ import SesOdasi, { DinlemeOdasi } from './siyer/SesOdasi';
 import SahneOkuma from './siyer/SahneOkuma';
 import PerdeTesti from './siyer/PerdeTesti';
 import Amblem from './siyer/Amblem';
+import SesliVitrin from './siyer/SesliVitrin';
 import { ILISKI, ayetEtiketi } from './siyer/NuzulBlogu';
 import ambient from '../services/ambient';
 import { puanEkle } from '../services/kazanim';
@@ -437,6 +438,7 @@ export default function SiyerPage() {
         ) : (
           <>
             {baslik}
+            <SesliVitrin r={r} tt={tt} dar={dar} />
             {devam}
             {perdeSecici}
             {donemSeridi}

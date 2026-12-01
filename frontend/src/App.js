@@ -94,6 +94,7 @@ const ElifBaPage = lazyR(() => import('./pages/ElifBaPage'));
 const JournalPage = lazyR(() => import('./pages/JournalPage'));
 const GamesPage = lazyR(() => import('./pages/GamesPage'));
 const SiyerPage = lazyR(() => import('./pages/SiyerPage'));
+const SesliBolum = lazyR(() => import('./pages/siyer/SesliBolum'));
 const OdulKosesiPage = lazyR(() => import('./pages/odul/OdulKosesiPage'));
 const MuslumanOlmakPage = lazyR(() => import('./pages/musluman/MuslumanOlmakPage'));
 const AyetTablosuPage = lazyR(() => import('./pages/ayet/AyetTablosuPage'));
@@ -256,6 +257,7 @@ function AdultRoutes() {
             <Route path="/journal" element={<PageTransition><JournalPage /></PageTransition>} />
             <Route path="/games" element={<PageTransition><GamesPage /></PageTransition>} />
             <Route path="/siyer" element={<PageTransition><SiyerPage /></PageTransition>} />
+            <Route path="/siyer/sesli/:bid" element={<PageTransition><SesliBolum /></PageTransition>} />
             <Route path="/siyer/:pid/:sid" element={<PageTransition><SiyerPage /></PageTransition>} />
             <Route path="/odul" element={<PageTransition><OdulKosesiPage /></PageTransition>} />
             <Route path="/musluman-olmak" element={<MuslumanOlmakPage />} />

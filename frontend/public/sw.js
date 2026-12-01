@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'islamic-v27-20261130';
+const CACHE_NAME = 'islamic-v29-20261202';
 const API_CACHE_NAME = 'islamic-api-v3';
 const APP_SHELL = '/';
 
