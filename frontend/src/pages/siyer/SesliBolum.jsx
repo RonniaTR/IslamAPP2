@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Play, Pause, RotateCcw, RotateCw, BookOpen, Headphones, ChevronRight, ChevronLeft,
-  Timer, Copy, Check, X, Sparkles, CalendarDays,
+  Timer, Copy, Check, X, Sparkles, CalendarDays, Music2, VolumeX,
 } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -12,8 +12,11 @@ import { siyerRenk } from './siyerRenk';
 import { alfa } from '../../styles/renk';
 import { ayet, meal, kaynakVeKunye } from '../../data/kuran';
 import { QURAN_PUBLIC } from '../../config/quranAccess';
-import { bolumBul, komsuBolum, tahminiSn } from '../../data/siyer/bolumler';
-import { ANLATICI } from '../../data/siyer/perdeler';
+import { bolumBul, komsuBolum, tahminiSn, ANLATICI } from '../../data/siyer/bolumler';
+import HayalPerdesi, { Tomar, PerdeIsigi, SahneCizim } from './hayal/HayalPerdesi';
+import { sahneAl } from './hayal/sahneler';
+import { HAYAL_CSS } from './hayal/siluet';
+import * as perdeMuzik from '../../services/perdeMuzik';
 import { yoneticiMi } from '../../services/yonetici';
 import { puanEkle } from '../../services/kazanim';
 
@@ -34,36 +37,14 @@ const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; }
 const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* kota */ } };
 const sureYaz = (sn) => { const s = Math.max(0, Math.floor(sn || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
-// Gökyüzü: sabit (her açılışta aynı) yıldız noktaları
-const rast = (n) => { const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return v - Math.floor(v); };
-const YILDIZ = Array.from({ length: 54 }, (_, i) => ({
-  x: rast(i + 1) * 100, y: rast(i + 101) * 64, b: 0.8 + rast(i + 201) * 1.8, g: rast(i + 301) * 4,
-}));
-
-function Sahne({ r, aktif, children }) {
+/** Kapak: küçük bir Hayal Perdesi (koyu örtülü) */
+function Sahne({ sahne = 'acilis', children }) {
   return (
-    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: `radial-gradient(120% 80% at 50% 0%, ${r.derinAcik} 0%, ${r.derin} 45%, ${r.derinKoyu} 100%)` }}>
-      <style>{`
-        @keyframes syrPirilti { 0%,100% { opacity: .25 } 50% { opacity: .9 } }
-        @keyframes syrSuzul { 0% { transform: translateX(-6%) } 100% { transform: translateX(6%) } }
-        @keyframes syrNefes { 0%,100% { transform: scale(1); opacity: .55 } 50% { transform: scale(1.08); opacity: .85 } }
-      `}</style>
-      {YILDIZ.map((s, i) => (
-        <span key={i} style={{ position: 'absolute', left: `${s.x}%`, top: `${s.y}%`, width: s.b, height: s.b, borderRadius: '50%', background: '#FFF6DE', animation: `syrPirilti ${3 + (i % 4)}s ease-in-out ${s.g}s infinite` }} />
-      ))}
-      {/* hilal ışığı */}
-      <div style={{ position: 'absolute', top: '8%', right: '12%', width: 120, height: 120, borderRadius: '50%', background: `radial-gradient(circle, ${alfa(r.altinParlak, 0.35)} 0%, transparent 65%)`, animation: 'syrNefes 9s ease-in-out infinite' }} />
-      {/* kum tepeleri */}
-      <svg viewBox="0 0 1200 260" preserveAspectRatio="none" style={{ position: 'absolute', left: '-6%', bottom: 0, width: '112%', height: '34%', animation: 'syrSuzul 40s ease-in-out infinite alternate' }} aria-hidden>
-        <path d="M0 170 C 160 120 300 150 450 135 C 610 118 720 70 880 96 C 1010 118 1100 150 1200 140 L1200 260 L0 260 Z" fill={alfa('#000000', 0.22)} />
-        <path d="M0 200 C 180 170 340 190 520 178 C 700 166 820 140 980 158 C 1080 168 1150 185 1200 182 L1200 260 L0 260 Z" fill={alfa('#000000', 0.34)} />
-        <path d="M0 200 C 180 170 340 190 520 178 C 700 166 820 140 980 158 C 1080 168 1150 185 1200 182" fill="none" stroke={alfa(r.altin, 0.35)} strokeWidth="1.2" />
-      </svg>
-      {/* parça değişince yumuşak bir ışık dalgası */}
-      <AnimatePresence>
-        <motion.div key={aktif} initial={{ opacity: 0.35, scale: 0.6 }} animate={{ opacity: 0, scale: 1.6 }} transition={{ duration: 2.4, ease: 'easeOut' }}
-          style={{ position: 'absolute', left: '50%', top: '42%', width: 420, height: 420, marginLeft: -210, marginTop: -210, borderRadius: '50%', border: `1px solid ${alfa(r.altin, 0.4)}`, pointerEvents: 'none' }} />
-      </AnimatePresence>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#0b0602' }}>
+      <style>{HAYAL_CSS}</style>
+      <PerdeIsigi isik={sahneAl(sahne).isik} />
+      <SahneCizim id={sahne} sure={60} />
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(10,5,0,.25), rgba(10,5,0,.82))' }} />
       {children}
     </div>
   );
@@ -129,6 +110,8 @@ export default function SesliBolum() {
   const [zamanla, setZamanla] = useState(false);
   const [kopyalandi, setKopyalandi] = useState(false);
   const [ozel, setOzel] = useState(() => (b ? oku(`sesli_zaman_${b.id}`, null) : null));
+  const [muzik, setMuzik] = useState(() => perdeMuzik.durum());
+  const perdeRef = useRef(null);
 
   const zamanlar = useMemo(() => {
     if (!b) return [];
@@ -142,11 +125,14 @@ export default function SesliBolum() {
     return i;
   }, [an, zamanlar]);
 
-  // bölüm değişince sıfırla; kalınan yeri hatırla
+  // bölüm değişince sıfırla; kalınan yeri ve yeni bölüm süresini/zamanlarını hatırla
   useEffect(() => {
     setMod('oku'); setBitti(false); setCaliyor(false);
     const k = b ? (oku(KONUM, {})[b.id] || 0) : 0;
     setAn(k);
+    sonKayit.current = k;
+    setSure(b && b.ses ? b.ses.sure : 0);
+    setOzel(b ? oku(`sesli_zaman_${b.id}`, null) : null);
     if (ses.current) { ses.current.pause(); try { ses.current.currentTime = k; } catch { /* yüklenmedi */ } }
     window.scrollTo(0, 0);
   }, [b]);
@@ -156,7 +142,7 @@ export default function SesliBolum() {
   useEffect(() => {
     if (!b || !caliyor || Math.abs(an - sonKayit.current) < 4) return;
     sonKayit.current = an;
-    const k = oku(KONUM, {}); k[b.id] = an; yaz(KONUM, k);
+    const k = oku(KONUM, {}); k[b.id] = an; yaz(KONUM, k); yaz('sesli_siyer_son', b.id);
   }, [an, caliyor, b]);
 
   // kilit ekranı / bildirim çubuğu bilgisi
@@ -179,6 +165,7 @@ export default function SesliBolum() {
     const a = ses.current;
     if (!a || !b || !b.ses) return;
     if (bitti) { a.currentTime = 0; setBitti(false); }
+    perdeMuzik.sesBagla(a); // müzik bu sesle kısılır; perde bu sesle nefes alır
     a.playbackRate = hiz;
     const s = a.play();
     if (s && s.catch) s.catch(() => setCaliyor(false));
@@ -186,6 +173,25 @@ export default function SesliBolum() {
   }, [b, bitti, hiz]);
 
   const duraklat = useCallback(() => { if (ses.current) ses.current.pause(); }, []);
+
+  // Müzik: anlatım çalarken o sahnenin ruhuna göre; durunca susar
+  const aktifSahne = b ? ((b.parcalar[aktif] && b.parcalar[aktif].sahne) || b.perde.sahne || 'acilis') : 'acilis';
+  useEffect(() => {
+    if (caliyor) perdeMuzik.ruh(sahneAl(aktifSahne).ruh); else perdeMuzik.durdur();
+  }, [caliyor, aktifSahne]);
+  useEffect(() => () => perdeMuzik.durdur(), []);
+
+  // Perde, anlatıcının sesiyle nefes alır
+  useEffect(() => {
+    if (mod !== 'dinle') return undefined;
+    let id = 0;
+    const dongu = () => {
+      if (perdeRef.current) perdeRef.current.style.setProperty('--nefes', perdeMuzik.nefesOku().toFixed(3));
+      id = requestAnimationFrame(dongu);
+    };
+    id = requestAnimationFrame(dongu);
+    return () => cancelAnimationFrame(id);
+  }, [mod]);
   const degistir = useCallback(() => { if (caliyor) duraklat(); else oynat(); }, [caliyor, duraklat, oynat]);
   const sar = useCallback((t) => {
     const a = ses.current; if (!a) return;
@@ -239,7 +245,7 @@ export default function SesliBolum() {
   const sesVar = !!b.ses;
 
   // ── ortak oynatıcı denetimleri
-  const yuvarlak = (boy) => ({ width: boy, height: boy, borderRadius: '50%', display: 'grid', placeItems: 'center', border: `1px solid ${alfa('#FFFFFF', 0.14)}`, background: alfa('#FFFFFF', 0.06), color: r.derinYazi, cursor: 'pointer' });
+  const yuvarlak = (boy) => ({ width: boy, height: boy, borderRadius: '50%', display: 'grid', placeItems: 'center', border: '1px solid rgba(255,227,163,.35)', background: 'rgba(0,0,0,.35)', color: '#FFF6E2', cursor: 'pointer', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' });
   const cizgi = (
     <div style={{ position: 'relative', height: 26, cursor: 'pointer' }} data-testid="sesli-cizgi"
       onClick={(e) => { const rc = e.currentTarget.getBoundingClientRect(); sar(((e.clientX - rc.left) / rc.width) * toplam); }}>
@@ -251,92 +257,95 @@ export default function SesliBolum() {
     </div>
   );
 
-  // ─────────────────────────────── DİNLE: sahne
-  const dinle = (
-    <motion.div key="dinle" data-testid="sesli-sahne" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}
-      style={{ position: 'fixed', inset: 0, zIndex: 300, color: r.derinYazi }}>
-      <Sahne r={r} aktif={aktif}>
-        <div style={{ position: 'relative', height: '100%', display: 'flex', flexDirection: 'column', padding: 'max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom))', maxWidth: 760, margin: '0 auto' }}>
-          {/* üst */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <button type="button" onClick={() => setMod('oku')} data-testid="metne-don" aria-label={tt('Metni göster')} style={{ ...yuvarlak(40) }}><BookOpen size={17} /></button>
-            <div style={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
-              <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', color: alfa(r.altinParlak, 0.85) }}>{b.perde.no} · {tt('Bölüm')} {b.no}</div>
-              <div dir="auto" style={{ marginTop: 3, fontFamily: BASLIK, fontSize: 15, color: alfa('#FFFFFF', 0.82), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.baslik}</div>
-            </div>
-            {yonetici
-              ? <button type="button" onClick={() => setZamanla((z) => !z)} aria-label={tt('Zamanla')} data-testid="zamanla" style={{ ...yuvarlak(40), background: zamanla ? alfa(r.altin, 0.3) : alfa('#FFFFFF', 0.06) }}><Timer size={17} /></button>
-              : <span style={{ width: 40 }} />}
+  // ─────────────────────────────── DİNLE: Hayal Perdesi
+  const tomar = (() => {
+    if (parca.tip === 'ayet') {
+      return (
+        <Tomar key={`t${aktif}`}>
+          <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#7A4E16' }}>{tt('Kur’ân-ı Kerîm')}</div>
+          {QURAN_PUBLIC && <p dir="rtl" lang="ar" style={{ margin: '10px 0 0', fontFamily: "'Amiri', serif", fontSize: 'clamp(20px, 4.6vw, 28px)', lineHeight: 2, textAlign: 'right' }}>{ayet(parca.ref)}</p>}
+          <p style={{ margin: '10px 0 0', fontFamily: OKUMA, fontSize: 'clamp(15.5px, 3.6vw, 18px)', lineHeight: 1.7 }}>{meal(parca.ref)}</p>
+          <p style={{ margin: '10px 0 0', fontSize: 11.5, fontWeight: 800, color: '#7A4E16' }}>{kaynakVeKunye(parca.ref)}</p>
+        </Tomar>
+      );
+    }
+    if (parca.tip === 'soz') {
+      return (
+        <Tomar key={`t${aktif}`} genis={500}>
+          <p style={{ margin: 0, fontFamily: BASLIK, fontStyle: 'italic', fontSize: 'clamp(18px, 4.4vw, 23px)', lineHeight: 1.5 }}>“{parca.metin}”</p>
+          <p style={{ margin: '10px 0 0', fontSize: 12, fontWeight: 800, color: '#7A4E16' }}>— {parca.kim}{parca.kaynak ? ` · ${parca.kaynak}` : ''}</p>
+        </Tomar>
+      );
+    }
+    if (parca.tip === 'hikmet') {
+      return (
+        <motion.div key={`h${aktif}`} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 2.4 }}
+          style={{ textAlign: 'center', maxWidth: 620, padding: '0 10px' }}>
+          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: '#3a210c', opacity: 0.8 }}>{tt('Kalbe Düşen')}</div>
+          <p style={{ margin: '10px 0 0', fontFamily: BASLIK, fontStyle: 'italic', fontSize: 'clamp(24px, 5.6vw, 38px)', lineHeight: 1.3, color: '#170d06', textShadow: '0 0 30px rgba(255,236,190,.9)' }}>{parca.metin}</p>
+        </motion.div>
+      );
+    }
+    return null;
+  })();
+
+  const ustSerit = (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 'calc(max(14px, env(safe-area-inset-top)) + 16px) 16px 0' }}>
+      <button type="button" onClick={() => setMod('oku')} data-testid="metne-don" aria-label={tt('Metni göster')} style={yuvarlak(42)}><BookOpen size={17} /></button>
+      <div style={{ flex: 1, minWidth: 0, textAlign: 'center' }}>
+        <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#FFE3A3', textShadow: '0 1px 8px rgba(0,0,0,.8)' }}>{b.perde.no} · {tt('Bölüm')} {b.no}</div>
+        <div dir="auto" style={{ marginTop: 3, fontFamily: BASLIK, fontSize: 16, color: '#FFF6E2', textShadow: '0 1px 10px rgba(0,0,0,.9)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.baslik}</div>
+      </div>
+      <button type="button" onClick={() => { const a = !muzik.acik; setMuzik({ ...muzik, acik: a }); perdeMuzik.ayarla({ a }); }} aria-label={tt('Müzik')} data-testid="muzik"
+        style={{ ...yuvarlak(42), color: muzik.acik ? '#FFE3A3' : alfa('#FFFFFF', 0.5) }}>{muzik.acik ? <Music2 size={17} /> : <VolumeX size={17} />}</button>
+      {yonetici && <button type="button" onClick={() => setZamanla((z) => !z)} aria-label={tt('Zamanla')} data-testid="zamanla" style={{ ...yuvarlak(42), background: zamanla ? alfa(r.altin, 0.4) : alfa('#000000', 0.35) }}><Timer size={17} /></button>}
+    </div>
+  );
+
+  const altSerit = (
+    <div style={{ padding: '0 16px calc(max(14px, env(safe-area-inset-bottom)) + 26px)', background: 'linear-gradient(180deg, transparent, rgba(8,4,1,.72) 38%)' }}>
+      {bitti && sonraki && (
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+          <button type="button" onClick={() => navigate(`/siyer/sesli/${sonraki.id}`)} data-testid="sonraki-bolum"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 999, border: '1px solid rgba(255,227,163,.6)', background: 'rgba(23,13,6,.7)', color: '#FFE3A3', fontWeight: 800, cursor: 'pointer' }}>
+            {tt('Sonraki bölüm')}: <span dir="auto" style={{ color: '#FFF6E2' }}>{sonraki.baslik}</span> <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
+      {zamanla && yonetici && (
+        <div data-testid="zamanla-panel" style={{ marginBottom: 12, padding: 12, borderRadius: 16, background: 'rgba(0,0,0,.55)', border: `1px dashed ${alfa(r.altin, 0.6)}`, fontSize: 12.5, color: '#fff' }}>
+          <div style={{ marginBottom: 8, opacity: 0.8 }}>
+            {tt('Şu an')}: <strong>{aktif + 1}/{b.parcalar.length}</strong> · {sureYaz(an)} — {tt('sonraki parça başladığı an düğmeye bas.')}
           </div>
-
-          {/* orta: o anın kartı */}
-          <div style={{ flex: 1, display: 'grid', placeItems: 'center', padding: '18px 0' }}>
-            <AnimatePresence mode="wait">
-              <motion.div key={aktif} data-testid={`an-${parca.tip}`}
-                initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -18, filter: 'blur(6px)' }}
-                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                style={{ width: '100%', maxWidth: parca.tip === 'anlatim' ? 620 : 560, textAlign: parca.tip === 'anlatim' ? 'center' : 'start' }}>
-                {parca.tip === 'anlatim' && (
-                  <>
-                    {parca.rozet && <div style={{ marginBottom: 18 }}><Rozet r={r} koyu>{parca.rozet}</Rozet></div>}
-                    <p dir="auto" style={{ margin: 0, fontFamily: BASLIK, fontSize: 'clamp(24px, 5.4vw, 38px)', lineHeight: 1.3, fontWeight: 600, color: '#FFF8E6', textShadow: `0 4px 30px ${alfa(r.altin, 0.25)}` }}>
-                      {parca.vurgu || ''}
-                    </p>
-                    <div style={{ margin: '22px auto 0', width: 56, height: 1, background: alfa(r.altin, 0.6) }} />
-                  </>
-                )}
-                {parca.tip === 'ayet' && <AyetKarti r={r} spec={parca.ref} tt={tt} koyu />}
-                {parca.tip === 'soz' && <SozKarti r={r} p={parca} koyu />}
-                {parca.tip === 'hikmet' && <HikmetKarti r={r} p={parca} tt={tt} />}
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          {/* bitti: sonraki bölüm */}
-          {bitti && sonraki && (
-            <button type="button" onClick={() => navigate(`/siyer/sesli/${sonraki.id}`)} data-testid="sonraki-bolum"
-              style={{ alignSelf: 'center', marginBottom: 14, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 999, border: `1px solid ${alfa(r.altin, 0.5)}`, background: alfa(r.altin, 0.16), color: r.altinParlak, fontWeight: 800, cursor: 'pointer' }}>
-              {tt('Sonraki bölüm')}: <span dir="auto" style={{ color: '#FFF8E6' }}>{sonraki.baslik}</span> <ChevronRight size={16} />
-            </button>
-          )}
-
-          {/* zamanlama paneli */}
-          {zamanla && yonetici && (
-            <div data-testid="zamanla-panel" style={{ marginBottom: 12, padding: 12, borderRadius: 16, background: alfa('#000000', 0.4), border: `1px dashed ${alfa(r.altin, 0.5)}`, fontSize: 12.5 }}>
-              <div style={{ marginBottom: 8, color: r.derinSoluk }}>
-                {tt('Şu an')}: <strong style={{ color: '#fff' }}>{aktif + 1}/{b.parcalar.length}</strong> · {sureYaz(an)} — {tt('sonraki parça başladığı an düğmeye bas.')}
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                <button type="button" onClick={isaretle} style={{ padding: '8px 12px', borderRadius: 10, border: 'none', background: r.altin, color: '#1a1405', fontWeight: 800, cursor: 'pointer' }}>{tt('Sonraki parça şimdi')} ({Math.min(b.parcalar.length, aktif + 2)})</button>
-                <button type="button" onClick={zamanKopyala} style={{ padding: '8px 12px', borderRadius: 10, border: `1px solid ${alfa('#fff', 0.2)}`, background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', gap: 6, alignItems: 'center' }}>{kopyalandi ? <Check size={14} /> : <Copy size={14} />} {tt('Zamanları kopyala')}</button>
-                <button type="button" onClick={zamanSifirla} style={{ padding: '8px 12px', borderRadius: 10, border: `1px solid ${alfa('#fff', 0.2)}`, background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', gap: 6, alignItems: 'center' }}><X size={14} /> {tt('Sıfırla')}</button>
-              </div>
-            </div>
-          )}
-
-          {/* alt denetimler */}
-          <div style={{ padding: '10px 6px 0' }}>
-            {cizgi}
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, fontFamily: 'ui-monospace, Menlo, monospace', color: r.derinSoluk }}>
-              <span>{sureYaz(an)}</span><span>{sureYaz(toplam)}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, marginTop: 8 }}>
-              <button type="button" onClick={() => setHiz((h) => HIZLAR[(HIZLAR.indexOf(h) + 1) % HIZLAR.length])} aria-label={tt('Hız')} data-testid="hiz"
-                style={{ ...yuvarlak(44), fontSize: 12, fontWeight: 800 }}>{hiz}×</button>
-              <button type="button" onClick={() => atla(-10)} aria-label={tt('10 sn geri')} style={yuvarlak(48)}><RotateCcw size={18} /></button>
-              <button type="button" onClick={degistir} data-testid="sesli-oynat" aria-label={caliyor ? tt('Duraklat') : tt('Dinle')}
-                style={{ width: 74, height: 74, borderRadius: '50%', display: 'grid', placeItems: 'center', border: 'none', cursor: 'pointer', background: `linear-gradient(135deg, ${r.altinParlak}, ${r.altin})`, color: '#1a1405', boxShadow: `0 10px 40px -8px ${alfa(r.altin, 0.6)}` }}>
-                {caliyor ? <Pause size={30} fill="currentColor" /> : <Play size={30} fill="currentColor" style={{ marginLeft: 4 }} />}
-              </button>
-              <button type="button" onClick={() => atla(10)} aria-label={tt('10 sn ileri')} style={yuvarlak(48)}><RotateCw size={18} /></button>
-              <button type="button" onClick={() => setMod('oku')} aria-label={tt('Metni göster')} style={yuvarlak(44)}><BookOpen size={17} /></button>
-            </div>
-            <p style={{ margin: '12px 0 0', textAlign: 'center', fontSize: 10.5, color: alfa('#FFFFFF', 0.45) }}>
-              {tt('Anlatım')}: {ANLATICI} · {tt('yapay zekâ ile üretilmiş ses')}
-            </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button type="button" onClick={isaretle} style={{ padding: '8px 12px', borderRadius: 10, border: 'none', background: r.altin, color: '#1a1405', fontWeight: 800, cursor: 'pointer' }}>{tt('Sonraki parça şimdi')} ({Math.min(b.parcalar.length, aktif + 2)})</button>
+            <button type="button" onClick={zamanKopyala} style={{ padding: '8px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,.25)', background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', gap: 6, alignItems: 'center' }}>{kopyalandi ? <Check size={14} /> : <Copy size={14} />} {tt('Zamanları kopyala')}</button>
+            <button type="button" onClick={zamanSifirla} style={{ padding: '8px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,.25)', background: 'transparent', color: '#fff', fontWeight: 700, cursor: 'pointer', display: 'inline-flex', gap: 6, alignItems: 'center' }}><X size={14} /> {tt('Sıfırla')}</button>
           </div>
         </div>
-      </Sahne>
+      )}
+      {cizgi}
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, fontFamily: 'ui-monospace, Menlo, monospace', color: 'rgba(255,246,226,.75)' }}>
+        <span>{sureYaz(an)}</span><span>{sureYaz(toplam)}</span>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, marginTop: 8 }}>
+        <button type="button" onClick={() => setHiz((h) => HIZLAR[(HIZLAR.indexOf(h) + 1) % HIZLAR.length])} aria-label={tt('Hız')} data-testid="hiz" style={{ ...yuvarlak(44), fontSize: 12, fontWeight: 800 }}>{hiz}×</button>
+        <button type="button" onClick={() => atla(-10)} aria-label={tt('10 sn geri')} style={yuvarlak(48)}><RotateCcw size={18} /></button>
+        <button type="button" onClick={degistir} data-testid="sesli-oynat" aria-label={caliyor ? tt('Duraklat') : tt('Dinle')}
+          style={{ width: 74, height: 74, borderRadius: '50%', display: 'grid', placeItems: 'center', border: '1px solid rgba(255,227,163,.7)', cursor: 'pointer', background: 'radial-gradient(circle at 35% 30%, #FFE7AE, #D69A3F 60%, #8A5A1C)', color: '#1a0f06', boxShadow: '0 0 40px rgba(255,200,110,.45)' }}>
+          {caliyor ? <Pause size={30} fill="currentColor" /> : <Play size={30} fill="currentColor" style={{ marginLeft: 4 }} />}
+        </button>
+        <button type="button" onClick={() => atla(10)} aria-label={tt('10 sn ileri')} style={yuvarlak(48)}><RotateCw size={18} /></button>
+        <span style={{ width: 44 }} />
+      </div>
+      <p style={{ margin: '10px 0 0', textAlign: 'center', fontSize: 11, color: 'rgba(255,246,226,.6)' }}>{tt('Anlatım')}: {ANLATICI}</p>
+    </div>
+  );
+
+  const dinle = (
+    <motion.div key="dinle" data-testid="sesli-sahne" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }}
+      style={{ position: 'fixed', inset: 0, zIndex: 300 }}>
+      <HayalPerdesi ref={perdeRef} altBosluk={230} sahne={parca.sahne || b.perde.sahne || 'acilis'} tomar={tomar} ust={ustSerit} alt={altSerit} />
     </motion.div>
   );
 
@@ -378,7 +387,7 @@ export default function SesliBolum() {
 
         {/* kapak */}
         <section style={{ position: 'relative', marginTop: 10, borderRadius: 28, overflow: 'hidden', minHeight: 250, border: `1px solid ${alfa(r.altin, 0.4)}`, boxShadow: r.hale }}>
-          <Sahne r={r} aktif={-1}>
+          <Sahne sahne={(b.parcalar[0] && b.parcalar[0].sahne) || b.perde.sahne}>
             <div style={{ position: 'relative', padding: '26px 22px 22px', display: 'flex', flexDirection: 'column', minHeight: 250, color: r.derinYazi }}>
               <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', color: r.altinParlak }}>{b.perde.no} · {b.perde.baslik}</div>
               <div style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: r.derinSoluk }}>{tt('Bölüm')} {b.no} · {sureYaz(toplam)}</div>
@@ -448,7 +457,7 @@ export default function SesliBolum() {
   return (
     <>
       {sesVar && (
-        <audio ref={ses} src={b.ses.url} preload="metadata"
+        <audio ref={ses} src={b.ses.url} crossOrigin="anonymous" playsInline preload="metadata"
           onPlay={() => setCaliyor(true)} onPause={() => setCaliyor(false)}
           onTimeUpdate={(e) => setAn(e.currentTarget.currentTime)}
           onLoadedMetadata={(e) => { if (e.currentTarget.duration && Number.isFinite(e.currentTarget.duration)) setSure(e.currentTarget.duration); const k = oku(KONUM, {})[b.id]; if (k) e.currentTarget.currentTime = k; }}

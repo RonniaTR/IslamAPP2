@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'islamic-v29-20261202';
+const CACHE_NAME = 'islamic-v30-20261202';
 const API_CACHE_NAME = 'islamic-api-v3';
 const APP_SHELL = '/';
 
@@ -47,6 +47,16 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  // Ses dosyaları (/sesler/, .mp3 vb.) ve Range (HTTP 206) isteklerini tarayıcıya doğrudan bırak:
+  // Cache API HTTP 206 Partial Content desteklemez; araya girmek iOS Safari/Chrome'da ses çalmayı ve sarmayı bozar.
+  if (
+    event.request.headers.has('range') ||
+    event.request.url.includes('/sesler/') ||
+    /\.(mp3|m4a|ogg|wav|mp4|webm)(\?|$)/i.test(event.request.url)
+  ) {
+    return;
+  }
+
   // API requests: Stale-While-Revalidate for cacheable endpoints
   if (isCacheableApiRequest(event.request)) {
     event.respondWith(
@@ -140,12 +150,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Other same-origin GETs: network-first
+  // Other same-origin GETs: network-first (only cache full HTTP 200 responses, never 206 Partial Content)
   if (event.request.method === 'GET' && event.request.url.startsWith(self.location.origin)) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && response.status === 200) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }

@@ -258,7 +258,7 @@ function AdultRoutes() {
             <Route path="/games" element={<PageTransition><GamesPage /></PageTransition>} />
             <Route path="/siyer" element={<PageTransition><SiyerPage /></PageTransition>} />
             <Route path="/siyer/sesli/:bid" element={<PageTransition><SesliBolum /></PageTransition>} />
-            <Route path="/siyer/:pid/:sid" element={<PageTransition><SiyerPage /></PageTransition>} />
+            <Route path="/siyer/:pid/:sid" element={<Navigate to="/siyer" replace />} />
             <Route path="/odul" element={<PageTransition><OdulKosesiPage /></PageTransition>} />
             <Route path="/musluman-olmak" element={<MuslumanOlmakPage />} />
             <Route path="/ayet-tablosu" element={<PageTransition><AyetTablosuPage /></PageTransition>} />

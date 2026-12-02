@@ -1,13 +1,13 @@
 {
   "rotalar": {
     "rotaSayisi": 122,
-    "baglantiSayisi": 229,
+    "baglantiSayisi": 230,
     "kirik": []
   },
   "ceviri": {
-    "ttAnahtar": 1685,
-    "enSozluk": 2969,
-    "arSozluk": 2609,
+    "ttAnahtar": 1688,
+    "enSozluk": 3013,
+    "arSozluk": 2653,
     "enEksikSayi": 11,
     "arEksikSayi": 11,
     "enEksik": [
@@ -82,7 +82,7 @@
     "harekeliArapcaDosya": [
       [
         "data\\kuran\\ayetler.generated.js",
-        81
+        82
       ],
       [
         "data\\zikirDua.js",
