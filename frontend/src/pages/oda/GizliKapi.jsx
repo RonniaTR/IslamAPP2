@@ -1,14 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { loadRooms, myName } from '../../services/oda/peer';
 
-// 💞 GİZLİ KAPI — Oda'dan "Bizim Oda"ya (ayrı uygulama) geçiş
+// 💞 GİZLİ KAPI — Oda'dan "Bizim Oda"ya (ayrı uygulama) otomatik geçiş
 //   · Sol kenardaki küçük 💞 sekmesine dokun
 //   · ya da Oda'da herhangi bir yere "sex" yaz (mesaj kutusu dahil; göndermene gerek yok)
 //   · ya da ekranın ortasına parmağınla tek çizgide bir KALP çiz
-// Adres .env'deki REACT_APP_BIZIM_ODA_URL'dir; tanımlı değilse kapı görünmez ve hiçbir tetik çalışmaz.
-// Bizim Oda o cihazı hatırlar: ilk girişte bir kez davet kodu sorulur, sonra her seferinde doğrudan odaya açılır.
+// Ev sahibi/misafir ve ad bilgisi otomatik aktarılır; oda kurma/kod sormadan doğrudan içeri girer.
 
 const ADRES = process.env.REACT_APP_BIZIM_ODA_URL || '';
 const KELIME = 'sex';
+
+function hedefAdres() {
+  if (!ADRES) return '';
+  try {
+    const m = window.location.pathname.match(/^\/oda\/([^/?#]+)/);
+    const kod = m ? m[1] : '';
+    const oda = kod ? loadRooms()[kod] : null;
+    const slot = oda ? 'a' : 'b';
+    const ad = (oda && oda.benim) || myName() || (slot === 'a' ? 'Samet' : 'Melike');
+    const sep = ADRES.includes('?') ? '&' : '?';
+    return `${ADRES}${sep}s=${slot}&ad=${encodeURIComponent(ad)}`;
+  } catch {
+    return ADRES;
+  }
+}
 
 // ── $1 tek çizgi tanıyıcı (kalp şablonlarıyla). Döndürme yok: kalbin yönü önemli.
 const N = 64;
@@ -53,7 +68,8 @@ export default function GizliKapi() {
   const ac = () => {
     if (!ADRES || gec) return;
     setGec(true);
-    setTimeout(() => window.location.assign(ADRES), 650);
+    const url = hedefAdres();
+    setTimeout(() => window.location.assign(url), 420);
   };
   const acRef = useRef(ac); acRef.current = ac;
 

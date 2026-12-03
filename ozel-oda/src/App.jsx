@@ -1,22 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { signInAnonymously } from 'firebase/auth';
 import {
-  doc, collection, onSnapshot, updateDoc, addDoc, deleteDoc, query, orderBy, limit,
-  serverTimestamp, writeBatch, getDocs, where,
+  doc, collection, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, query, orderBy, limit,
+  serverTimestamp, getDocs, getDoc, where,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { yerelAkis, baglan } from './kamera';
 
-// 💞 BİZİM ODA — yalnız iki kişilik özel oda (İslamiApp'ten tamamen ayrı uygulama)
-//  · Giriş yok: cihaz kendiliğinden (anonim) tanınır. İlk açılışta bir kez "kimsin + davet kodu" sorulur; sonra o cihaz
-//    her seferinde doğrudan odaya açılır. Telefon değişirse aynı kodla yeniden girilir (eski cihaz düşer).
-//  · Gizli kelime: fısıltı kutusuna yazılınca iki ekran birden Aşk Moduna geçer (bir daha yazınca döner).
-//  · Öpücük (basılı tut = uzun öpücük), emoji paketleri, kalp atışı (titreşim), istek kartları (kabul edilmeden hiçbir şey olmaz),
-//    kameralar, "sadece biz" görünümü, birkaç saniyede kaybolan el yazısı fısıltılar. Olaylar 3 dakikada silinir; kayıt tutulmaz.
+// 💞 BİZİM ODA — Oda kurma / davet kodu YOK.
+// Gizli Kapı'dan (sex yazarak, 💞 dokunarak veya kalp çizerek) geçince doğrudan otomatik içeri girer!
 
 const ODA = doc(db, 'ask_odasi', 'biz');
-const KOD = doc(db, 'ask_odasi_kod', 'biz');
 const OLAY = collection(db, 'ask_odasi', 'biz', 'olaylar');
+const KAPI_ANAHTAR = 's9m4k-bizim-oda-2026';
 
 const PAKETLER = {
   tatli: { ad: 'Tatlı', emojiler: ['💗', '🌸', '🍓', '🧸', '✨', '💞', '🍫', '🎀'] },
@@ -34,77 +30,37 @@ const ISTEKLER = [
 const ACILIS = Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-// ───────────────────────────── KURULUM
-const SLOTLAR = { a: 'Ben (odayı kuran)', b: 'O (davet edilen)' };
-const gizliUret = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(36)).join('').slice(0, 18);
-
-function Kurulum({ user }) {
-  const [sekme, setSekme] = useState('katil');
-  const [slot, setSlot] = useState('b');
-  const [kod, setKod] = useState('');
-  const [kelime, setKelime] = useState('');
-  const [ad, setAd] = useState('');
-  const [hata, setHata] = useState('');
-  const [bekle, setBekle] = useState(false);
-
-  const kur = async () => {
-    setHata('');
-    if (kod.trim().length < 6) return setHata('Davet kodu en az 6 karakter olmalı.');
-    if (kelime.trim().length < 3) return setHata('Gizli kelime en az 3 harf olmalı.');
-    setBekle(true);
-    try {
-      const b = writeBatch(db);
-      b.set(KOD, { kod: kod.trim() });
-      b.set(ODA, {
-        uyeler: { a: user.uid }, adlar: { a: ad.trim() || 'Ben', b: 'O' }, mod: 'normal', paket: 'tatli',
-        anahtar: kelime.trim().toLocaleLowerCase('tr'), gizli: gizliUret(), olusturma: serverTimestamp(),
-      });
-      await b.commit();
-    } catch (e) {
-      setHata('Oda kurulamadı. Oda zaten kurulmuş olabilir; "Gir" sekmesini kullan.');
+function cihazKimligi() {
+  try {
+    let id = localStorage.getItem('bizim_oda_uid');
+    if (!id) {
+      id = 'c_' + Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(36)).join('').slice(0, 16);
+      localStorage.setItem('bizim_oda_uid', id);
     }
-    setBekle(false);
-  };
+    return id;
+  } catch {
+    return 'c_' + Math.random().toString(36).slice(2, 14);
+  }
+}
 
-  const katil = async () => {
-    setHata('');
-    setBekle(true);
-    try {
-      const veri = { [`uyeler.${slot}`]: user.uid, katilKodu: kod.trim() };
-      if (ad.trim()) veri[`adlar.${slot}`] = ad.trim();
-      await updateDoc(ODA, veri);
-    } catch (e) {
-      setHata('Giremedin: davet kodu yanlış olabilir.');
+function baslangicKimlik() {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    const s = p.get('s');
+    const ad = (p.get('ad') || '').trim().slice(0, 24);
+    if (s === 'a' || s === 'b') {
+      const sonuc = { slot: s, ad: ad || (s === 'a' ? 'Samet' : 'Melike') };
+      localStorage.setItem('bizim_oda_kim', JSON.stringify(sonuc));
+      // Adres çubuğunu temizle
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      return sonuc;
     }
-    setBekle(false);
-  };
-
-  return (
-    <div className="kapi">
-      <div className="kapi-kalp">🗝️</div>
-      <h1>Odamızın kapısı</h1>
-      <p>Bu cihazda bir kez sorulur; sonra kapı kendiliğinden açılır.</p>
-      <div className="sekmeler">
-        <button className={sekme === 'katil' ? 'secili' : ''} onClick={() => setSekme('katil')}>Gir</button>
-        <button className={sekme === 'kur' ? 'secili' : ''} onClick={() => setSekme('kur')}>Odayı kur</button>
-      </div>
-      {sekme === 'katil' && (
-        <div className="sekmeler">
-          {Object.entries(SLOTLAR).map(([k, v]) => <button key={k} className={slot === k ? 'secili' : ''} onClick={() => setSlot(k)}>{v}</button>)}
-        </div>
-      )}
-      <input className="girdi" placeholder="Adın (ekranda görünür)" value={ad} onChange={(e) => setAd(e.target.value)} maxLength={24} />
-      <input className="girdi" placeholder="Davet kodu" value={kod} onChange={(e) => setKod(e.target.value)} maxLength={40} type="password" />
-      {sekme === 'kur' && (
-        <>
-          <input className="girdi" placeholder="Gizli kelime (Aşk Modunu açar)" value={kelime} onChange={(e) => setKelime(e.target.value)} maxLength={30} />
-          <p className="not">Kodu yalnız ona söyle. Kod bilinmeden kimse giremez.</p>
-        </>
-      )}
-      <button className="dugme altin" disabled={bekle} onClick={sekme === 'kur' ? kur : katil}>{sekme === 'kur' ? 'Odayı kur' : 'Gir'}</button>
-      {hata && <p className="hata">{hata}</p>}
-    </div>
-  );
+    const kayit = JSON.parse(localStorage.getItem('bizim_oda_kim') || 'null');
+    if (kayit && (kayit.slot === 'a' || kayit.slot === 'b')) return kayit;
+  } catch { /* ignore */ }
+  return null;
 }
 
 // ───────────────────────────── EFEKTLER
@@ -136,12 +92,12 @@ function Efektler({ liste }) {
 }
 
 // ───────────────────────────── ODA
-export function Oda({ user, oda }) {
-  const ben = user.uid;
-  const benimYer = Object.keys(oda.uyeler || {}).find((k) => oda.uyeler[k] === ben) || 'a';
+export function Oda({ uid, kim, oda, onDegistir }) {
+  const ben = uid;
+  const benimYer = kim.slot;
   const onunYer = benimYer === 'a' ? 'b' : 'a';
   const onun = (oda.uyeler || {})[onunYer] || null;
-  const onunAdi = (oda.adlar && oda.adlar[onunYer]) || 'O';
+  const onunAdi = (oda.adlar && oda.adlar[onunYer]) || (onunYer === 'a' ? 'Samet' : 'Melike');
   const ask = oda.mod === 'ask';
   const paket = PAKETLER[oda.paket] ? oda.paket : 'tatli';
 
@@ -167,13 +123,17 @@ export function Oda({ user, oda }) {
     setTimeout(() => setEfekt((l) => l.filter((x) => x.id !== id)), sure);
   }, []);
 
-  const gonder = useCallback((tip, veri = '', ek = {}) => addDoc(OLAY, { tip, veri, kimden: ben, ts: serverTimestamp(), yerelTs: Date.now(), ...ek }).catch(() => {}), [ben]);
+  const gonder = useCallback(
+    (tip, veri = '', ek = {}) =>
+      addDoc(OLAY, { tip, veri, kimden: ben, kapiAnahtar: KAPI_ANAHTAR, ts: serverTimestamp(), yerelTs: Date.now(), ...ek }).catch(() => {}),
+    [ben]
+  );
 
   // görülme bilgisi (çevrimiçi noktası)
   useEffect(() => {
-    const yaz = () => updateDoc(ODA, { [`gorulme.${benimYer}`]: Date.now() }).catch(() => {});
+    const yaz = () => updateDoc(ODA, { [`gorulme.${benimYer}`]: Date.now(), kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
     yaz();
-    const z = setInterval(yaz, 30000);
+    const z = setInterval(yaz, 25000);
     return () => clearInterval(z);
   }, [benimYer]);
   const cevrimici = onun && oda.gorulme && Date.now() - (oda.gorulme[onunYer] || 0) < 75000;
@@ -218,25 +178,28 @@ export function Oda({ user, oda }) {
 
   // kameralar
   useEffect(() => {
-    if (!kamera || !onun) return undefined;
+    if (!kamera) return undefined;
     let bag = null; let akis = null; let iptal = false;
     yerelAkis().then((s) => {
       if (iptal) { s.getTracks().forEach((t) => t.stop()); return; }
       akis = s; setYerel(s);
-      bag = baglan({ gizli: oda.gizli || 'oda', benim: benimYer, onun: onunYer, akis: s, onUzak: setUzak, onDurum: setDurum });
+      bag = baglan({ gizli: oda.gizli || 'bizim-oda-s9m4k', benim: benimYer, onun: onunYer, akis: s, onUzak: setUzak, onDurum: setDurum });
     }).catch(() => { setDurum('kamera izni yok'); setKamera(false); });
     return () => { iptal = true; if (bag) bag.kapat(); if (akis) akis.getTracks().forEach((t) => t.stop()); setYerel(null); setUzak(null); setDurum(''); };
-  }, [kamera, benimYer, onunYer, onun, oda.gizli]);
+  }, [kamera, benimYer, onunYer, oda.gizli]);
   useEffect(() => { if (yerelVid.current) yerelVid.current.srcObject = yerel; }, [yerel, sadeceBiz]);
   useEffect(() => { if (uzakVid.current) uzakVid.current.srcObject = uzak; }, [uzak, sadeceBiz]);
   useEffect(() => { if (yerel) yerel.getAudioTracks().forEach((t) => { t.enabled = !sesKapali; }); }, [sesKapali, yerel]);
 
   // eylemler
+  const modDegistir = (yeniMod) => updateDoc(ODA, { mod: yeniMod, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
+
   const fisilda = async () => {
     const t = yazi.trim(); if (!t) return;
     setYazi('');
-    if (oda.anahtar && t.toLocaleLowerCase('tr') === oda.anahtar) {
-      await updateDoc(ODA, { mod: ask ? 'normal' : 'ask' }).catch(() => {});
+    const kucuk = t.toLocaleLowerCase('tr');
+    if (kucuk === 'sex' || (oda.anahtar && kucuk === oda.anahtar)) {
+      await modDegistir(ask ? 'normal' : 'ask');
       if (!ask) { efektEkle({ tur: 'patlama' }, 3200); gonder('cevap', 'evet'); }
       return;
     }
@@ -259,13 +222,16 @@ export function Oda({ user, oda }) {
       <header className="ust">
         <div>
           <div className="baslik">{ask ? 'Aşk Modu' : 'Bizim Oda'}</div>
-          <div className="kim"><span className={`nokta ${cevrimici ? 'acik' : ''}`} /> {onun ? onunAdi : 'Onu bekliyoruz…'}</div>
+          <div className="kim"><span className={`nokta ${cevrimici ? 'acik' : ''}`} /> {kim.ad} & {onunAdi}</div>
         </div>
         <div className="ust-dugmeler">
-          {ask && <button className="kucuk" onClick={() => updateDoc(ODA, { mod: 'normal' })} title="Normal moda dön">🌙</button>}
-          <button className={`kucuk ${kamera ? 'secili' : ''}`} onClick={() => setKamera((k) => !k)} title="Kamera" disabled={!onun}>🎥</button>
+          <button className={`kucuk ${ask ? 'secili' : ''}`} onClick={() => { modDegistir(ask ? 'normal' : 'ask'); if (!ask) efektEkle({ tur: 'patlama' }, 3000); }} title={ask ? 'Normal moda dön' : 'Aşk Modu'}>
+            {ask ? '🌙' : '❤️‍🔥'}
+          </button>
+          <button className={`kucuk ${kamera ? 'secili' : ''}`} onClick={() => setKamera((k) => !k)} title="Kamera">🎥</button>
           {kamera && <button className={`kucuk ${sadeceBiz ? 'secili' : ''}`} onClick={() => setSadeceBiz((s) => !s)} title="Sadece biz">🕯️</button>}
           {kamera && <button className="kucuk" onClick={() => setSesKapali((s) => !s)} title="Mikrofon">{sesKapali ? '🔇' : '🎙️'}</button>}
+          <button className="kucuk" onClick={onDegistir} title="Samet / Melike değiştir">⇄</button>
         </div>
       </header>
 
@@ -310,7 +276,7 @@ export function Oda({ user, oda }) {
           <div className="sayfa-ic" onClick={(e) => e.stopPropagation()}>
             <div className="istek-ust">Ona sor</div>
             {ISTEKLER.map((m) => <button key={m} className="secenek" onClick={() => { gonder('istek', m); setIstekAc(false); }}>{m}</button>)}
-            <p className="not">O "evet" demeden hiçbir şey olmaz.</p>
+            <p className="not">O &quot;evet&quot; demeden hiçbir şey olmaz.</p>
           </div>
         </div>
       )}
@@ -318,7 +284,7 @@ export function Oda({ user, oda }) {
       <footer className="alt">
         <div className="paketler">
           {Object.entries(PAKETLER).map(([k, p]) => (
-            <button key={k} className={`paket ${paket === k ? 'secili' : ''}`} onClick={() => updateDoc(ODA, { paket: k })}>{p.ad}</button>
+            <button key={k} className={`paket ${paket === k ? 'secili' : ''}`} onClick={() => updateDoc(ODA, { paket: k, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {})}>{p.ad}</button>
           ))}
         </div>
         <div className="emojiler">
@@ -340,26 +306,96 @@ export function Oda({ user, oda }) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(undefined);
-  const [oda, setOda] = useState(undefined);
-  const [hata, setHata] = useState('');
+  const [uid, setUid] = useState(() => cihazKimligi());
+  const [kim, setKim] = useState(() => baslangicKimlik());
+  const [oda, setOda] = useState(null);
+  const [hazir, setHazir] = useState(false);
 
-  useEffect(() => onAuthStateChanged(auth, (u) => {
-    if (u) { setUser(u); return; }
-    signInAnonymously(auth).catch(() => setHata('Bağlanılamadı. İnternetini kontrol et.'));
-  }), []);
+  // Anonim auth açıksa kullan, kapalıysa yerel cihaz kimliğiyle kesintisiz devam et
   useEffect(() => {
-    if (!user) { setOda(undefined); return undefined; }
-    return onSnapshot(ODA, (s) => {
-      const d = s.exists() ? s.data() : null;
-      setOda(d && Object.values(d.uyeler || {}).includes(user.uid) ? d : null);
-    }, () => setOda(null));
-  }, [user]);
+    signInAnonymously(auth)
+      .then((res) => { if (res && res.user && res.user.uid) setUid(res.user.uid); })
+      .catch(() => {});
+  }, []);
 
-  return useMemo(() => {
-    if (hata) return <div className="kapi"><div className="kapi-kalp">💞</div><p className="hata">{hata}</p></div>;
-    if (!user || oda === undefined) return <div className="kapi"><div className="kapi-kalp">💞</div></div>;
-    if (!oda) return <Kurulum user={user} />;
-    return <Oda user={user} oda={oda} />;
-  }, [user, oda, hata]);
+  // Kimlik belli olunca (Oda'dan otomatik gelince veya 1 kez seçilince) odayı otomatik aç/katıl
+  useEffect(() => {
+    if (!kim || !uid) return undefined;
+    let iptal = false;
+    (async () => {
+      try {
+        const snap = await getDoc(ODA);
+        if (!snap.exists()) {
+          await setDoc(ODA, {
+            kapiAnahtar: KAPI_ANAHTAR,
+            uyeler: { [kim.slot]: uid },
+            adlar: { a: kim.slot === 'a' ? kim.ad : 'Samet', b: kim.slot === 'b' ? kim.ad : 'Melike' },
+            mod: 'ask',
+            paket: 'atesli',
+            anahtar: 'sex',
+            gizli: 'bizim-oda-s9m4k',
+            gorulme: { [kim.slot]: Date.now() },
+            olusturma: serverTimestamp(),
+          });
+        } else {
+          await updateDoc(ODA, {
+            kapiAnahtar: KAPI_ANAHTAR,
+            [`uyeler.${kim.slot}`]: uid,
+            [`adlar.${kim.slot}`]: kim.ad,
+            [`gorulme.${kim.slot}`]: Date.now(),
+          });
+        }
+      } catch { /* dinleyici aşağıda yedekler */ }
+      if (!iptal) setHazir(true);
+    })();
+
+    const unsub = onSnapshot(ODA, (s) => {
+      if (s.exists()) setOda(s.data());
+      setHazir(true);
+    }, () => setHazir(true));
+    return () => { iptal = true; unsub(); };
+  }, [kim, uid]);
+
+  const sec = (slot, ad) => {
+    const k = { slot, ad };
+    try { localStorage.setItem('bizim_oda_kim', JSON.stringify(k)); } catch { /* ignore */ }
+    setKim(k);
+  };
+
+  const kisiDegistir = () => {
+    if (!kim) return;
+    const yeniSlot = kim.slot === 'a' ? 'b' : 'a';
+    const yeniAd = yeniSlot === 'a' ? 'Samet' : 'Melike';
+    sec(yeniSlot, yeniAd);
+  };
+
+  // İlk kez doğrudan linkten açıldıysa sadece tek tık "Samet / Melike" seçimi (Oda kur / kod yok!)
+  if (!kim) {
+    return (
+      <div className="kapi">
+        <div className="kapi-kalp">❤️‍🔥</div>
+        <h1>Bizim Oda</h1>
+        <p>Tek dokunuşla gir; bir daha sorulmaz.</p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 300 }}>
+          <button className="dugme altin" onClick={() => sec('a', 'Samet')}>Samet olarak gir</button>
+          <button className="dugme sade" onClick={() => sec('b', 'Melike')}>Melike olarak gir</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!hazir && !oda) {
+    return <div className="kapi"><div className="kapi-kalp">❤️‍🔥</div></div>;
+  }
+
+  const varsayilanOda = oda || {
+    uyeler: { [kim.slot]: uid },
+    adlar: { a: 'Samet', b: 'Melike' },
+    mod: 'ask',
+    paket: 'atesli',
+    anahtar: 'sex',
+    gizli: 'bizim-oda-s9m4k',
+  };
+
+  return <Oda uid={uid} kim={kim} oda={varsayilanOda} onDegistir={kisiDegistir} />;
 }
