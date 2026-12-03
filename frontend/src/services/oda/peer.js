@@ -378,11 +378,15 @@ export function startSession(o) {
     return false;
   };
 
+  const normName = (s) => (s || '').trim().toLocaleLowerCase('tr');
+
   const getOrCreatePeer = (peerId) => {
     let p = peers.get(peerId);
     if (!p) {
       p = {
         peerId,
+        deviceId: '',
+        lastSeen: Date.now(),
         conn: null,
         call: null,
         micCall: null,
@@ -401,6 +405,44 @@ export function startSession(o) {
       peers.set(peerId, p);
     }
     return p;
+  };
+
+  // Aynı tarayıcı (deviceId) veya aynı isim yeniden bağlandığında eski hayalet bağlantıyı sessizce sil
+  const removeDuplicatePeers = (keepPeerId, deviceId, peerNameStr) => {
+    const targetNorm = normName(peerNameStr);
+    const toRemove = [];
+    for (const other of peers.values()) {
+      if (other.peerId === keepPeerId) continue;
+      const sameDevice = !!(deviceId && other.deviceId && other.deviceId === deviceId);
+      const sameName = !!(targetNorm && other.name && normName(other.name) === targetNorm);
+      if (sameDevice || sameName) {
+        toRemove.push(other.peerId);
+      }
+    }
+    toRemove.forEach((oldId) => {
+      const old = peers.get(oldId);
+      if (!old) return;
+      if (liveSourcePeerId === oldId) liveSourcePeerId = null;
+      if (old.mixNodes && old.mixNodes.length) {
+        old.mixNodes.forEach((n) => {
+          try {
+            n.disconnect();
+          } catch {
+            /* ignore */
+          }
+        });
+      }
+      // Eski bağlantının close olayının yeni oturumu bozmaması için önce haritadan çıkar
+      peers.delete(oldId);
+      [old.micCall, old.camCall, old.call, old.conn].forEach((x) => {
+        try {
+          if (x) x.close();
+        } catch {
+          /* kapalı */
+        }
+      });
+    });
+    return toRemove.length > 0;
   };
 
   const sendTo = (peerId, m) => {
@@ -428,6 +470,7 @@ export function startSession(o) {
   };
 
   const buildRoster = () => {
+    const hostNorm = normName(o.name);
     const list = [
       {
         id: 'host',
@@ -438,17 +481,24 @@ export function startSession(o) {
         connected: true,
       },
     ];
+    const seenKeys = new Set();
     for (const p of peers.values()) {
-      if (p.conn && p.conn.open) {
-        list.push({
-          id: p.peerId,
-          name: p.name || 'Katılımcı',
-          role: 'guest',
-          mic: !!p.mic,
-          cam: !!p.cam,
-          connected: true,
-        });
-      }
+      if (!p.conn || !p.conn.open) continue;
+      // Henüz el sıkışmamış (hello göndermemiş) boş bağlantıyı listeye doldurma
+      if (!p.name && !p.deviceId) continue;
+      const pNorm = normName(p.name);
+      if (pNorm && pNorm === hostNorm && !p.deviceId) continue;
+      const dedupeKey = p.deviceId ? `d:${p.deviceId}` : `n:${pNorm || p.peerId}`;
+      if (seenKeys.has(dedupeKey)) continue;
+      seenKeys.add(dedupeKey);
+      list.push({
+        id: p.deviceId || p.peerId,
+        name: p.name || 'Katılımcı',
+        role: 'guest',
+        mic: !!p.mic,
+        cam: !!p.cam,
+        connected: true,
+      });
     }
     return list;
   };
@@ -875,7 +925,13 @@ export function startSession(o) {
 
     c.on('open', () => {
       connecting = false;
-      sendTo(pid, { t: 'hello', name: o.name, room: o.role === 'host' ? o.room : undefined });
+      p.lastSeen = Date.now();
+      sendTo(pid, {
+        t: 'hello',
+        name: o.name,
+        deviceId: getDeviceId(),
+        room: o.role === 'host' ? o.room : undefined,
+      });
       if (o.role === 'guest') {
         try {
           wireCall(peer.call(hostId(o.code), ph.stream, { metadata: { kind: 'stage' } }), pid);
@@ -904,12 +960,23 @@ export function startSession(o) {
       }
       if (o.role === 'host') {
         state('bagli');
-        emitParticipants();
       }
     });
 
     c.on('data', (m) => {
       if (!m || typeof m !== 'object') return;
+      p.lastSeen = Date.now();
+      if (m.t === 'hb') {
+        sendTo(pid, { t: 'hba' });
+        return;
+      }
+      if (m.t === 'hba') {
+        return;
+      }
+      if (m.t === 'bye') {
+        cleanupPeer(pid);
+        return;
+      }
       if (m.t === 'mids') {
         p.mids = m;
         emitRemote();
@@ -919,10 +986,19 @@ export function startSession(o) {
         emitParticipants(m.list || []);
         return;
       }
+      let wasReconnect = false;
       if (m.t === 'hello') {
         if (m.name) p.name = m.name;
+        if (m.deviceId) p.deviceId = m.deviceId;
+        if (o.role === 'host') {
+          // Aynı tarayıcı veya aynı isimle girmiş eski hayalet bağlantıları anında temizle (asla 2., 12., 13. kopya olmaz!)
+          wasReconnect = removeDuplicatePeers(pid, p.deviceId, p.name);
+        }
         sendMidsTo(p);
-        if (o.role === 'host') emitParticipants();
+        if (o.role === 'host') {
+          emitParticipants();
+          emitRemote();
+        }
       }
       if (m.t === 'mic') {
         p.mic = !!m.on;
@@ -948,7 +1024,7 @@ export function startSession(o) {
         send({ ...m, _from: m._from || p.name || 'Katılımcı', _fromId: pid }, pid);
       }
 
-      const enriched = { ...m, _from: m._from || p.name || '', _fromId: m._fromId || pid };
+      const enriched = { ...m, _from: m._from || p.name || '', _fromId: m._fromId || pid, _reconnected: wasReconnect };
       o.onMessage(enriched, pid);
     });
 
@@ -1060,6 +1136,43 @@ export function startSession(o) {
     });
   }
   open();
+
+  // 4 saniyede bir canlılık kontrolü: kopan veya tarayıcıyı kapatan hayalet katılımcıları anında temizle
+  const hbTimer = setInterval(() => {
+    if (closed) return;
+    const now = Date.now();
+    if (o.role === 'host') {
+      const deadIds = [];
+      for (const p of peers.values()) {
+        const iceState = p.conn && p.conn.peerConnection && p.conn.peerConnection.iceConnectionState;
+        const stale = now - (p.lastSeen || 0) > 12000;
+        const closedConn = !p.conn || !p.conn.open;
+        const iceFailed = iceState === 'failed' || iceState === 'closed';
+        if (stale || closedConn || iceFailed) {
+          deadIds.push(p.peerId);
+        } else {
+          sendTo(p.peerId, { t: 'hb' });
+        }
+      }
+      deadIds.forEach((id) => cleanupPeer(id));
+    } else {
+      // Misafir tarafında ev sahibine canlılık nabzı gönder
+      send({ t: 'hba' });
+    }
+  }, 4000);
+
+  // Sekme kapanırken veya yenilenirken karşı tarafa anında 'bye' gönder ki ekranda hayalet kalmasın
+  const onPageExit = () => {
+    try {
+      send({ t: 'bye' });
+    } catch {
+      /* ignore */
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', onPageExit);
+    window.addEventListener('beforeunload', onPageExit);
+  }
 
   return {
     send,
@@ -1229,8 +1342,20 @@ export function startSession(o) {
       return null;
     },
     close() {
+      if (!closed) {
+        try {
+          send({ t: 'bye' });
+        } catch {
+          /* ignore */
+        }
+      }
       closed = true;
       clearTimeout(retry);
+      clearInterval(hbTimer);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('pagehide', onPageExit);
+        window.removeEventListener('beforeunload', onPageExit);
+      }
       [screen, micStream, camStream].forEach((m) => m && m.getTracks().forEach((t) => t.stop()));
       for (const p of peers.values()) {
         [p.micCall, p.camCall, p.call, p.conn].forEach((x) => {
@@ -1413,17 +1538,177 @@ export function saveRoom(code, room) {
   }
   return all[code];
 }
-export const myName = () => {
+// ── Tarayıcıya Kilitli Kalıcı Kimlik (localStorage + Cookie + IndexedDB üçlü yedek) ──
+// Önbellek veya yerel depo temizlense bile cihaz kimliği ve kullanıcı adı diğer katmanlardan geri yüklenir.
+const IDB_NAME = 'dusbahcesi_kimlik_db';
+const IDB_STORE = 'kv';
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 2; // 2 yıl
+
+function readCookie(name) {
   try {
-    return localStorage.getItem('dusbahcesi_adim') || '';
+    if (typeof document === 'undefined' || !document.cookie) return '';
+    const prefix = `${name}=`;
+    const parts = document.cookie.split(';');
+    for (let i = 0; i < parts.length; i += 1) {
+      const part = parts[i].trim();
+      if (part.startsWith(prefix)) {
+        return decodeURIComponent(part.slice(prefix.length));
+      }
+    }
+    return '';
   } catch {
     return '';
   }
+}
+
+function writeCookie(name, value) {
+  try {
+    if (typeof document === 'undefined') return;
+    const secure = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Lax${secure}`;
+  } catch {
+    /* ignore */
+  }
+}
+
+function openIdb() {
+  return new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined') {
+        resolve(null);
+        return;
+      }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const dbInst = req.result;
+        if (!dbInst.objectStoreNames.contains(IDB_STORE)) {
+          dbInst.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function idbGet(key) {
+  const dbInst = await openIdb();
+  if (!dbInst) return '';
+  return new Promise((resolve) => {
+    try {
+      const tx = dbInst.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(typeof req.result === 'string' ? req.result : '');
+      req.onerror = () => resolve('');
+    } catch {
+      resolve('');
+    }
+  });
+}
+
+async function idbSet(key, val) {
+  const dbInst = await openIdb();
+  if (!dbInst) return;
+  try {
+    const tx = dbInst.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(val, key);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getDeviceId() {
+  let id = '';
+  try {
+    id = localStorage.getItem('dusbahcesi_cihaz_id') || '';
+  } catch {
+    /* ignore */
+  }
+  if (!id) id = readCookie('dusbahcesi_cid');
+  if (!id) {
+    id = `dev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+  try {
+    localStorage.setItem('dusbahcesi_cihaz_id', id);
+  } catch {
+    /* ignore */
+  }
+  writeCookie('dusbahcesi_cid', id);
+  idbSet('cid', id);
+  return id;
+}
+
+export const myName = () => {
+  let n = '';
+  try {
+    n = localStorage.getItem('dusbahcesi_adim') || '';
+  } catch {
+    /* ignore */
+  }
+  if (!n) {
+    n = readCookie('dusbahcesi_adim') || '';
+    if (n) {
+      try {
+        localStorage.setItem('dusbahcesi_adim', n);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+  return n;
 };
-export const setMyName = (n) => {
+
+export const setMyName = (raw) => {
+  const n = (raw || '').trim().slice(0, 24);
+  if (!n) return;
   try {
     localStorage.setItem('dusbahcesi_adim', n);
   } catch {
-    /* kota */
+    /* ignore */
   }
+  writeCookie('dusbahcesi_adim', n);
+  idbSet('adim', n);
 };
+
+/** Önbellek / localStorage silinmiş olsa bile IndexedDB veya Cookie üzerinden kilitli isim ve cihaz kimliğini geri yükler. */
+export async function hydrateIdentity() {
+  let name = myName();
+  if (!name) {
+    const fromIdb = await idbGet('adim');
+    if (fromIdb) {
+      name = fromIdb;
+      setMyName(fromIdb);
+    }
+  } else {
+    idbSet('adim', name);
+    writeCookie('dusbahcesi_adim', name);
+  }
+
+  let cid = '';
+  try {
+    cid = localStorage.getItem('dusbahcesi_cihaz_id') || '';
+  } catch {
+    /* ignore */
+  }
+  if (!cid) cid = readCookie('dusbahcesi_cid');
+  if (!cid) {
+    const fromIdbCid = await idbGet('cid');
+    if (fromIdbCid) {
+      cid = fromIdbCid;
+      try {
+        localStorage.setItem('dusbahcesi_cihaz_id', cid);
+      } catch {
+        /* ignore */
+      }
+      writeCookie('dusbahcesi_cid', cid);
+    } else {
+      cid = getDeviceId();
+    }
+  } else {
+    idbSet('cid', cid);
+    writeCookie('dusbahcesi_cid', cid);
+  }
+  return { name, deviceId: cid };
+}

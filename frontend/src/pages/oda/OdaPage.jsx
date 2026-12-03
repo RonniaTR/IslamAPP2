@@ -41,6 +41,7 @@ import {
   saveRoom,
   myName,
   setMyName,
+  hydrateIdentity,
   canShareScreen,
   canStreamFile,
   listAudioInputs,
@@ -214,7 +215,23 @@ function OdaInner({ code }) {
 
   const [entered, setEntered] = useState(false);
   const [name, setName] = useState(role === 'host' ? local.benim : myName());
+  const [lockedName, setLockedName] = useState(role === 'guest' ? myName() : '');
   const [room, setRoom] = useState(local);
+
+  // Önbellek / localStorage silinmiş olsa bile tarayıcıya kilitli ismi IndexedDB + Cookie'den geri yükle
+  useEffect(() => {
+    let alive = true;
+    hydrateIdentity().then(({ name: saved }) => {
+      if (!alive || !saved) return;
+      if (role === 'guest') {
+        setLockedName(saved);
+        setName((prev) => prev || saved);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [role]);
   const [peerName, setPeerName] = useState(role === 'host' ? (local && local.onun) || '' : '');
   const [participants, setParticipants] = useState([]);
   const [st, setSt] = useState('hazirlaniyor');
@@ -483,13 +500,15 @@ function OdaInner({ code }) {
       if (cam) reply({ t: 'cam', on: true });
       reply({ t: 'beauty', beautyId });
       reply({ t: 'tema', temaId });
-      if (msgSoundOn) playOdaSound('giris');
-      say(`${incomingArkadas ? '🎬' : '🌸'} ${gelenAd} odaya girdi!`);
-      sendOdaPwaNotification(
-        `${incomingArkadas ? '🎬' : '🌸'} ${gelenAd} Odaya Girdi!`,
-        `${(room && room.ad) || (incomingArkadas ? 'Sinema Salonu' : 'Şakayık Bahçesi')} odasında şu an seninle birlikte.`,
-        `/oda/${code}`
-      );
+      if (!m._reconnected) {
+        if (msgSoundOn) playOdaSound('giris');
+        say(`${incomingArkadas ? '🎬' : '🌸'} ${gelenAd} odaya girdi!`);
+        sendOdaPwaNotification(
+          `${incomingArkadas ? '🎬' : '🌸'} ${gelenAd} Odaya Girdi!`,
+          `${(room && room.ad) || (incomingArkadas ? 'Sinema Salonu' : 'Şakayık Bahçesi')} odasında şu an seninle birlikte.`,
+          `/oda/${code}`
+        );
+      }
     }
     if (m.t === 'arkadas') {
       const nextOn = !!m.on;
@@ -1269,22 +1288,54 @@ function OdaInner({ code }) {
                 : '4K / Full HD kamera, 60 FPS kasmayan sinema paneli, tema paketleri ve anlık PWA bildirimleriyle ikinize özel oda.'}
             </p>
             {role === 'guest' && (
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value.slice(0, 24))}
-                placeholder={arkadasModu ? 'Adın (örn. Ahmet)' : 'Adın (örn. Melike)'}
-                style={{ ...field, textAlign: 'center', marginBottom: 12 }}
-              />
+              lockedName ? (
+                <div
+                  style={{
+                    marginBottom: 12,
+                    padding: '10px 14px',
+                    borderRadius: 16,
+                    background: 'rgba(255,255,255,0.07)',
+                    border: `1px solid ${activeTema.border}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: activeTema.gold, fontWeight: 700, fontSize: 15 }}>
+                    <span>🔒</span>
+                    <span>{lockedName}</span>
+                  </div>
+                  <span style={{ fontSize: 11.5, color: activeTema.muted }}>
+                    Bu tarayıcıya kilitli isim — girip çıksan da hep aynı isimle katılırsın.
+                  </span>
+                </div>
+              ) : (
+                <div style={{ marginBottom: 12 }}>
+                  <input
+                    value={name}
+                    onChange={(e) => setName(e.target.value.slice(0, 24))}
+                    placeholder={arkadasModu ? 'Adın (örn. Ahmet)' : 'Adın (örn. Melike)'}
+                    style={{ ...field, textAlign: 'center', marginBottom: 6 }}
+                  />
+                  <span style={{ display: 'block', fontSize: 11.5, color: activeTema.muted }}>
+                    🔒 Girdiğin isim bu tarayıcıya kilitlenir; girip çıkınca hep aynı kişi olarak görünürsün.
+                  </span>
+                </div>
+              )
             )}
             <motion.button
               type="button"
               whileTap={{ scale: 0.96 }}
               onClick={async () => {
-                if (!name.trim()) {
+                const chosen = (lockedName || name).trim();
+                if (!chosen) {
                   say('Lütfen adını yaz.');
                   return;
                 }
-                setMyName(name.trim());
+                setName(chosen);
+                setLockedName(chosen);
+                setMyName(chosen);
                 requestOdaNotificationPermission().then((ok) => {
                   if (ok) setNotifPerm('granted');
                 });
