@@ -33,6 +33,7 @@ import {
   Eye,
   Popcorn,
   Gauge,
+  Users,
 } from 'lucide-react';
 import {
   startSession,
@@ -56,9 +57,12 @@ import { parseYouTube } from '../../services/oda/youtube';
 import {
   Backdrop,
   Lanterns,
+  ArkadasBaslik,
   Hearts,
   Sakayik,
   ODA_TEMALARI,
+  ARKADAS_TEMALARI,
+  OZEL_TEMALARI,
   BEAUTY_MODES,
   OdaBeautyDefs,
 } from './DusBahcesi';
@@ -112,12 +116,7 @@ function statusText(s, role, onun) {
 
 export default function OdaPage() {
   const { id } = useParams();
-  return (
-    <>
-      <OdaInner key={id || 'kur'} code={id} />
-      <GizliKapi />
-    </>
-  );
+  return <OdaInner key={id || 'kur'} code={id} />;
 }
 
 function OdaInner({ code }) {
@@ -125,13 +124,24 @@ function OdaInner({ code }) {
   const { wide, compact } = useViewport();
   const local = code ? loadRooms()[code] : null;
   const role = local ? 'host' : 'guest';
-  const kimden = (() => {
+  const urlParams = (() => {
     try {
-      return (new URLSearchParams(window.location.search).get('k') || '').slice(0, 24);
+      const sp = new URLSearchParams(window.location.search);
+      return {
+        kimden: (sp.get('k') || '').slice(0, 24),
+        arkadas: sp.get('m') === 'arkadas',
+      };
     } catch {
-      return '';
+      return { kimden: '', arkadas: false };
     }
   })();
+  const kimden = urlParams.kimden;
+
+  // 🎬 Arkadaş & Sinema Modu (romantik öğeler + GizliKapi tamamen gizlenir)
+  const [arkadasModu, setArkadasModu] = useState(() =>
+    role === 'host' ? !!(local && local.tur === 'arkadas') : urlParams.arkadas
+  );
+  const [kurPreview, setKurPreview] = useState({ arkadas: false, temaId: null });
 
   const [entered, setEntered] = useState(false);
   const [name, setName] = useState(role === 'host' ? local.benim : myName());
@@ -149,14 +159,27 @@ function OdaInner({ code }) {
   const [peerFile, setPeerFile] = useState(null);
   const [sharing, setSharing] = useState(false);
 
-  // 🎨 Tema Paketleri (İslami uygulamadaki gibi 7 özel tema)
+  // 🎨 Tema Paketleri (Özel 7 tema + Arkadaş & Sinema 4 tema)
   const [temaId, setTemaId] = useState(() => {
+    if (local && local.temaId) return local.temaId;
+    if (role === 'host' ? !!(local && local.tur === 'arkadas') : urlParams.arkadas) return 'imax';
     try {
       return localStorage.getItem('dusbahcesi_tema') || 'sakayik';
     } catch {
       return 'sakayik';
     }
   });
+  const lastOzelTemaRef = useRef(
+    (() => {
+      try {
+        const saved = localStorage.getItem('dusbahcesi_tema') || 'sakayik';
+        const found = ODA_TEMALARI.find((t) => t.id === saved);
+        return found && !found.arkadas ? saved : 'sakayik';
+      } catch {
+        return 'sakayik';
+      }
+    })()
+  );
   const [showThemePicker, setShowThemePicker] = useState(false);
   const activeTema = ODA_TEMALARI.find((t) => t.id === temaId) || ODA_TEMALARI[0];
 
@@ -253,12 +276,49 @@ function OdaInner({ code }) {
 
   const changeTema = (id, broadcast = true) => {
     setTemaId(id);
+    const found = ODA_TEMALARI.find((t) => t.id === id);
+    if (found && !found.arkadas) {
+      lastOzelTemaRef.current = id;
+    }
     try {
       localStorage.setItem('dusbahcesi_tema', id);
     } catch {
       /* ignore */
     }
+    if (role === 'host' && code) {
+      const updated = saveRoom(code, { temaId: id });
+      setRoom(updated);
+    }
     if (broadcast) send({ t: 'tema', temaId: id });
+  };
+
+  // 🎬 Arkadaş & Sinema Modunu tek tuşla aç / kapat (karşı tarafa anında yansır)
+  const toggleArkadasModu = () => {
+    const next = !arkadasModu;
+    const currentFound = ODA_TEMALARI.find((t) => t.id === temaId);
+    let nextTema = temaId;
+    if (next) {
+      if (currentFound && !currentFound.arkadas) {
+        lastOzelTemaRef.current = temaId;
+      }
+      if (!currentFound || !currentFound.arkadas) {
+        nextTema = 'imax';
+      }
+    } else if (currentFound && currentFound.arkadas) {
+      nextTema = lastOzelTemaRef.current || 'sakayik';
+    }
+    setArkadasModu(next);
+    setTemaId(nextTema);
+    if (role === 'host' && code) {
+      const updated = saveRoom(code, { tur: next ? 'arkadas' : 'ozel', temaId: nextTema });
+      setRoom(updated);
+    }
+    send({ t: 'arkadas', on: next, temaId: nextTema });
+    say(
+      next
+        ? '🎬 Arkadaş & Sinema Modu açıldı — özel öğeler gizlendi'
+        : '🌸 Özel Oda Moduna dönüldü'
+    );
   };
 
   const changeBeauty = (id) => {
@@ -290,8 +350,8 @@ function OdaInner({ code }) {
       playOdaSound('giris');
       say('Telefon & PWA bildirimleri açıldı! Odaya girdiğinde veya yazdığında bildirim gelecek 🔔');
       await sendOdaPwaNotification(
-        '🌸 Şakayık Bahçesi Bildirimleri Aktif',
-        `${peerName || (room && room.onun) || 'Melike'} odaya girdiğinde veya mesaj yazdığında anında bildirim alacaksın.`,
+        arkadasModu ? '🎬 Sinema Odası Bildirimleri Aktif' : '🌸 Şakayık Bahçesi Bildirimleri Aktif',
+        `${peerName || (room && room.onun) || (arkadasModu ? 'Arkadaşın' : 'Melike')} odaya girdiğinde veya mesaj yazdığında anında bildirim alacaksın.`,
         `/oda/${code || ''}`
       );
     } else {
@@ -302,14 +362,16 @@ function OdaInner({ code }) {
   // Karşı tarafa özel çağrı/bildirim gönder
   const ringPartner = async () => {
     const bAd = role === 'host' ? (room && room.benim) || name : name;
-    const oAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+    const oAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || (arkadasModu ? 'Arkadaşın' : 'Melike');
     playOdaSound('cagri');
     send({ t: 'cagri', from: bAd });
     await publishOdaPresence(code, {
       actor: bAd,
       target: oAd,
       event: 'calling',
-      text: `${bAd} seni Şakayık Bahçesi odasında film ve sohbete çağırıyor 🌸🎬`,
+      text: arkadasModu
+        ? `${bAd} seni film gecesi odasına çağırıyor 🎬🍿`
+        : `${bAd} seni Şakayık Bahçesi odasında film ve sohbete çağırıyor 🌸🎬`,
       role,
     });
     say(`${oAd} için odaya davet bildirimi gönderildi 🔔`);
@@ -317,28 +379,47 @@ function OdaInner({ code }) {
 
   // Gelen mesajlar
   handler.current = (m) => {
+    const defaultPeer = arkadasModu ? 'Arkadaşın' : 'Melike';
     if (m.t === 'hello') {
-      const gelenAd = m.name || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+      const incomingArkadas = role === 'guest' && m.room ? m.room.tur === 'arkadas' : arkadasModu;
+      const gelenAd = m.name || (role === 'host' ? room && room.onun : room && room.benim) || (incomingArkadas ? 'Arkadaşın' : 'Melike');
       setPeerName(gelenAd);
-      if (role === 'guest' && m.room) setRoom(m.room);
-      if (role === 'host') send({ t: 'mode', mode, vid });
+      if (role === 'guest' && m.room) {
+        setRoom(m.room);
+        if (m.room.tur) setArkadasModu(m.room.tur === 'arkadas');
+        if (m.room.temaId) setTemaId(m.room.temaId);
+      }
+      if (role === 'host') {
+        send({ t: 'mode', mode, vid });
+        send({ t: 'arkadas', on: arkadasModu, temaId });
+      }
       if (mic) send({ t: 'mic', on: true });
       if (cam) send({ t: 'cam', on: true });
       send({ t: 'beauty', beautyId });
       send({ t: 'tema', temaId });
       if (msgSoundOn) playOdaSound('giris');
-      say(`🌸 ${gelenAd} odaya girdi!`);
+      say(`${incomingArkadas ? '🎬' : '🌸'} ${gelenAd} odaya girdi!`);
       sendOdaPwaNotification(
-        `🌸 ${gelenAd} Odaya Girdi!`,
-        `${(room && room.ad) || 'Şakayık Bahçesi'} odasında şu an seninle birlikte.`,
+        `${incomingArkadas ? '🎬' : '🌸'} ${gelenAd} Odaya Girdi!`,
+        `${(room && room.ad) || (incomingArkadas ? 'Sinema Salonu' : 'Şakayık Bahçesi')} odasında şu an seninle birlikte.`,
         `/oda/${code}`
       );
     }
+    if (m.t === 'arkadas') {
+      const nextOn = !!m.on;
+      setArkadasModu(nextOn);
+      if (m.temaId) setTemaId(m.temaId);
+      say(nextOn ? '🎬 Arkadaş & Sinema Moduna geçildi' : '🌸 Özel Oda Moduna geçildi');
+    }
     if (m.t === 'cagri') {
-      const kim = m.from || peerName || 'Melike';
+      const kim = m.from || peerName || defaultPeer;
       if (msgSoundOn) playOdaSound('cagri');
-      showFloatingMessage(kim, 'Seni odaya çağırıyor! 🔔🌸');
-      sendOdaPwaNotification(`🔔 ${kim} Seni Çağırıyor!`, 'Şakayık Bahçesi odasında seni bekliyor.', `/oda/${code}`);
+      showFloatingMessage(kim, arkadasModu ? 'Seni film odasına çağırıyor! 🔔🎬' : 'Seni odaya çağırıyor! 🔔🌸');
+      sendOdaPwaNotification(
+        `🔔 ${kim} Seni Çağırıyor!`,
+        arkadasModu ? 'Film gecesi odasında seni bekliyor.' : 'Şakayık Bahçesi odasında seni bekliyor.',
+        `/oda/${code}`
+      );
     }
     if (m.t === 'tema' && m.temaId) {
       setTemaId(m.temaId);
@@ -351,12 +432,15 @@ function OdaInner({ code }) {
     }
     if (m.t === 'mola') {
       if (msgSoundOn) playOdaSound('mesaj');
-      showFloatingMessage(m.from || peerName || 'Melike', m.text || '🍿 Mısır & Çay molası verdi!');
+      showFloatingMessage(m.from || peerName || defaultPeer, m.text || '🍿 Mısır & Çay molası verdi!');
       say(m.text || '🍿 Mısır & Çay molası!');
     }
-    if (m.t === 'room' && role === 'guest') setRoom(m.room);
+    if (m.t === 'room' && role === 'guest') {
+      setRoom(m.room);
+      if (m.room && m.room.tur) setArkadasModu(m.room.tur === 'arkadas');
+    }
     if (m.t === 'chat') {
-      const sender = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+      const sender = peerName || (role === 'host' ? room && room.onun : room && room.benim) || defaultPeer;
       setChat((c) => [...c.slice(-100), { me: false, m: m.m, at: Date.now() + Math.random() }]);
       // Video/Film izlerken, kamerada konuşurken veya tam ekranda her zaman bildirim sesi + yüzen mesaj kartı
       if (msgSoundOn) playOdaSound('mesaj');
@@ -424,13 +508,14 @@ function OdaInner({ code }) {
   useEffect(() => {
     if (!code) return undefined;
     const unsub = subscribeOdaPresence(code, role, (d) => {
-      const kim = d.actor || peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+      const kim =
+        d.actor || peerName || (role === 'host' ? room && room.onun : room && room.benim) || (arkadasModu ? 'Arkadaşın' : 'Melike');
       if (d.event === 'entered') {
         if (msgSoundOn) playOdaSound('giris');
-        say(`🌸 ${kim} odaya giriş yaptı!`);
+        say(`${arkadasModu ? '🎬' : '🌸'} ${kim} odaya giriş yaptı!`);
         sendOdaPwaNotification(
-          `🌸 ${kim} Odaya Girdi!`,
-          d.text || `${(room && room.ad) || 'Şakayık Bahçesi'} odasına katıldı.`,
+          `${arkadasModu ? '🎬' : '🌸'} ${kim} Odaya Girdi!`,
+          d.text || `${(room && room.ad) || (arkadasModu ? 'Sinema Odası' : 'Şakayık Bahçesi')} odasına katıldı.`,
           `/oda/${code}`
         );
       } else if (d.event === 'calling') {
@@ -438,7 +523,7 @@ function OdaInner({ code }) {
         showFloatingMessage(kim, d.text || 'Seni odaya çağırıyor! 🔔');
         sendOdaPwaNotification(
           `🔔 ${kim} Seni Odaya Çağırıyor!`,
-          d.text || 'Şakayık Bahçesi odasında seni bekliyor.',
+          d.text || (arkadasModu ? 'Film gecesi odasında seni bekliyor.' : 'Şakayık Bahçesi odasında seni bekliyor.'),
           `/oda/${code}`
         );
       } else if (d.event === 'chat' && typeof document !== 'undefined' && document.hidden) {
@@ -446,18 +531,19 @@ function OdaInner({ code }) {
       }
     });
     return () => unsub();
-  }, [code, role, peerName, room, msgSoundOn, showFloatingMessage]);
+  }, [code, role, peerName, room, msgSoundOn, showFloatingMessage, arkadasModu]);
 
   // Oturum başlatma
   useEffect(() => {
     if (!entered || !code) return undefined;
     const bAd = role === 'host' ? (room && room.benim) || name : name;
-    const oAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+    const oAd =
+      peerName || (role === 'host' ? room && room.onun : room && room.benim) || (arkadasModu ? 'Arkadaşın' : 'Melike');
     publishOdaPresence(code, {
       actor: bAd,
       target: oAd,
       event: 'entered',
-      text: `${bAd} Şakayık Bahçesi odasına girdi 🌸`,
+      text: arkadasModu ? `${bAd} film odasına girdi 🎬` : `${bAd} Şakayık Bahçesi odasına girdi 🌸`,
       role,
     });
     const pub = room
@@ -468,6 +554,8 @@ function OdaInner({ code }) {
           cumle: room.cumle,
           siirler: room.siirler || [],
           filmler: room.filmler || [],
+          tur: room.tur || (arkadasModu ? 'arkadas' : 'ozel'),
+          temaId: room.temaId || temaId,
         }
       : undefined;
     const sess = startSession({
@@ -798,21 +886,30 @@ function OdaInner({ code }) {
   };
 
   const invite = async () => {
-    const url = `${window.location.origin}/oda/${code}${
-      room && room.benim ? `?k=${encodeURIComponent(room.benim)}` : ''
-    }`;
-    const text = `${room && room.onun ? `${room.onun}, ` : ''}seni şakayık bahçemize çağırıyorum 🌸🌙`;
+    const qs = new URLSearchParams();
+    if (room && room.benim) qs.set('k', room.benim);
+    if (arkadasModu) qs.set('m', 'arkadas');
+    const queryStr = qs.toString();
+    const url = `${window.location.origin}/oda/${code}${queryStr ? `?${queryStr}` : ''}`;
+    const text = arkadasModu
+      ? 'Seni film gecemize çağırıyorum 🎬🍿'
+      : `${room && room.onun ? `${room.onun}, ` : ''}seni şakayık bahçemize çağırıyorum 🌸🌙`;
+    const copyMsg = arkadasModu ? 'Film gecesi davet bağlantısı kopyalandı 🎬' : 'Davet bağlantısı kopyalandı 🌸';
     try {
       if (navigator.share) {
-        await navigator.share({ title: room ? room.ad : 'Düş Bahçesi', text, url });
+        await navigator.share({
+          title: (room && room.ad) || (arkadasModu ? 'Film & Sinema Odası' : 'Düş Bahçesi'),
+          text,
+          url,
+        });
         return;
       }
       await navigator.clipboard.writeText(url);
-      say('Davet bağlantısı kopyalandı 🌸');
+      say(copyMsg);
     } catch {
       try {
         await navigator.clipboard.writeText(url);
-        say('Davet bağlantısı kopyalandı 🌸');
+        say(copyMsg);
       } catch {
         /* vazgeçti */
       }
@@ -844,11 +941,19 @@ function OdaInner({ code }) {
     setNewPoem({ baslik: '', metin: '' });
     send({
       t: 'room',
-      room: { ad: r.ad, benim: r.benim, onun: r.onun, cumle: r.cumle, siirler, filmler: r.filmler || [] },
+      room: {
+        ad: r.ad,
+        benim: r.benim,
+        onun: r.onun,
+        cumle: r.cumle,
+        siirler,
+        filmler: r.filmler || [],
+        tur: arkadasModu ? 'arkadas' : 'ozel',
+      },
     });
   };
 
-  // 🎬 Melike & Samet Ortak Film Listesi
+  // 🎬 Ortak Film Listesi
   const addMovieToList = () => {
     const title = newMovieTitle.trim();
     if (!title) return;
@@ -858,7 +963,15 @@ function OdaInner({ code }) {
     setNewMovieTitle('');
     send({
       t: 'room',
-      room: { ad: r.ad, benim: r.benim, onun: r.onun, cumle: r.cumle, siirler: r.siirler || [], filmler },
+      room: {
+        ad: r.ad,
+        benim: r.benim,
+        onun: r.onun,
+        cumle: r.cumle,
+        siirler: r.siirler || [],
+        filmler,
+        tur: arkadasModu ? 'arkadas' : 'ozel',
+      },
     });
   };
 
@@ -868,7 +981,15 @@ function OdaInner({ code }) {
     setRoom(r);
     send({
       t: 'room',
-      room: { ad: r.ad, benim: r.benim, onun: r.onun, cumle: r.cumle, siirler: r.siirler || [], filmler },
+      room: {
+        ad: r.ad,
+        benim: r.benim,
+        onun: r.onun,
+        cumle: r.cumle,
+        siirler: r.siirler || [],
+        filmler,
+        tur: arkadasModu ? 'arkadas' : 'ozel',
+      },
     });
   };
 
@@ -898,7 +1019,8 @@ function OdaInner({ code }) {
 
   const bagli = st === 'bagli';
   const benimAd = role === 'host' ? (room && room.benim) || name : name;
-  const onunAd = peerName || (role === 'host' ? room && room.onun : room && room.benim) || 'Melike';
+  const onunAd =
+    peerName || (role === 'host' ? room && room.onun : room && room.benim) || (arkadasModu ? 'Arkadaşın' : 'Melike');
   const ayni = file && peerFile && file.ad === peerFile.ad;
   const peerCamReady = peerCam && remote && remote.cam;
   const anyCamOpen = cam || peerCamReady;
@@ -924,9 +1046,13 @@ function OdaInner({ code }) {
 
   // ───────── 1) ODA KUR (/oda) ─────────
   if (!code) {
+    const kurTema =
+      kurPreview.arkadas && kurPreview.temaId
+        ? ODA_TEMALARI.find((t) => t.id === kurPreview.temaId) || ARKADAS_TEMALARI[0]
+        : activeTema;
     return (
       <div style={scrollShell}>
-        <Backdrop tema={activeTema} />
+        <Backdrop tema={kurTema} arkadas={kurPreview.arkadas} />
         <div
           style={{
             position: 'relative',
@@ -938,8 +1064,12 @@ function OdaInner({ code }) {
             padding: compact ? '12px 12px 36px' : '20px 18px 48px',
           }}
         >
-          <OdaKur onOpen={(c) => navigate(`/oda/${c}`)} />
+          <OdaKur
+            onOpen={(c) => navigate(`/oda/${c}`)}
+            onModePreview={(isArk, tId) => setKurPreview({ arkadas: isArk, temaId: tId })}
+          />
         </div>
+        {!kurPreview.arkadas && <GizliKapi />}
       </div>
     );
   }
@@ -950,7 +1080,7 @@ function OdaInner({ code }) {
     const b = role === 'host' ? room && room.onun : kimden;
     return (
       <div style={scrollShell}>
-        <Backdrop tema={activeTema} />
+        <Backdrop tema={activeTema} arkadas={arkadasModu} />
         <div
           style={{
             position: 'relative',
@@ -974,44 +1104,88 @@ function OdaInner({ code }) {
               padding: compact ? '24px 18px' : '32px 24px',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
-              <Sakayik size={50} glow pulse />
-            </div>
-            <motion.p
-              animate={{
-                textShadow: [
-                  '0 0 12px rgba(255,210,122,0.3)',
-                  '0 0 28px rgba(255,210,122,0.8)',
-                  '0 0 12px rgba(255,210,122,0.3)',
-                ],
-              }}
-              transition={{ duration: 3, repeat: Infinity }}
-              style={{ ...serif, fontSize: compact ? 42 : 50, margin: 0, color: activeTema.gold }}
-            >
-              {initial(a)}
-              <span style={{ color: activeTema.accent, margin: '0 10px', fontSize: compact ? 32 : 38 }}>♥</span>
-              {b ? initial(b) : '·'}
-            </motion.p>
-            <h1 style={{ ...serif, fontSize: compact ? 24 : 28, margin: '8px 0 6px', color: activeTema.gold }}>
-              {role === 'host'
-                ? room && room.ad
-                : kimden
-                ? `${kimden} seni şakayık bahçesine çağırıyor`
-                : 'Şakayık bahçesine davet edildin'}
-            </h1>
+            {arkadasModu ? (
+              <>
+                <div
+                  style={{
+                    width: 64,
+                    height: 64,
+                    borderRadius: 22,
+                    margin: '0 auto 10px',
+                    background: `${activeTema.accent}22`,
+                    border: `1.5px solid ${activeTema.accent}66`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 32,
+                  }}
+                >
+                  🎬
+                </div>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    fontSize: 11,
+                    fontWeight: 800,
+                    letterSpacing: 2.2,
+                    color: activeTema.accent,
+                    marginBottom: 6,
+                  }}
+                >
+                  ARKADAŞ &amp; SİNEMA MODU
+                </span>
+                <h1 style={{ ...serif, fontSize: compact ? 24 : 28, margin: '4px 0 8px', color: activeTema.gold }}>
+                  {role === 'host'
+                    ? (room && room.ad) || 'Film & Sinema Odası'
+                    : kimden
+                    ? `${kimden} seni film gecesine çağırıyor`
+                    : 'Film & Sinema Odasına Davet Edildin'}
+                </h1>
+              </>
+            ) : (
+              <>
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
+                  <Sakayik size={50} glow pulse />
+                </div>
+                <motion.p
+                  animate={{
+                    textShadow: [
+                      '0 0 12px rgba(255,210,122,0.3)',
+                      '0 0 28px rgba(255,210,122,0.8)',
+                      '0 0 12px rgba(255,210,122,0.3)',
+                    ],
+                  }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                  style={{ ...serif, fontSize: compact ? 42 : 50, margin: 0, color: activeTema.gold }}
+                >
+                  {initial(a)}
+                  <span style={{ color: activeTema.accent, margin: '0 10px', fontSize: compact ? 32 : 38 }}>♥</span>
+                  {b ? initial(b) : '·'}
+                </motion.p>
+                <h1 style={{ ...serif, fontSize: compact ? 24 : 28, margin: '8px 0 6px', color: activeTema.gold }}>
+                  {role === 'host'
+                    ? room && room.ad
+                    : kimden
+                    ? `${kimden} seni şakayık bahçesine çağırıyor`
+                    : 'Şakayık bahçesine davet edildin'}
+                </h1>
+              </>
+            )}
             {role === 'host' && room && room.cumle && (
               <p style={{ margin: '0 0 8px', fontStyle: 'italic', color: '#E9E2FF', fontSize: 14.5 }}>
                 “{room.cumle}”
               </p>
             )}
             <p style={{ margin: '0 0 16px', color: activeTema.muted, fontSize: 13.5, lineHeight: 1.5 }}>
-              4K / Full HD kamera, 60 FPS kasmayan sinema paneli, tema paketleri ve anlık PWA bildirimleriyle ikinize özel oda.
+              {arkadasModu
+                ? '60 FPS kasmayan sinema akışı, sesli sohbet, 4K kamera ve sinema temalarıyla birlikte izleme odası.'
+                : '4K / Full HD kamera, 60 FPS kasmayan sinema paneli, tema paketleri ve anlık PWA bildirimleriyle ikinize özel oda.'}
             </p>
             {role === 'guest' && (
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value.slice(0, 24))}
-                placeholder="Adın (örn. Melike)"
+                placeholder={arkadasModu ? 'Adın (örn. Ahmet)' : 'Adın (örn. Melike)'}
                 style={{ ...field, textAlign: 'center', marginBottom: 12 }}
               />
             )}
@@ -1041,7 +1215,15 @@ function OdaInner({ code }) {
                 gap: 8,
               }}
             >
-              <Sakayik size={22} glow={false} /> Bahçeye Gir
+              {arkadasModu ? (
+                <>
+                  <span>🍿</span> Sinema Salonuna Gir
+                </>
+              ) : (
+                <>
+                  <Sakayik size={22} glow={false} /> Bahçeye Gir
+                </>
+              )}
             </motion.button>
             {toast && (
               <p role="alert" style={{ margin: '12px 0 0', color: activeTema.accent, fontSize: 13.5 }}>
@@ -1050,6 +1232,7 @@ function OdaInner({ code }) {
             )}
           </motion.div>
         </div>
+        {!arkadasModu && <GizliKapi />}
       </div>
     );
   }
@@ -1119,7 +1302,7 @@ function OdaInner({ code }) {
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-              <Sakayik size={24} glow={false} />
+              {arkadasModu ? <span style={{ fontSize: 22 }}>🎬</span> : <Sakayik size={24} glow={false} />}
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <strong style={{ fontSize: 13, color: activeTema.gold }}>{floatingMsg.sender}</strong>
@@ -1250,7 +1433,7 @@ function OdaInner({ code }) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Sakayik size={26} glow={false} />
+          {arkadasModu ? <span style={{ fontSize: 22 }}>🎬</span> : <Sakayik size={26} glow={false} />}
           <div>
             <strong style={{ color: activeTema.gold, fontSize: 15 }}>
               {fullCam === 'peer' ? `${onunAd} · Tam Ekran Kamera` : `${benimAd} (Sen) · Tam Ekran`}
@@ -1387,22 +1570,41 @@ function OdaInner({ code }) {
           <span style={{ fontSize: 12.5 }}>{mic ? 'Mikrofon Açık' : 'Mikrofon'}</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => sendHeart('peony')}
-          style={{
-            ...ghostBtn,
-            minHeight: 42,
-            padding: '0 12px',
-            background: 'rgba(247,168,184,0.22)',
-            color: '#FFD6E2',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 5,
-          }}
-        >
-          <Sakayik size={18} glow={false} /> Şakayık
-        </button>
+        {arkadasModu ? (
+          <button
+            type="button"
+            onClick={() => sendHeart('🍿')}
+            style={{
+              ...ghostBtn,
+              minHeight: 42,
+              padding: '0 12px',
+              background: `${activeTema.accent}24`,
+              color: activeTema.gold,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+            }}
+          >
+            <span>🍿</span> Mısır
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => sendHeart('peony')}
+            style={{
+              ...ghostBtn,
+              minHeight: 42,
+              padding: '0 12px',
+              background: 'rgba(247,168,184,0.22)',
+              color: '#FFD6E2',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 5,
+            }}
+          >
+            <Sakayik size={18} glow={false} /> Şakayık
+          </button>
+        )}
 
         <div style={{ display: 'flex', gap: 6, flex: '1 1 200px' }}>
           <input
@@ -1871,7 +2073,7 @@ function OdaInner({ code }) {
         </div>
       )}
 
-      {/* Şakayık Gönder & Kalp / Çağrı / Sekme Kısayolları */}
+      {/* Tepki / Çağrı / Sekme Kısayolları */}
       <div
         style={{
           display: 'flex',
@@ -1881,83 +2083,167 @@ function OdaInner({ code }) {
           flexWrap: 'wrap',
         }}
       >
-        <button
-          type="button"
-          onClick={() => sendHeart('peony')}
-          style={{
-            minHeight: 42,
-            padding: '0 14px',
-            borderRadius: 21,
-            border: '1px solid rgba(247,168,184,0.45)',
-            background: 'linear-gradient(135deg, rgba(247,168,184,0.24), rgba(201,74,114,0.18))',
-            color: '#FFD6E2',
-            fontWeight: 700,
-            fontSize: 13,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            cursor: 'pointer',
-            flex: '1 1 auto',
-            justifyContent: 'center',
-          }}
-        >
-          <Sakayik size={22} glow={false} />
-          <span>Şakayık Gönder</span>
-        </button>
+        {arkadasModu ? (
+          <>
+            <button
+              type="button"
+              onClick={() => sendHeart('🍿')}
+              style={{
+                minHeight: 42,
+                padding: '0 14px',
+                borderRadius: 21,
+                border: `1px solid ${activeTema.accent}66`,
+                background: `${activeTema.accent}24`,
+                color: activeTema.gold,
+                fontWeight: 700,
+                fontSize: 13,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                cursor: 'pointer',
+                flex: '1 1 auto',
+                justifyContent: 'center',
+              }}
+            >
+              <span>🍿</span>
+              <span>Mısır</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => sendHeart('❤️')}
-          aria-label="Kalp gönder"
-          style={{
-            ...ghostBtn,
-            minHeight: 42,
-            padding: '0 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 5,
-          }}
-        >
-          <Heart size={16} color="#F7A8B8" fill="#F7A8B8" />
-          <span style={{ fontSize: 12.5 }}>Kalp</span>
-        </button>
+            <button
+              type="button"
+              onClick={() => sendHeart('👏')}
+              aria-label="Alkış gönder"
+              style={{
+                ...ghostBtn,
+                minHeight: 42,
+                padding: '0 12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+              }}
+            >
+              <span>👏</span>
+              <span style={{ fontSize: 12.5 }}>Alkış</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={ringPartner}
-          title={`${onunAd}'e telefon bildirimi ve çağrı gönder`}
-          style={{
-            ...ghostBtn,
-            minHeight: 42,
-            padding: '0 12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 5,
-            color: activeTema.gold,
-            borderColor: activeTema.border,
-          }}
-        >
-          <BellRing size={15} />
-          <span style={{ fontSize: 12.5 }}>Çağır</span>
-        </button>
+            <button
+              type="button"
+              onClick={ringPartner}
+              title={`${onunAd} için bildirim ve çağrı gönder`}
+              style={{
+                ...ghostBtn,
+                minHeight: 42,
+                padding: '0 12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+                color: activeTema.gold,
+                borderColor: activeTema.border,
+              }}
+            >
+              <BellRing size={15} />
+              <span style={{ fontSize: 12.5 }}>Çağır</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => sendHeart(EMOJI[1 + Math.floor(Math.random() * (EMOJI.length - 1))])}
-          aria-label="Işık gönder"
-          style={{
-            ...ghostBtn,
-            minHeight: 42,
-            width: 42,
-            padding: 0,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 17,
-          }}
-        >
-          🌙
-        </button>
+            <button
+              type="button"
+              onClick={() => sendHeart(['😂', '🔥', '😮', '🎬'][Math.floor(Math.random() * 4)])}
+              aria-label="Sinema tepkisi gönder"
+              style={{
+                ...ghostBtn,
+                minHeight: 42,
+                width: 42,
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 17,
+              }}
+            >
+              🔥
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => sendHeart('peony')}
+              style={{
+                minHeight: 42,
+                padding: '0 14px',
+                borderRadius: 21,
+                border: '1px solid rgba(247,168,184,0.45)',
+                background: 'linear-gradient(135deg, rgba(247,168,184,0.24), rgba(201,74,114,0.18))',
+                color: '#FFD6E2',
+                fontWeight: 700,
+                fontSize: 13,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                cursor: 'pointer',
+                flex: '1 1 auto',
+                justifyContent: 'center',
+              }}
+            >
+              <Sakayik size={22} glow={false} />
+              <span>Şakayık Gönder</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => sendHeart('❤️')}
+              aria-label="Kalp gönder"
+              style={{
+                ...ghostBtn,
+                minHeight: 42,
+                padding: '0 12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+              }}
+            >
+              <Heart size={16} color="#F7A8B8" fill="#F7A8B8" />
+              <span style={{ fontSize: 12.5 }}>Kalp</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={ringPartner}
+              title={`${onunAd}'e telefon bildirimi ve çağrı gönder`}
+              style={{
+                ...ghostBtn,
+                minHeight: 42,
+                padding: '0 12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+                color: activeTema.gold,
+                borderColor: activeTema.border,
+              }}
+            >
+              <BellRing size={15} />
+              <span style={{ fontSize: 12.5 }}>Çağır</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => sendHeart(EMOJI[1 + Math.floor(Math.random() * (EMOJI.length - 1))])}
+              aria-label="Işık gönder"
+              style={{
+                ...ghostBtn,
+                minHeight: 42,
+                width: 42,
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 17,
+              }}
+            >
+              🌙
+            </button>
+          </>
+        )}
 
         {!wide && (
           <>
@@ -1992,8 +2278,8 @@ function OdaInner({ code }) {
                 color: panel === 'siir' ? activeTema.gold : activeTema.text,
               }}
             >
-              <Feather size={15} />
-              <span style={{ fontSize: 12.5 }}>Şiir</span>
+              {arkadasModu ? <Film size={15} /> : <Feather size={15} />}
+              <span style={{ fontSize: 12.5 }}>{arkadasModu ? 'Filmler' : 'Şiir'}</span>
             </button>
           </>
         )}
@@ -2053,7 +2339,8 @@ function OdaInner({ code }) {
               gap: 5,
             }}
           >
-            <Sakayik size={15} glow={false} /> {onunAd || 'Melike'} {peerLevel > 0.06 ? '🎤' : ''}
+            {arkadasModu ? <span>🎬</span> : <Sakayik size={15} glow={false} />}{' '}
+            {onunAd || (arkadasModu ? 'Arkadaşın' : 'Melike')} {peerLevel > 0.06 ? '🎤' : ''}
           </span>
           {/* Sadece O Kullanıcıyı Tam Ekran İzle Düğmesi */}
           <button
@@ -2347,7 +2634,7 @@ function OdaInner({ code }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <Film size={16} color={activeTema.gold} />
           <strong style={{ fontSize: 13.5, color: activeTema.gold }}>
-            🎬 {onunAd} ile İzleyeceğimiz Filmler
+            {arkadasModu ? '🎬 Gecenin Film Listesi' : `🎬 ${onunAd} ile İzleyeceğimiz Filmler`}
           </strong>
         </div>
         {((room && room.filmler) || []).length === 0 && (
@@ -2399,65 +2686,79 @@ function OdaInner({ code }) {
         </div>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '10px 12px',
-          borderRadius: 16,
-          background: 'rgba(247,168,184,0.12)',
-          border: '1px solid rgba(247,168,184,0.25)',
-        }}
-      >
-        <Sakayik size={28} glow={false} />
-        <span style={{ fontSize: 13, color: '#FFD6E2', lineHeight: 1.4 }}>
-          Şakayık Köşesi · İkiniz için seçilen dizeler ve notlar
-        </span>
-      </div>
-      {((room && room.siirler) || []).length === 0 && (
-        <p style={{ margin: 0, color: '#8F8AAE', fontSize: 13.5 }}>Henüz şiir eklenmedi.</p>
-      )}
-      {((room && room.siirler) || []).map((p, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.06 }}
-          style={{ padding: 14, borderRadius: 18, background: '#FBF8F0', color: '#2A2440' }}
-        >
-          {p.baslik && <p style={{ ...serif, margin: '0 0 6px', fontSize: 19 }}>{p.baslik}</p>}
-          <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.65, fontSize: 15 }}>{p.metin}</p>
-        </motion.div>
-      ))}
-      {role === 'host' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <input
-            value={newPoem.baslik}
-            onChange={(e) => setNewPoem({ ...newPoem, baslik: e.target.value.slice(0, 60) })}
-            placeholder="Yeni şiirin başlığı"
-            style={{ ...field, minHeight: 42 }}
-          />
-          <textarea
-            value={newPoem.metin}
-            onChange={(e) => setNewPoem({ ...newPoem, metin: e.target.value.slice(0, 3000) })}
-            rows={3}
-            placeholder="Şiir veya bir not…"
-            style={{ ...field, resize: 'vertical', lineHeight: 1.5 }}
-          />
-          <button type="button" onClick={addPoem} style={ghostBtn}>
-            + Ekle ve ona gönder
-          </button>
-        </div>
+      {!arkadasModu && (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '10px 12px',
+              borderRadius: 16,
+              background: 'rgba(247,168,184,0.12)',
+              border: '1px solid rgba(247,168,184,0.25)',
+            }}
+          >
+            <Sakayik size={28} glow={false} />
+            <span style={{ fontSize: 13, color: '#FFD6E2', lineHeight: 1.4 }}>
+              Şakayık Köşesi · İkiniz için seçilen dizeler ve notlar
+            </span>
+          </div>
+          {((room && room.siirler) || []).length === 0 && (
+            <p style={{ margin: 0, color: '#8F8AAE', fontSize: 13.5 }}>Henüz şiir eklenmedi.</p>
+          )}
+          {((room && room.siirler) || []).map((p, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.06 }}
+              style={{ padding: 14, borderRadius: 18, background: '#FBF8F0', color: '#2A2440' }}
+            >
+              {p.baslik && <p style={{ ...serif, margin: '0 0 6px', fontSize: 19 }}>{p.baslik}</p>}
+              <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.65, fontSize: 15 }}>{p.metin}</p>
+            </motion.div>
+          ))}
+          {role === 'host' && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <input
+                value={newPoem.baslik}
+                onChange={(e) => setNewPoem({ ...newPoem, baslik: e.target.value.slice(0, 60) })}
+                placeholder="Yeni şiirin başlığı"
+                style={{ ...field, minHeight: 42 }}
+              />
+              <textarea
+                value={newPoem.metin}
+                onChange={(e) => setNewPoem({ ...newPoem, metin: e.target.value.slice(0, 3000) })}
+                rows={3}
+                placeholder="Şiir veya bir not…"
+                style={{ ...field, resize: 'vertical', lineHeight: 1.5 }}
+              />
+              <button type="button" onClick={addPoem} style={ghostBtn}>
+                + Ekle ve ona gönder
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
+
+  const themeGroups = arkadasModu
+    ? [
+        { baslik: '🎬 Arkadaş & Sinema Temaları', liste: ARKADAS_TEMALARI },
+        { baslik: '🌸 Diğer Oda Temaları', liste: OZEL_TEMALARI },
+      ]
+    : [
+        { baslik: '🌸 Özel Oda Temaları', liste: OZEL_TEMALARI },
+        { baslik: '🎬 Arkadaş & Sinema Temaları', liste: ARKADAS_TEMALARI },
+      ];
 
   return (
     <div style={scrollShell}>
       <style>{'.oda-yt iframe{width:100%;height:100%;border:0;display:block}'}</style>
       <OdaBeautyDefs />
-      <Backdrop dim={isPlayingMedia || cinemaLightsOff} tema={activeTema} />
+      <Backdrop dim={isPlayingMedia || cinemaLightsOff} tema={activeTema} arkadas={arkadasModu} />
       {cinemaLightsOff && (
         <div
           aria-hidden
@@ -2494,7 +2795,7 @@ function OdaInner({ code }) {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          {/* ÜST BAŞLIK + TEMA PAKETLERİ + PWA BİLDİRİM DÜĞMESİ */}
+          {/* ÜST BAŞLIK + ARKADAŞ MODU GEÇİŞİ + TEMA PAKETLERİ + PWA BİLDİRİM DÜĞMESİ */}
           <div
             style={{
               display: 'flex',
@@ -2505,26 +2806,68 @@ function OdaInner({ code }) {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 200px' }}>
-              <Sakayik size={compact ? 32 : 36} glow />
-              <p style={{ ...serif, margin: 0, fontSize: compact ? 22 : 25, color: activeTema.gold, whiteSpace: 'nowrap' }}>
-                {initial(benimAd)}
-                <span style={{ color: activeTema.accent, margin: '0 5px', fontSize: compact ? 17 : 20 }}>♥</span>
-                {initial(onunAd)}
-              </p>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <p
+              {arkadasModu ? (
+                <div
                   style={{
-                    ...serif,
-                    margin: 0,
-                    fontSize: compact ? 17 : 20,
-                    color: activeTema.gold,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
+                    width: compact ? 36 : 42,
+                    height: compact ? 36 : 42,
+                    borderRadius: 14,
+                    background: `${activeTema.accent}22`,
+                    border: `1.5px solid ${activeTema.accent}66`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: compact ? 19 : 22,
+                    flexShrink: 0,
                   }}
                 >
-                  {(room && room.ad) || 'Düş Bahçesi'}
-                </p>
+                  🎬
+                </div>
+              ) : (
+                <>
+                  <Sakayik size={compact ? 32 : 36} glow />
+                  <p style={{ ...serif, margin: 0, fontSize: compact ? 22 : 25, color: activeTema.gold, whiteSpace: 'nowrap' }}>
+                    {initial(benimAd)}
+                    <span style={{ color: activeTema.accent, margin: '0 5px', fontSize: compact ? 17 : 20 }}>♥</span>
+                    {initial(onunAd)}
+                  </p>
+                </>
+              )}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                  <p
+                    style={{
+                      ...serif,
+                      margin: 0,
+                      fontSize: compact ? 17 : 20,
+                      color: activeTema.gold,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {arkadasModu
+                      ? (room && room.tur === 'arkadas' && room.ad) || 'Film & Sinema Salonu'
+                      : (room && room.ad) || 'Düş Bahçesi'}
+                  </p>
+                  {arkadasModu && (
+                    <span
+                      style={{
+                        fontSize: 10.5,
+                        fontWeight: 800,
+                        padding: '2px 7px',
+                        borderRadius: 99,
+                        background: `${activeTema.accent}28`,
+                        border: `1px solid ${activeTema.accent}66`,
+                        color: activeTema.accent,
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                      }}
+                    >
+                      Arkadaş Modu
+                    </span>
+                  )}
+                </div>
                 <p
                   style={{
                     margin: 0,
@@ -2555,13 +2898,41 @@ function OdaInner({ code }) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
+              {/* 🎬 ARKADAŞ & SİNEMA MODU TEK TUŞ GEÇİŞ DÜĞMESİ (Ev Sahibi) */}
+              {role === 'host' && (
+                <button
+                  type="button"
+                  onClick={toggleArkadasModu}
+                  title={
+                    arkadasModu
+                      ? 'Özel Oda (İkimiz) moduna geri dön'
+                      : 'Arkadaşlarınla film izlemek için Arkadaş & Sinema Modunu aç (özel öğeler gizlenir)'
+                  }
+                  style={{
+                    ...ghostBtn,
+                    minHeight: 38,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '0 12px',
+                    fontSize: 12.5,
+                    borderColor: arkadasModu ? activeTema.accent : 'rgba(56,189,248,0.45)',
+                    background: arkadasModu ? `${activeTema.accent}28` : 'rgba(56,189,248,0.14)',
+                    color: arkadasModu ? activeTema.gold : '#BAE6FD',
+                  }}
+                >
+                  <Users size={14} />
+                  <span>{arkadasModu ? '🌸 Özel Mod' : '🎬 Arkadaş Modu'}</span>
+                </button>
+              )}
+
               {/* PWA / Telefon Bildirimi Aç Düğmesi */}
               <button
                 type="button"
                 onClick={notifPerm === 'granted' ? ringPartner : enablePwaNotifications}
                 title={
                   notifPerm === 'granted'
-                    ? `${onunAd}'e bildirim gönder`
+                    ? `${onunAd} için bildirim gönder`
                     : 'Diğer kullanıcı odaya girdiğinde telefonuna PWA bildirimi gelmesi için izin ver'
                 }
                 style={{
@@ -2636,21 +3007,23 @@ function OdaInner({ code }) {
             </div>
           </div>
 
-          {/* 🎨 TEMA PAKETLERİ SEÇİCİ ŞERİDİ (İslami uygulamadaki gibi zengin tema paketleri) */}
+          {/* 🎨 TEMA PAKETLERİ SEÇİCİ ŞERİDİ (Arkadaş & Sinema + Özel Oda Temaları) */}
           {showThemePicker && (
             <div
               style={{
                 ...themedGlass,
-                padding: '10px 12px',
+                padding: '12px 14px',
                 borderRadius: 20,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 8,
+                gap: 10,
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 12.5, fontWeight: 700, color: activeTema.gold }}>
-                  🎨 Oda Tema Paketleri (İkinizde de anında değişir)
+                  {arkadasModu
+                    ? '🎨 Sinema & Arkadaş Tema Paketleri (Herkeste anında değişir)'
+                    : '🎨 Oda Tema Paketleri (İkinizde de anında değişir)'}
                 </span>
                 <button
                   type="button"
@@ -2660,48 +3033,68 @@ function OdaInner({ code }) {
                   <X size={15} />
                 </button>
               </div>
-              <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
-                {ODA_TEMALARI.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => changeTema(t.id, true)}
-                    style={{
-                      flexShrink: 0,
-                      padding: '8px 13px',
-                      borderRadius: 16,
-                      border: temaId === t.id ? `2px solid ${t.gold}` : '1px solid rgba(255,255,255,0.14)',
-                      background: t.sky,
-                      color: t.text,
-                      fontSize: 12.5,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      boxShadow: temaId === t.id ? `0 0 16px ${t.accent}55` : 'none',
-                    }}
-                  >
-                    <span>{t.emoji}</span>
-                    <span>{t.ad}</span>
-                  </button>
-                ))}
-              </div>
+              {themeGroups.map((g) => (
+                <div key={g.baslik} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 700, color: activeTema.muted }}>{g.baslik}</span>
+                  <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+                    {g.liste.map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => changeTema(t.id, true)}
+                        style={{
+                          flexShrink: 0,
+                          padding: '8px 13px',
+                          borderRadius: 16,
+                          border: temaId === t.id ? `2px solid ${t.gold}` : '1px solid rgba(255,255,255,0.14)',
+                          background: t.sky,
+                          color: t.text,
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 6,
+                          boxShadow: temaId === t.id ? `0 0 16px ${t.accent}55` : 'none',
+                        }}
+                      >
+                        <span>{t.emoji}</span>
+                        <span>{t.ad}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
-          {/* İKİ FENER + ORTADA AÇAN ŞAKAYIK + CANLI MİKROFON GÖSTERGESİ */}
-          <Lanterns
-            benim={benimAd}
-            onun={onunAd || 'Melike'}
-            onunVar={bagli}
-            bagli={bagli}
-            durum={bagli ? 'aynı gecedesiniz 🌸' : 'bekleniyor…'}
-            myMic={mic}
-            peerMic={peerMic}
-            myLevel={myLevel}
-            peerLevel={peerLevel}
-          />
+          {/* KATILIMCI & MİKROFON ŞERİDİ (Arkadaş Modu: Sinema Salonu Çubuğu · Özel Mod: Fenerler & Şakayık) */}
+          {arkadasModu ? (
+            <ArkadasBaslik
+              benim={benimAd}
+              onun={onunAd || 'Arkadaşın'}
+              onunVar={bagli}
+              bagli={bagli}
+              durum={bagli ? 'Sinema Salonu Canlı 🍿' : 'Katılımcı bekleniyor…'}
+              myMic={mic}
+              peerMic={peerMic}
+              myLevel={myLevel}
+              peerLevel={peerLevel}
+              tema={activeTema}
+            />
+          ) : (
+            <Lanterns
+              benim={benimAd}
+              onun={onunAd || 'Melike'}
+              onunVar={bagli}
+              bagli={bagli}
+              durum={bagli ? 'aynı gecedesiniz 🌸' : 'bekleniyor…'}
+              myMic={mic}
+              peerMic={peerMic}
+              myLevel={myLevel}
+              peerLevel={peerLevel}
+            />
+          )}
 
           {room && room.cumle && (
             <p
@@ -2846,7 +3239,7 @@ function OdaInner({ code }) {
                     padding: 16,
                   }}
                 >
-                  <Sakayik size={44} glow pulse />
+                  {arkadasModu ? <span style={{ fontSize: 42 }}>🎬</span> : <Sakayik size={44} glow pulse />}
                   <p style={{ margin: 0, color: activeTema.muted, maxWidth: 400, fontSize: compact ? 13 : 14.5, lineHeight: 1.5 }}>
                     {mode === 'ekran'
                       ? sharing
@@ -2989,7 +3382,7 @@ function OdaInner({ code }) {
                   gap: 12,
                 }}
               >
-                <Sakayik size={48} glow pulse />
+                {arkadasModu ? <span style={{ fontSize: 44 }}>🎬</span> : <Sakayik size={48} glow pulse />}
                 <p style={{ margin: 0, color: activeTema.muted, maxWidth: 420, fontSize: 14, lineHeight: 1.55 }}>
                   4K Ultra HD / Full HD kamera ve doğal yüz güzelleştirme modeliyle görüntülü konuşmak için dokun. Kamera açıldığında tek tuşla sadece {onunAd}&apos;i tam ekran izleyebilirsin.
                 </p>
@@ -3194,7 +3587,7 @@ function OdaInner({ code }) {
               <div style={{ display: 'flex', gap: 6, padding: 4, borderRadius: 20, background: 'rgba(255,255,255,0.05)' }}>
                 {[
                   ['sohbet', `Sohbet ${chat.length ? `(${chat.length})` : ''}`],
-                  ['siir', 'Film Listemiz & Şiir'],
+                  ['siir', arkadasModu ? '🎬 Film Listesi' : 'Film Listemiz & Şiir'],
                 ].map(([k, l]) => (
                   <button
                     key={k}
@@ -3238,7 +3631,7 @@ function OdaInner({ code }) {
               <div style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 20, background: 'rgba(255,255,255,0.05)' }}>
                 {[
                   ['sohbet', 'Sohbet'],
-                  ['siir', 'Film Listemiz & Şiir'],
+                  ['siir', arkadasModu ? '🎬 Film Listesi' : 'Film Listemiz & Şiir'],
                 ].map(([k, l]) => (
                   <button
                     key={k}
@@ -3293,6 +3686,7 @@ function OdaInner({ code }) {
           </motion.p>
         )}
       </AnimatePresence>
+      {!arkadasModu && <GizliKapi />}
     </div>
   );
 }

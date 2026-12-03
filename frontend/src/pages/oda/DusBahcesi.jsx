@@ -96,7 +96,7 @@ export function Sakayik({ size = 44, glow = true, pulse = false }) {
   );
 }
 
-// 🎨 ODA TEMA PAKETLERİ — İslami uygulamadaki gibi zengin, tek dokunuşla değişen 7 özel tema paketi.
+// 🎨 ODA TEMA PAKETLERİ — Özel Oda (7 tema) + Arkadaş & Sinema Modu (4 tema).
 export const ODA_TEMALARI = [
   {
     id: 'sakayik',
@@ -196,7 +196,71 @@ export const ODA_TEMALARI = [
     btnGrad: 'linear-gradient(135deg, #E9D5FF, #A855F7)',
     btnText: '#1E0836',
   },
+  // 🎬 ARKADAŞ & SİNEMA MODU TEMALARI
+  {
+    id: 'imax',
+    ad: 'IMAX Gece',
+    emoji: '🎬',
+    arkadas: true,
+    sky: 'radial-gradient(ellipse at 50% 0%, #172554 0%, #0B1120 48%, #030712 100%)',
+    glassBg: 'rgba(12, 18, 34, 0.82)',
+    border: 'rgba(56, 189, 248, 0.28)',
+    accent: '#38BDF8',
+    gold: '#FBBF24',
+    text: '#F1F5F9',
+    muted: '#94A3B8',
+    btnGrad: 'linear-gradient(135deg, #38BDF8, #2563EB)',
+    btnText: '#041224',
+  },
+  {
+    id: 'neon',
+    ad: 'Neon Lounge',
+    emoji: '🌌',
+    arkadas: true,
+    sky: 'radial-gradient(ellipse at 65% 8%, #1E1B4B 0%, #0F1029 48%, #050510 100%)',
+    glassBg: 'rgba(14, 16, 40, 0.8)',
+    border: 'rgba(34, 211, 238, 0.3)',
+    accent: '#22D3EE',
+    gold: '#A78BFA',
+    text: '#ECFEFF',
+    muted: '#93C5FD',
+    btnGrad: 'linear-gradient(135deg, #22D3EE, #6366F1)',
+    btnText: '#05091E',
+  },
+  {
+    id: 'retro',
+    ad: 'Retro Sinema',
+    emoji: '🍿',
+    arkadas: true,
+    sky: 'radial-gradient(ellipse at 50% 6%, #450A18 0%, #1C060C 48%, #070204 100%)',
+    glassBg: 'rgba(28, 9, 14, 0.84)',
+    border: 'rgba(245, 158, 11, 0.32)',
+    accent: '#F59E0B',
+    gold: '#FDE68A',
+    text: '#FEF3C7',
+    muted: '#FDBA74',
+    btnGrad: 'linear-gradient(135deg, #FBBF24, #EA580C)',
+    btnText: '#1F0C02',
+  },
+  {
+    id: 'oyun',
+    ad: 'Yayın & Oyun',
+    emoji: '🎮',
+    arkadas: true,
+    sky: 'radial-gradient(ellipse at 50% 5%, #064E3B 0%, #071A16 48%, #030908 100%)',
+    glassBg: 'rgba(8, 24, 20, 0.82)',
+    border: 'rgba(52, 211, 153, 0.3)',
+    accent: '#34D399',
+    gold: '#BEF264',
+    text: '#ECFDF5',
+    muted: '#6EE7B7',
+    btnGrad: 'linear-gradient(135deg, #34D399, #059669)',
+    btnText: '#021A12',
+  },
 ];
+
+export const ARKADAS_TEMALARI = ODA_TEMALARI.filter((t) => t.arkadas);
+export const OZEL_TEMALARI = ODA_TEMALARI.filter((t) => !t.arkadas);
 
 // ✨ DOĞAL YÜZ GÜZELLEŞTİRME VE NETLİK MODELLERİ
 // Yüzü yapaylaştırmadan cilt dokusunu pürüzsüzleştiren, gözleri ve yüz hatlarını daha canlı ve net gösteren filtreler.
@@ -259,9 +323,11 @@ export function OdaBeautyDefs() {
 }
 
 // 🌙 DÜŞ BAHÇESİ — gece bahçesi, ateş böcekleri, şakayık çiçekleri ve iki fener.
+// Arkadaş / Sinema Modunda (arkadas=true) şakayıklar ve romantik öğeler gizlenir; yerine modern sinema salonu ambiyansı açılır.
 // Film / ekran paylaşımı / kamera sırasında (dim=true) arka plan animasyonları durdurulur ki sıfır kasma ile 60 FPS oynasın.
-export function Backdrop({ dim = false, tema = ODA_TEMALARI[0] }) {
+export function Backdrop({ dim = false, tema = ODA_TEMALARI[0], arkadas = false }) {
   const activeTema = tema || ODA_TEMALARI[0];
+  const isArkadas = arkadas || !!activeTema.arkadas;
   const flies = useMemo(
     () =>
       Array.from({ length: 18 }, (_, i) => ({
@@ -282,6 +348,68 @@ export function Backdrop({ dim = false, tema = ODA_TEMALARI[0] }) {
     [308, 264, 0.8, 1.1],
     [348, 252, 0.92, 1.9],
   ];
+
+  if (isArkadas) {
+    return (
+      <div
+        aria-hidden
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          overflow: 'hidden',
+          pointerEvents: 'none',
+          background: activeTema.sky,
+          transition: 'background .5s, opacity .5s',
+          opacity: dim ? 0.55 : 1,
+        }}
+      >
+        {/* Sinema projektörü üst ışık huzmesi */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '-18%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 'min(92vw, 900px)',
+            height: '58vh',
+            background: `radial-gradient(ellipse at 50% 20%, ${activeTema.accent}24 0%, ${activeTema.gold}10 42%, transparent 72%)`,
+            filter: 'blur(26px)',
+          }}
+        />
+        {/* İnce sinema ızgara dokusu ve yıldız noktaları */}
+        <svg
+          viewBox="0 0 400 300"
+          preserveAspectRatio="xMidYMid slice"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.45 }}
+        >
+          {Array.from({ length: 28 }, (_, i) => (
+            <circle
+              key={i}
+              cx={(i * 61 + 17) % 400}
+              cy={(i * 37 + 11) % 210}
+              r={0.45 + (i % 3) * 0.35}
+              fill={i % 3 === 0 ? activeTema.accent : '#E2E8F0'}
+              opacity={0.25 + (i % 4) * 0.14}
+            />
+          ))}
+          <line x1="0" y1="268" x2="400" y2="268" stroke={activeTema.accent} strokeOpacity="0.14" strokeWidth="0.6" />
+        </svg>
+        {/* Alt perde ambiyans yansıması */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '-10%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '85vw',
+            height: '26vh',
+            background: `radial-gradient(ellipse at 50% 80%, ${activeTema.accent}18 0%, transparent 70%)`,
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -551,6 +679,121 @@ export function Lanterns({ benim, onun, onunVar, bagli, durum, myMic = false, pe
         </AnimatePresence>
       </div>
       <Lantern lit={onunVar} name={onun} side="r" micOn={peerMic} level={peerLevel} />
+    </div>
+  );
+}
+
+/** 🎬 Arkadaş & Sinema Modu üst katılımcı + canlı ses çubuğu (fener/şakayık yerine). */
+export function ArkadasBaslik({
+  benim,
+  onun,
+  onunVar,
+  bagli,
+  durum,
+  myMic = false,
+  peerMic = false,
+  myLevel = 0,
+  peerLevel = 0,
+  tema = ODA_TEMALARI[7],
+}) {
+  const activeTema = tema || ODA_TEMALARI[7] || ODA_TEMALARI[0];
+  const initialChar = (s) => (s || '').trim().charAt(0).toLocaleUpperCase('tr') || '?';
+  const mySpeaking = myMic && myLevel > 0.06;
+  const peerSpeaking = peerMic && peerLevel > 0.06;
+
+  const badge = (label, active, micOn, speaking) => (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        minWidth: 0,
+        padding: '6px 10px',
+        borderRadius: 16,
+        background: active ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)',
+        border: speaking
+          ? `1.5px solid ${activeTema.accent}`
+          : active
+          ? `1px solid ${activeTema.border}`
+          : '1px solid rgba(255,255,255,0.08)',
+        boxShadow: speaking ? `0 0 16px ${activeTema.accent}55` : 'none',
+        transition: 'border-color .2s, box-shadow .2s',
+      }}
+    >
+      <div
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 12,
+          background: active ? activeTema.btnGrad : 'rgba(255,255,255,0.08)',
+          color: active ? activeTema.btnText : activeTema.muted,
+          fontWeight: 800,
+          fontSize: 14,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexShrink: 0,
+        }}
+      >
+        {initialChar(label)}
+      </div>
+      <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <span
+          style={{
+            fontSize: 13,
+            fontWeight: 700,
+            color: active ? activeTema.text : activeTema.muted,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+            maxWidth: 'clamp(64px, 18vw, 130px)',
+          }}
+        >
+          {label}
+        </span>
+        <span style={{ fontSize: 10.5, color: speaking ? activeTema.accent : micOn ? '#9FE3C8' : activeTema.muted }}>
+          {speaking ? '🎤 Konuşuyor' : micOn ? '🎤 Mikrofon açık' : active ? 'Salonda' : 'Bekleniyor'}
+        </span>
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        padding: '8px 10px',
+        borderRadius: 20,
+        background: activeTema.glassBg,
+        border: `1px solid ${activeTema.border}`,
+        backdropFilter: 'blur(12px)',
+        flexWrap: 'wrap',
+      }}
+    >
+      {badge(benim || 'Sen', true, myMic, mySpeaking)}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '4px 12px',
+          borderRadius: 99,
+          background: bagli ? `${activeTema.accent}22` : 'rgba(255,255,255,0.06)',
+          border: `1px solid ${bagli ? activeTema.accent : 'rgba(255,255,255,0.12)'}`,
+          color: bagli ? activeTema.gold : activeTema.muted,
+          fontSize: 11.5,
+          fontWeight: 700,
+          whiteSpace: 'nowrap',
+          margin: '0 auto',
+        }}
+      >
+        <span>{bagli ? '🍿' : '🎬'}</span>
+        <span>{durum}</span>
+      </div>
+      {badge(onun || 'Arkadaşın', onunVar, peerMic, peerSpeaking)}
     </div>
   );
 }
