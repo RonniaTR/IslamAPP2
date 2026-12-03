@@ -458,6 +458,8 @@ export function startSession(o) {
           if (ph.a2 && sd.track === ph.a2) senders.mic = sd;
         });
       }
+      // Paylaşım bağlantıdan önce başladıysa ya da bağlantı yenilendiyse ekranı + sesini yeniden tak
+      if (screen || fileStream) setContent(screen || fileStream, currentQuality).catch(() => {});
       sendMids();
       emitRemote();
       state('bagli');
@@ -655,7 +657,24 @@ export function startSession(o) {
       await senders.video.replaceTrack(v || ph.v);
       if (v) await tune(senders.video, q.bps, q.fps, 'maintain-framerate');
     }
-    if (senders.content) await senders.content.replaceTrack(a || ph.a1);
+    if (a) {
+      try { a.contentHint = 'music'; } catch { /* ignore */ }
+    }
+    if (senders.content) {
+      await senders.content.replaceTrack(a || ph.a1);
+      if (a) {
+        // film/müzik sesi: konuşma bit hızında kalmasın
+        try {
+          const p = senders.content.getParameters();
+          p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+          p.encodings[0].maxBitrate = 192000;
+          p.encodings[0].priority = 'high';
+          await senders.content.setParameters(p);
+        } catch {
+          /* desteklenmiyor */
+        }
+      }
+    }
   }
 
   return {
@@ -673,7 +692,9 @@ export function startSession(o) {
     async shareScreen(preset = 'ultra') {
       currentQuality = preset;
       const q = QUALITY_PRESETS[preset] || QUALITY_PRESETS.ultra;
-      screen = await navigator.mediaDevices.getDisplayMedia({
+      // Ses: Chrome/Edge'de "Sekme sesini paylaş" / "Sistem sesini paylaş" kutusu işaretliyse gelir.
+      // restrictOwnAudio: Oda sekmesinin kendi çaldığı sesi (karşının mikrofonu) geri göndermez → yankı olmaz.
+      const istek = {
         video: {
           width: { ideal: q.w, max: 2560 },
           height: { ideal: q.h, max: 1440 },
@@ -683,8 +704,23 @@ export function startSession(o) {
           echoCancellation: false,
           noiseSuppression: false,
           autoGainControl: false,
+          channelCount: 2,
+          sampleRate: 48000,
+          suppressLocalAudioPlayback: false,
+          restrictOwnAudio: true,
         },
-      });
+        systemAudio: 'include',
+        windowAudio: 'system',
+        surfaceSwitching: 'include',
+        selfBrowserSurface: 'exclude',
+      };
+      try {
+        screen = await navigator.mediaDevices.getDisplayMedia(istek);
+      } catch (e) {
+        if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) throw e;
+        // eski tarayıcı yeni seçenekleri tanımıyorsa sade iste
+        screen = await navigator.mediaDevices.getDisplayMedia({ video: istek.video, audio: true });
+      }
       await setContent(screen, preset);
       return screen;
     },

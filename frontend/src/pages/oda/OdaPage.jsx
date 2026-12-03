@@ -64,6 +64,7 @@ import {
 } from './DusBahcesi';
 import OdaKur, { field, goldBtn, ghostBtn, glass, serif } from './OdaKur';
 import YTStage from './YTStage';
+import GizliKapi from './GizliKapi';
 
 // 🎬 ODA — /oda (kur) · /oda/:kod (gir). Menülerde yoktur; yalnız bağlantıyla açılır.
 const initial = (s) => (s || '').trim().charAt(0).toLocaleUpperCase('tr') || '·';
@@ -111,7 +112,12 @@ function statusText(s, role, onun) {
 
 export default function OdaPage() {
   const { id } = useParams();
-  return <OdaInner key={id || 'kur'} code={id} />;
+  return (
+    <>
+      <OdaInner key={id || 'kur'} code={id} />
+      <GizliKapi />
+    </>
+  );
 }
 
 function OdaInner({ code }) {
@@ -222,9 +228,9 @@ function OdaInner({ code }) {
   const myBeauty = BEAUTY_MODES.find((b) => b.id === beautyId) || BEAUTY_MODES[0];
   const peerBeauty = BEAUTY_MODES.find((b) => b.id === peerBeautyId) || BEAUTY_MODES[0];
 
-  const say = (t) => {
+  const say = (t, ms = 3100) => {
     setToast(t);
-    setTimeout(() => setToast((x) => (x === t ? '' : x)), 3100);
+    setTimeout(() => setToast((x) => (x === t ? '' : x)), ms);
   };
   const heart = useCallback((e, mine) => {
     const k = ++hid.current;
@@ -505,6 +511,7 @@ function OdaInner({ code }) {
     if (!remote) return undefined;
     if (vStage.current && remote.stage) {
       vStage.current.srcObject = remote.stage;
+      vStage.current.muted = false;
       vStage.current.play().catch(() => setNeedTap(true));
     }
     if (aMic.current && remote.mic) {
@@ -635,10 +642,18 @@ function OdaInner({ code }) {
         send({ t: 'live', on: false });
         return;
       }
+      const mobil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const scr = await s.current.shareScreen(streamQuality);
       setSharing(true);
       setMode('ekran');
       send({ t: 'live', on: true, kind: 'ekran' });
+      if (scr.getAudioTracks().length) {
+        say('Ekran ve sesi karşıya gidiyor 🔊');
+      } else if (mobil) {
+        say('Telefonda ekran paylaşımı ses taşımıyor. Videoyu sesiyle göndermek için "Video" ile dosyayı aç.', 8000);
+      } else {
+        say('Görüntü gidiyor ama SES GİTMİYOR. Durdurup yeniden paylaş: "Sekme" ya da "Tüm ekran" seç ve alttaki "Sesi de paylaş" kutusunu işaretle. (Pencere seçince ses gitmez.)', 10000);
+      }
       scr.getVideoTracks()[0].addEventListener('ended', async () => {
         if (s.current) await s.current.stopScreen();
         setSharing(false);

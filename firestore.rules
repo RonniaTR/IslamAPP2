@@ -129,6 +129,47 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 💞 BİZİM ODA (ozel-oda/ — İslamiApp'ten ayrı, iki kişilik özel uygulama)
+    // Giriş anonimdir (Firebase Anonymous Auth). Oda iki yerden oluşur: uyeler.a (kuran) ve uyeler.b.
+    // Bir cihaz bir yere ancak doğru DAVET KODUYLA oturabilir (telefon değişince aynı yere yeniden oturulur, eski cihaz düşer).
+    // Kod belgesi hiçbir istemciye okunmaz; yalnız kural içinde karşılaştırılır.
+    function askOda() { return get(/databases/$(database)/documents/ask_odasi/biz).data; }
+    function askUye() { return signedIn() && askOda().uyeler.values().hasAny([request.auth.uid]); }
+    function askKod() { return get(/databases/$(database)/documents/ask_odasi_kod/biz).data.kod; }
+
+    match /ask_odasi_kod/{id} {
+      allow read, update, delete: if false;
+      allow create: if signedIn() && id == 'biz'
+        && !exists(/databases/$(database)/documents/ask_odasi/biz)
+        && request.resource.data.keys().hasOnly(['kod'])
+        && request.resource.data.kod is string && request.resource.data.kod.size() >= 6 && request.resource.data.kod.size() <= 40;
+    }
+
+    match /ask_odasi/{id} {
+      allow read: if signedIn() && resource.data.uyeler.values().hasAny([request.auth.uid]);
+      allow create: if signedIn() && id == 'biz'
+        && request.resource.data.uyeler == { 'a': request.auth.uid }
+        && existsAfter(/databases/$(database)/documents/ask_odasi_kod/biz);
+      allow update: if signedIn() && (
+        // üye: odanın ayarlarını değiştirir ama yerleri değiştiremez
+        (resource.data.uyeler.values().hasAny([request.auth.uid]) && request.resource.data.uyeler == resource.data.uyeler)
+        // kodu bilen cihaz: a ya da b yerine oturur
+        || (request.resource.data.katilKodu == askKod()
+            && request.resource.data.uyeler.keys().hasOnly(['a', 'b'])
+            && request.resource.data.uyeler.diff(resource.data.uyeler).affectedKeys().size() == 1
+            && request.resource.data.uyeler.values().hasAny([request.auth.uid])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uyeler', 'katilKodu', 'adlar']))
+      );
+      allow delete: if false;
+
+      match /olaylar/{olay} {
+        allow read: if askUye();
+        allow create: if askUye() && request.resource.data.kimden == request.auth.uid;
+        allow delete: if askUye() && resource.data.kimden == request.auth.uid;
+        allow update: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
