@@ -148,7 +148,8 @@ const ParentSettings = lazyR(() => import('./pages/parent/ParentSettings'));
 
 initOfflineSync(api);
 initDiagnostics();
-warmOffline();   // Türkçe meal + tefsir boşta cihaza iner; sonrası bağlantısız çalışır
+// Çevrimdışı meal/tefsir paketleri açılış animasyonu ve ilk boyamadan sonra boşta iner.
+if (typeof window !== 'undefined') setTimeout(() => warmOffline(), 7000);
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
@@ -162,11 +163,11 @@ function PageLoader() {
   return <Yukleniyor />;
 }
 
-// Açılış oynarken en çok kullanılan sayfalar arka planda indirilir; açılış bitince ekran hazır olur
-// (Suspense beklemesi ve beyaz ara kare olmaz). Tarayıcı boştayken çalışır, açılış animasyonunu yormaz.
+// Açılış animasyonu bittikten sonra en çok kullanılan sayfalar boşta kademeli indirilir.
 const ONCEDEN = [
   () => import('./pages/Dashboard'),
   () => import('./pages/DiscoverPage'),
+  () => import('./pages/SiyerPage'),
   () => import('./pages/PathPage'),
   () => import('./pages/GamesPage'),
   () => import('./pages/ProfilePage'),
@@ -175,10 +176,8 @@ let oncedenBasladi = false;
 function onceDenYukle() {
   if (oncedenBasladi) return;
   oncedenBasladi = true;
-  const bos = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  // Ana sayfa hemen; diğerleri sırayla, boşta
-  ONCEDEN[0]().catch(() => {});
-  ONCEDEN.slice(1).forEach((f, i) => bos(() => f().catch(() => {}), { timeout: 3000 + i * 800 }));
+  const bos = window.requestIdleCallback || ((f) => setTimeout(f, 350));
+  ONCEDEN.forEach((f, i) => setTimeout(() => bos(() => f().catch(() => {}), { timeout: 4000 }), 400 + i * 900));
 }
 
 function KidsModeSwitch() {
@@ -387,7 +386,9 @@ function AppFlow() {
     setShowSplash(false);
   }, []);
 
-  useEffect(() => { onceDenYukle(); }, []);
+  useEffect(() => {
+    if (!showSplash) onceDenYukle();
+  }, [showSplash]);
 
   // Initialize Native Plugins
   useEffect(() => {

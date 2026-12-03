@@ -28,7 +28,7 @@ if ('serviceWorker' in navigator) {
         refreshing = true;
         window.location.reload();
       });
-      navigator.serviceWorker.register('/sw.js?v=30', { updateViaCache: 'none' }).then((registration) => {
+      navigator.serviceWorker.register('/sw.js?v=31', { updateViaCache: 'none' }).then((registration) => {
         registration.update().catch(() => {});
       }).catch((registrationError) => {
         console.log('SW registration failed: ', registrationError);

@@ -1,15 +1,15 @@
 {
   "rotalar": {
     "rotaSayisi": 122,
-    "baglantiSayisi": 230,
+    "baglantiSayisi": 233,
     "kirik": []
   },
   "ceviri": {
-    "ttAnahtar": 1688,
+    "ttAnahtar": 1689,
     "enSozluk": 3013,
     "arSozluk": 2653,
-    "enEksikSayi": 11,
-    "arEksikSayi": 11,
+    "enEksikSayi": 12,
+    "arEksikSayi": 12,
     "enEksik": [
       {
         "k": "\\\" rozeti + 200 bonus XP!",
@@ -54,6 +54,10 @@
       {
         "k": "\\\"Kim bana bir salavat getirirse, Allah da ona on rahmet eder.\\\"",
         "f": "pages\\salavat\\OrtakSalavatPage.jsx"
+      },
+      {
+        "k": "Tefekkür",
+        "f": "pages\\siyer\\SesliBolum.jsx"
       }
     ],
     "duzMetinSayi": 41,

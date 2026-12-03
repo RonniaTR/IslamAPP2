@@ -24,7 +24,11 @@ export default function HusuPerdesi() {
   const [active, setActive] = useState(null);
   const [tick, setTick] = useState(0);
 
-  useEffect(() => { const id = setInterval(() => setTick((t) => t + 1), 30000); return () => clearInterval(id); }, []);
+  useEffect(() => {
+    if (!loadHusu().enabled) return undefined;
+    const id = setInterval(() => setTick((t) => t + 1), 30000);
+    return () => clearInterval(id);
+  }, [pathname]);
 
   useEffect(() => {
     const pref = loadHusu();
