@@ -102,8 +102,8 @@ function useViewport() {
   return vp;
 }
 
-function statusText(s, role, onun) {
-  if (s === 'bagli') return 'birliktesiniz';
+function statusText(s, role, onun, count = 0) {
+  if (s === 'bagli') return count >= 3 ? `${count} kişi bağlı` : 'birliktesiniz';
   if (s === 'bekliyor') return onun ? `${onun} bekleniyor` : 'davet bekleniyor';
   if (s === 'evsahibiyok') return `${onun || 'Ev sahibi'} henüz odada değil`;
   if (s === 'baglaniyor' || s === 'hazirlaniyor') return 'bağlanıyor…';
@@ -112,6 +112,75 @@ function statusText(s, role, onun) {
   if (s === 'hata:ag') return 'sunucuya bağlanılıyor, lütfen bekle…';
   if (s === 'hata:tarayici') return 'bu tarayıcı desteklemiyor';
   return 'bağlanıyor…';
+}
+
+function RemoteAudioPlayer({ stream, muted, volume, onBlocked }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.srcObject = stream || null;
+    el.muted = !!muted;
+    el.volume = typeof volume === 'number' ? volume : 1;
+    if (stream) {
+      el.play().catch(() => onBlocked && onBlocked());
+    }
+  }, [stream, muted, volume, onBlocked]);
+  return <audio ref={ref} autoPlay playsInline />;
+}
+
+function RemoteVideoTile({ stream, label, filter, activeTema, onClick }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.srcObject = stream || null;
+    if (stream) el.play().catch(() => {});
+  }, [stream]);
+  return (
+    <div
+      style={{
+        position: 'relative',
+        borderRadius: 20,
+        overflow: 'hidden',
+        aspectRatio: '16 / 9',
+        maxHeight: 210,
+        background: '#080614',
+        border: `1px solid ${activeTema.border}`,
+        boxShadow: '0 12px 28px -12px rgba(0,0,0,0.8)',
+      }}
+    >
+      <video
+        ref={ref}
+        autoPlay
+        playsInline
+        onClick={onClick}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          display: 'block',
+          cursor: onClick ? 'pointer' : 'default',
+          filter,
+        }}
+      />
+      <span
+        style={{
+          position: 'absolute',
+          left: 10,
+          bottom: 8,
+          padding: '3px 10px',
+          borderRadius: 99,
+          background: 'rgba(10,8,24,0.76)',
+          color: activeTema.gold,
+          fontSize: 12,
+          fontWeight: 700,
+        }}
+      >
+        🎬 {label}
+      </span>
+    </div>
+  );
 }
 
 export default function OdaPage() {
@@ -147,6 +216,7 @@ function OdaInner({ code }) {
   const [name, setName] = useState(role === 'host' ? local.benim : myName());
   const [room, setRoom] = useState(local);
   const [peerName, setPeerName] = useState(role === 'host' ? (local && local.onun) || '' : '');
+  const [participants, setParticipants] = useState([]);
   const [st, setSt] = useState('hazirlaniyor');
   const [remote, setRemote] = useState(null);
   const [remoteLive, setRemoteLive] = useState(null);
@@ -244,6 +314,10 @@ function OdaInner({ code }) {
   const hid = useRef(0);
   const applying = useRef(0);
   const streaming = useRef(false);
+  const sharingRef = useRef(false);
+  const fileRef = useRef(null);
+  sharingRef.current = sharing;
+  fileRef.current = file;
   const stopLocalWatch = useRef(null);
   const floatingTimer = useRef(null);
   const handler = useRef(() => {});
@@ -261,6 +335,7 @@ function OdaInner({ code }) {
     setTimeout(() => setHearts((h) => h.filter((x) => x.id !== k)), e === 'peony' ? 3500 : 2700);
   }, []);
   const send = (m) => s.current && s.current.send(m);
+  const sendTo = (pid, m) => s.current && (s.current.sendTo ? s.current.sendTo(pid, m) : s.current.send(m));
   const quiet = (ms = 700) => {
     applying.current = Date.now() + ms;
   };
@@ -377,26 +452,37 @@ function OdaInner({ code }) {
     say(`${oAd} için odaya davet bildirimi gönderildi 🔔`);
   };
 
-  // Gelen mesajlar
-  handler.current = (m) => {
+  // Gelen mesajlar (çoklu katılımcı destekli)
+  handler.current = (m, fromPeerId) => {
     const defaultPeer = arkadasModu ? 'Arkadaşın' : 'Melike';
     if (m.t === 'hello') {
       const incomingArkadas = role === 'guest' && m.room ? m.room.tur === 'arkadas' : arkadasModu;
-      const gelenAd = m.name || (role === 'host' ? room && room.onun : room && room.benim) || (incomingArkadas ? 'Arkadaşın' : 'Melike');
-      setPeerName(gelenAd);
+      const gelenAd =
+        m.name || (role === 'host' ? room && room.onun : room && room.benim) || (incomingArkadas ? 'Arkadaşın' : 'Melike');
+      if (!peerName || role === 'guest') setPeerName(gelenAd);
       if (role === 'guest' && m.room) {
         setRoom(m.room);
         if (m.room.tur) setArkadasModu(m.room.tur === 'arkadas');
         if (m.room.temaId) setTemaId(m.room.temaId);
       }
+      const reply = (payload) => (fromPeerId ? sendTo(fromPeerId, payload) : send(payload));
       if (role === 'host') {
-        send({ t: 'mode', mode, vid });
-        send({ t: 'arkadas', on: arkadasModu, temaId });
+        reply({ t: 'mode', mode, vid });
+        reply({ t: 'arkadas', on: arkadasModu, temaId });
+        reply({ t: 'cinemaLights', off: cinemaLightsOff });
+        // Aktif canlı ekran paylaşımı veya video yayını varsa 3. kişiye anında aktar (mevcut yayın kopmaz)
+        if (sharingRef.current) {
+          reply({ t: 'live', on: true, kind: 'ekran', by: (room && room.benim) || name });
+        } else if (streaming.current) {
+          reply({ t: 'live', on: true, kind: 'video', ad: fileRef.current && fileRef.current.ad, by: (room && room.benim) || name });
+        } else if (mode === 'video' && fileRef.current && fileRef.current.isDirectUrl) {
+          reply({ t: 'filmUrl', url: fileRef.current.url, ad: fileRef.current.ad });
+        }
       }
-      if (mic) send({ t: 'mic', on: true });
-      if (cam) send({ t: 'cam', on: true });
-      send({ t: 'beauty', beautyId });
-      send({ t: 'tema', temaId });
+      if (mic) reply({ t: 'mic', on: true });
+      if (cam) reply({ t: 'cam', on: true });
+      reply({ t: 'beauty', beautyId });
+      reply({ t: 'tema', temaId });
       if (msgSoundOn) playOdaSound('giris');
       say(`${incomingArkadas ? '🎬' : '🌸'} ${gelenAd} odaya girdi!`);
       sendOdaPwaNotification(
@@ -412,7 +498,7 @@ function OdaInner({ code }) {
       say(nextOn ? '🎬 Arkadaş & Sinema Moduna geçildi' : '🌸 Özel Oda Moduna geçildi');
     }
     if (m.t === 'cagri') {
-      const kim = m.from || peerName || defaultPeer;
+      const kim = m.from || m._from || peerName || defaultPeer;
       if (msgSoundOn) playOdaSound('cagri');
       showFloatingMessage(kim, arkadasModu ? 'Seni film odasına çağırıyor! 🔔🎬' : 'Seni odaya çağırıyor! 🔔🌸');
       sendOdaPwaNotification(
@@ -432,7 +518,7 @@ function OdaInner({ code }) {
     }
     if (m.t === 'mola') {
       if (msgSoundOn) playOdaSound('mesaj');
-      showFloatingMessage(m.from || peerName || defaultPeer, m.text || '🍿 Mısır & Çay molası verdi!');
+      showFloatingMessage(m.from || m._from || peerName || defaultPeer, m.text || '🍿 Mısır & Çay molası verdi!');
       say(m.text || '🍿 Mısır & Çay molası!');
     }
     if (m.t === 'room' && role === 'guest') {
@@ -440,8 +526,8 @@ function OdaInner({ code }) {
       if (m.room && m.room.tur) setArkadasModu(m.room.tur === 'arkadas');
     }
     if (m.t === 'chat') {
-      const sender = peerName || (role === 'host' ? room && room.onun : room && room.benim) || defaultPeer;
-      setChat((c) => [...c.slice(-100), { me: false, m: m.m, at: Date.now() + Math.random() }]);
+      const sender = m._from || peerName || (role === 'host' ? room && room.onun : room && room.benim) || defaultPeer;
+      setChat((c) => [...c.slice(-100), { me: false, sender, m: m.m, at: Date.now() + Math.random() }]);
       // Video/Film izlerken, kamerada konuşurken veya tam ekranda her zaman bildirim sesi + yüzen mesaj kartı
       if (msgSoundOn) playOdaSound('mesaj');
       showFloatingMessage(sender, m.m);
@@ -483,7 +569,7 @@ function OdaInner({ code }) {
       setModeState('video');
       say(`🎬 ${m.ad || 'Film'} birlikte açıldı!`);
     }
-    if (m.t === 'live') setRemoteLive(m.on ? { kind: m.kind, ad: m.ad } : null);
+    if (m.t === 'live') setRemoteLive(m.on ? { kind: m.kind, ad: m.ad, by: m.by || m._from || '' } : null);
     const v = vLocal.current;
     if (m.t === 'uzak' && v && streaming.current) {
       if (m.a === 'play') v.play().catch(() => {});
@@ -564,8 +650,9 @@ function OdaInner({ code }) {
       name,
       room: pub,
       onState: setSt,
-      onMessage: (m) => handler.current(m),
+      onMessage: (m, pid) => handler.current(m, pid),
       onRemote: setRemote,
+      onParticipants: setParticipants,
     });
     s.current = sess;
     return () => {
@@ -2292,7 +2379,10 @@ function OdaInner({ code }) {
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: cam && peerCamReady ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+        gridTemplateColumns:
+          (cam ? 1 : 0) + (remote && remote.cams ? remote.cams.length : peerCamReady ? 1 : 0) >= 2
+            ? 'repeat(auto-fit, minmax(220px, 1fr))'
+            : 'minmax(0, 1fr)',
         gap: 10,
       }}
     >
@@ -2460,6 +2550,19 @@ function OdaInner({ code }) {
           </div>
         </div>
       )}
+
+      {/* 3. ve sonraki katılımcıların canlı kameraları */}
+      {remote &&
+        remote.cams &&
+        remote.cams.slice(1).map((rc) => (
+          <RemoteVideoTile
+            key={rc.id}
+            stream={rc.stream}
+            label={rc.name || 'Katılımcı'}
+            filter={peerBeauty.filter}
+            activeTema={activeTema}
+          />
+        ))}
     </div>
   );
 
@@ -2580,6 +2683,19 @@ function OdaInner({ code }) {
               wordBreak: 'break-word',
             }}
           >
+            {!c.me && c.sender && (participants.length >= 3 || arkadasModu) && (
+              <span
+                style={{
+                  display: 'block',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  color: activeTema.gold,
+                  marginBottom: 2,
+                }}
+              >
+                {c.sender}
+              </span>
+            )}
             {c.m}
           </motion.p>
         ))}
@@ -2774,6 +2890,17 @@ function OdaInner({ code }) {
       )}
       <Hearts list={hearts} />
       <audio ref={aMic} autoPlay playsInline />
+      {remote &&
+        remote.mics &&
+        remote.mics.slice(1).map((rm) => (
+          <RemoteAudioPlayer
+            key={rm.id}
+            stream={rm.stream}
+            muted={speakerMuted}
+            volume={speakerVol}
+            onBlocked={() => setNeedTap(true)}
+          />
+        ))}
 
       {/* Yüzen Mesaj Balonu (Tam ekran kamerada, tam ekran filmde ve normal görünümde her zaman en üstte) */}
       {floatingMessageBanner}
@@ -2891,7 +3018,7 @@ function OdaInner({ code }) {
                     }}
                   />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    {statusText(st, role, onunAd)}
+                    {statusText(st, role, onunAd, participants.length)}
                   </span>
                 </p>
               </div>
@@ -3068,19 +3195,27 @@ function OdaInner({ code }) {
             </div>
           )}
 
-          {/* KATILIMCI & MİKROFON ŞERİDİ (Arkadaş Modu: Sinema Salonu Çubuğu · Özel Mod: Fenerler & Şakayık) */}
+          {/* KATILIMCI & MİKROFON ŞERİDİ (Arkadaş Modu: 2, 3, 4+ Kişi Sinema Salonu Çubuğu · Özel Mod: Fenerler + 3.+ Bağlantı) */}
           {arkadasModu ? (
             <ArkadasBaslik
               benim={benimAd}
               onun={onunAd || 'Arkadaşın'}
               onunVar={bagli}
               bagli={bagli}
-              durum={bagli ? 'Sinema Salonu Canlı 🍿' : 'Katılımcı bekleniyor…'}
+              durum={
+                bagli
+                  ? participants.length >= 3
+                    ? `Sinema Salonu · ${participants.length} Kişi Canlı 🍿`
+                    : 'Sinema Salonu Canlı 🍿'
+                  : 'Katılımcı bekleniyor…'
+              }
               myMic={mic}
               peerMic={peerMic}
               myLevel={myLevel}
               peerLevel={peerLevel}
               tema={activeTema}
+              participants={participants}
+              myRole={role}
             />
           ) : (
             <Lanterns
@@ -3088,11 +3223,12 @@ function OdaInner({ code }) {
               onun={onunAd || 'Melike'}
               onunVar={bagli}
               bagli={bagli}
-              durum={bagli ? 'aynı gecedesiniz 🌸' : 'bekleniyor…'}
+              durum={bagli ? (participants.length >= 3 ? `${participants.length} kişi bağlı 🌸` : 'aynı gecedesiniz 🌸') : 'bekleniyor…'}
               myMic={mic}
               peerMic={peerMic}
               myLevel={myLevel}
               peerLevel={peerLevel}
+              participants={participants}
             />
           )}
 
@@ -3316,8 +3452,8 @@ function OdaInner({ code }) {
                   }}
                 >
                   {remoteLive.kind === 'ekran'
-                    ? `${onunAd} ekranını paylaşıyor (60 FPS Sinema)`
-                    : `${onunAd} yayınlıyor${remoteLive.ad ? ` · ${remoteLive.ad}` : ''}`}
+                    ? `${remoteLive.by || onunAd} ekranını paylaşıyor (60 FPS Sinema)`
+                    : `${remoteLive.by || onunAd} yayınlıyor${remoteLive.ad ? ` · ${remoteLive.ad}` : ''}`}
                 </p>
               )}
 
@@ -3559,12 +3695,12 @@ function OdaInner({ code }) {
             <button
               type="button"
               onClick={toggleScreen}
-              disabled={!bagli}
+              disabled={!bagli && !sharing}
               style={{
                 ...goldBtn,
                 background: activeTema.btnGrad,
                 color: activeTema.btnText,
-                opacity: bagli ? 1 : 0.5,
+                opacity: bagli || sharing ? 1 : 0.5,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

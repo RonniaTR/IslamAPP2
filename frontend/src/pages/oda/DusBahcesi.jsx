@@ -607,83 +607,151 @@ function Lantern({ lit, name, side, micOn, level = 0 }) {
   );
 }
 
-/** Üst şerit: iki fener, aralarındaki ışık ipi ve ortada açan şakayık. */
-export function Lanterns({ benim, onun, onunVar, bagli, durum, myMic = false, peerMic = false, myLevel = 0, peerLevel = 0 }) {
+/** Üst şerit: iki fener, aralarındaki ışık ipi, ortada açan şakayık + 3. ve sonraki katılımcılar için canlı bağlantı bölümü. */
+export function Lanterns({
+  benim,
+  onun,
+  onunVar,
+  bagli,
+  durum,
+  myMic = false,
+  peerMic = false,
+  myLevel = 0,
+  peerLevel = 0,
+  participants = [],
+}) {
+  // 3. ve sonraki katılımcılar (ev sahibi + ilk misafir dışındakiler)
+  const extraGuests = participants.length >= 3 ? participants.slice(2) : [];
+
   return (
-    <div
-      style={{
-        position: 'relative',
-        display: 'flex',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
-        gap: 6,
-        width: '100%',
-      }}
-    >
-      <Lantern lit name={benim} side="l" micOn={myMic} level={myLevel} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
       <div
         style={{
-          flex: 1,
-          minWidth: 0,
           position: 'relative',
-          height: 68,
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 6,
+          width: '100%',
         }}
       >
-        <svg
-          width="100%"
-          height="38"
-          viewBox="0 0 200 40"
-          preserveAspectRatio="none"
-          aria-hidden
-          style={{ position: 'absolute', inset: 0, top: 6 }}
+        <Lantern lit name={benim} side="l" micOn={myMic} level={myLevel} />
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            position: 'relative',
+            height: 68,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
-          <path d="M0 18 Q100 44 200 18" fill="none" stroke="#3A3658" strokeWidth="1.5" strokeDasharray="3 5" />
-          <motion.path
-            d="M0 18 Q100 44 200 18"
-            fill="none"
-            stroke="#FFD27A"
-            strokeWidth="2.5"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: bagli ? 1 : 0, opacity: bagli ? 1 : 0 }}
-            transition={{ duration: 1.6, ease: 'easeInOut' }}
-            style={{ filter: 'drop-shadow(0 0 4px #FFD27A)' }}
-          />
-        </svg>
-        <div style={{ position: 'relative', zIndex: 2, marginTop: 4 }}>
-          <Sakayik size={bagli ? 30 : 24} glow={bagli} pulse={bagli} />
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.span
-            key={durum}
-            initial={{ opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            style={{
-              fontSize: 11,
-              color: bagli ? '#FFE9B8' : '#9C98B8',
-              letterSpacing: 0.6,
-              textAlign: 'center',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              maxWidth: '100%',
-              marginTop: 2,
-            }}
+          <svg
+            width="100%"
+            height="38"
+            viewBox="0 0 200 40"
+            preserveAspectRatio="none"
+            aria-hidden
+            style={{ position: 'absolute', inset: 0, top: 6 }}
           >
-            {durum}
-          </motion.span>
-        </AnimatePresence>
+            <path d="M0 18 Q100 44 200 18" fill="none" stroke="#3A3658" strokeWidth="1.5" strokeDasharray="3 5" />
+            <motion.path
+              d="M0 18 Q100 44 200 18"
+              fill="none"
+              stroke="#FFD27A"
+              strokeWidth="2.5"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: bagli ? 1 : 0, opacity: bagli ? 1 : 0 }}
+              transition={{ duration: 1.6, ease: 'easeInOut' }}
+              style={{ filter: 'drop-shadow(0 0 4px #FFD27A)' }}
+            />
+          </svg>
+          <div style={{ position: 'relative', zIndex: 2, marginTop: 4 }}>
+            <Sakayik size={bagli ? 30 : 24} glow={bagli} pulse={bagli} />
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={durum}
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              style={{
+                fontSize: 11,
+                color: bagli ? '#FFE9B8' : '#9C98B8',
+                letterSpacing: 0.6,
+                textAlign: 'center',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                maxWidth: '100%',
+                marginTop: 2,
+              }}
+            >
+              {durum}
+            </motion.span>
+          </AnimatePresence>
+        </div>
+        <Lantern lit={onunVar} name={onun} side="r" micOn={peerMic} level={peerLevel} />
       </div>
-      <Lantern lit={onunVar} name={onun} side="r" micOn={peerMic} level={peerLevel} />
+
+      {/* 3. ve sonraki katılımcılar için yukarıda canlı bağlantı şeridi */}
+      {extraGuests.length > 0 && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            flexWrap: 'wrap',
+            padding: '7px 10px',
+            borderRadius: 16,
+            background: 'rgba(20,16,48,0.62)',
+            border: '1px solid rgba(255,227,163,0.22)',
+          }}
+        >
+          <span style={{ fontSize: 11.5, fontWeight: 700, color: '#FFE9B8' }}>
+            ✨ Odada {participants.length} kişi bağlı:
+          </span>
+          {extraGuests.map((g, idx) => (
+            <div
+              key={g.id || idx}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '4px 10px',
+                borderRadius: 99,
+                background: 'rgba(127,209,176,0.14)',
+                border: '1px solid rgba(127,209,176,0.42)',
+                color: '#F6EFDD',
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
+              <span
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  background: '#7FD1B0',
+                  boxShadow: '0 0 8px #7FD1B0',
+                  display: 'inline-block',
+                }}
+              />
+              <span>{g.name || `Misafir ${idx + 2}`}</span>
+              {g.mic && <span style={{ fontSize: 11, color: '#9FE3C8' }}>🎤</span>}
+              {g.cam && <span style={{ fontSize: 11, color: '#FFE3A3' }}>📷</span>}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-/** 🎬 Arkadaş & Sinema Modu üst katılımcı + canlı ses çubuğu (fener/şakayık yerine). */
+/** 🎬 Arkadaş & Sinema Modu üst katılımcı + canlı bağlantı çubuğu (2, 3, 4+ kişi destekli). */
 export function ArkadasBaslik({
   benim,
   onun,
@@ -695,105 +763,219 @@ export function ArkadasBaslik({
   myLevel = 0,
   peerLevel = 0,
   tema = ODA_TEMALARI[7],
+  participants = [],
+  myRole = 'host',
 }) {
   const activeTema = tema || ODA_TEMALARI[7] || ODA_TEMALARI[0];
   const initialChar = (s) => (s || '').trim().charAt(0).toLocaleUpperCase('tr') || '?';
   const mySpeaking = myMic && myLevel > 0.06;
   const peerSpeaking = peerMic && peerLevel > 0.06;
 
-  const badge = (label, active, micOn, speaking) => (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        minWidth: 0,
-        padding: '6px 10px',
-        borderRadius: 16,
-        background: active ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)',
-        border: speaking
-          ? `1.5px solid ${activeTema.accent}`
-          : active
-          ? `1px solid ${activeTema.border}`
-          : '1px solid rgba(255,255,255,0.08)',
-        boxShadow: speaking ? `0 0 16px ${activeTema.accent}55` : 'none',
-        transition: 'border-color .2s, box-shadow .2s',
-      }}
-    >
-      <div
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 12,
-          background: active ? activeTema.btnGrad : 'rgba(255,255,255,0.08)',
-          color: active ? activeTema.btnText : activeTema.muted,
-          fontWeight: 800,
-          fontSize: 14,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
-      >
-        {initialChar(label)}
-      </div>
-      <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <span
-          style={{
-            fontSize: 13,
-            fontWeight: 700,
-            color: active ? activeTema.text : activeTema.muted,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-            maxWidth: 'clamp(64px, 18vw, 130px)',
-          }}
-        >
-          {label}
-        </span>
-        <span style={{ fontSize: 10.5, color: speaking ? activeTema.accent : micOn ? '#9FE3C8' : activeTema.muted }}>
-          {speaking ? '🎤 Konuşuyor' : micOn ? '🎤 Mikrofon açık' : active ? 'Salonda' : 'Bekleniyor'}
-        </span>
-      </div>
-    </div>
-  );
+  // Katılımcı listesini oluştur: 2, 3, 4+ herkes ayrı canlı bağlantı kartıyla görünür
+  const items =
+    participants && participants.length > 0
+      ? participants.map((p, idx) => {
+          const isMe =
+            (myRole === 'host' && p.role === 'host') ||
+            (myRole === 'guest' && p.role === 'guest' && p.name === benim && idx > 0);
+          return {
+            key: p.id || `${p.name}-${idx}`,
+            label: p.name || (p.role === 'host' ? 'Ev Sahibi' : `Katılımcı ${idx}`),
+            subRole: p.role === 'host' ? 'Ev Sahibi' : isMe ? 'Sen' : `${idx + 1}. Kişi`,
+            active: p.connected !== false,
+            micOn: isMe ? myMic : !!p.mic,
+            camOn: !!p.cam,
+            speaking: isMe ? mySpeaking : idx === 1 ? peerSpeaking : false,
+          };
+        })
+      : [
+          {
+            key: 'me',
+            label: benim || 'Sen',
+            subRole: myRole === 'host' ? 'Ev Sahibi' : 'Sen',
+            active: true,
+            micOn: myMic,
+            camOn: false,
+            speaking: mySpeaking,
+          },
+          {
+            key: 'peer',
+            label: onun || 'Arkadaşın',
+            subRole: '2. Kişi',
+            active: onunVar,
+            micOn: peerMic,
+            camOn: false,
+            speaking: peerSpeaking,
+          },
+        ];
+
+  const connectedCount = items.filter((x) => x.active).length;
 
   return (
     <div
       style={{
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
+        flexDirection: 'column',
         gap: 8,
-        padding: '8px 10px',
+        padding: '10px 12px',
         borderRadius: 20,
         background: activeTema.glassBg,
         border: `1px solid ${activeTema.border}`,
         backdropFilter: 'blur(12px)',
-        flexWrap: 'wrap',
       }}
     >
-      {badge(benim || 'Sen', true, myMic, mySpeaking)}
+      {/* Üst Bağlantı Durumu & Kişi Sayısı Satırı */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '4px 11px',
+            borderRadius: 99,
+            background: bagli ? `${activeTema.accent}22` : 'rgba(255,255,255,0.06)',
+            border: `1px solid ${bagli ? activeTema.accent : 'rgba(255,255,255,0.12)'}`,
+            color: bagli ? activeTema.gold : activeTema.muted,
+            fontSize: 11.5,
+            fontWeight: 700,
+          }}
+        >
+          <span>{bagli ? '🍿' : '🎬'}</span>
+          <span>{durum}</span>
+        </div>
+        <span style={{ fontSize: 11.5, fontWeight: 700, color: bagli ? '#9FE3C8' : activeTema.muted }}>
+          ● {connectedCount} {connectedCount === 1 ? 'kişi odada' : 'kişi bağlı'}
+        </span>
+      </div>
+
+      {/* Her Katılımcı İçin Ayrı Bağlantı Kartı (2., 3., 4.+ kişiler otomatik eklenir) */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          padding: '4px 12px',
-          borderRadius: 99,
-          background: bagli ? `${activeTema.accent}22` : 'rgba(255,255,255,0.06)',
-          border: `1px solid ${bagli ? activeTema.accent : 'rgba(255,255,255,0.12)'}`,
-          color: bagli ? activeTema.gold : activeTema.muted,
-          fontSize: 11.5,
-          fontWeight: 700,
-          whiteSpace: 'nowrap',
-          margin: '0 auto',
+          display: 'grid',
+          gridTemplateColumns: `repeat(auto-fit, minmax(${items.length >= 3 ? 132 : 150}px, 1fr))`,
+          gap: 8,
         }}
       >
-        <span>{bagli ? '🍿' : '🎬'}</span>
-        <span>{durum}</span>
+        {items.map((item) => (
+          <div
+            key={item.key}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              minWidth: 0,
+              padding: '7px 10px',
+              borderRadius: 15,
+              background: item.active ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.03)',
+              border: item.speaking
+                ? `1.5px solid ${activeTema.accent}`
+                : item.active
+                ? `1px solid ${activeTema.border}`
+                : '1px dashed rgba(255,255,255,0.14)',
+              boxShadow: item.speaking ? `0 0 16px ${activeTema.accent}55` : 'none',
+              transition: 'border-color .2s, box-shadow .2s',
+            }}
+          >
+            <div style={{ position: 'relative', flexShrink: 0 }}>
+              <div
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 11,
+                  background: item.active ? activeTema.btnGrad : 'rgba(255,255,255,0.08)',
+                  color: item.active ? activeTema.btnText : activeTema.muted,
+                  fontWeight: 800,
+                  fontSize: 13.5,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {initialChar(item.label)}
+              </div>
+              <span
+                style={{
+                  position: 'absolute',
+                  right: -2,
+                  bottom: -2,
+                  width: 9,
+                  height: 9,
+                  borderRadius: '50%',
+                  background: item.active ? '#7FD1B0' : '#64748B',
+                  border: '1.5px solid #0B1120',
+                }}
+              />
+            </div>
+            <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+                <span
+                  style={{
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                    color: item.active ? activeTema.text : activeTema.muted,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {item.label}
+                </span>
+                <span
+                  style={{
+                    fontSize: 9.5,
+                    fontWeight: 700,
+                    padding: '1px 5px',
+                    borderRadius: 99,
+                    background: 'rgba(255,255,255,0.08)',
+                    color: activeTema.muted,
+                    flexShrink: 0,
+                  }}
+                >
+                  {item.subRole}
+                </span>
+              </div>
+              <span
+                style={{
+                  fontSize: 10.5,
+                  color: item.speaking ? activeTema.accent : item.micOn ? '#9FE3C8' : activeTema.muted,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {item.speaking
+                  ? '🎤 Konuşuyor'
+                  : item.micOn
+                  ? '🎤 Mikrofon açık'
+                  : item.camOn
+                  ? '📷 Kamera açık'
+                  : item.active
+                  ? '● Bağlı'
+                  : 'Bağlantı bekleniyor'}
+              </span>
+            </div>
+          </div>
+        ))}
+        {/* Yalnızca 1 kişi odadaysa davet slotu göster */}
+        {items.length === 1 && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 6,
+              padding: '7px 10px',
+              borderRadius: 15,
+              background: 'rgba(255,255,255,0.02)',
+              border: '1px dashed rgba(255,255,255,0.16)',
+              color: activeTema.muted,
+              fontSize: 11.5,
+            }}
+          >
+            <span>⏳ Arkadaşlar bekleniyor…</span>
+          </div>
+        )}
       </div>
-      {badge(onun || 'Arkadaşın', onunVar, peerMic, peerSpeaking)}
     </div>
   );
 }

@@ -326,202 +326,641 @@ export function watchVoiceLevel(stream, onLevel) {
   };
 }
 
+const RELAY_TYPES = new Set(['chat', 'kalp', 'mola', 'yt', 'filmUrl', 'cagri', 'cinemaLights', 'mode']);
+
 export function startSession(o) {
   let peer = null;
-  let conn = null;
-  let call = null;
-  let micCall = null;
-  let camCall = null;
-  let remotePeerId = o.role === 'guest' ? hostId(o.code) : null;
   let closed = false;
   let retry = null;
-  let senders = {};
-  let mids = null;
-  let remoteStream = null;
-  let dedicatedMicStream = null;
-  let dedicatedCamStream = null;
+  let connecting = false;
+  const peers = new Map(); // peerId -> per-peer connection/media state (host: N guests, guest: 1 host)
   const ph = placeholders();
+
+  let screen = null;
+  let micStream = null;
+  let camStream = null;
+  let fileStream = null;
+  let liveSourcePeerId = null; // Bir misafir sahne yayını yapıyorsa onun peerId'si
+  let lastState = '';
+
+  const QUALITY_PRESETS = {
+    ultra: { bps: 8000000, fps: 60, w: 1920, h: 1080 },
+    hd: { bps: 4500000, fps: 30, w: 1920, h: 1080 },
+    akici: { bps: 2500000, fps: 30, w: 1280, h: 720 },
+  };
+  let currentQuality = 'ultra';
+
+  // Çoklu katılımcıda (3+ kişi) her misafire kendi sesi hariç diğer herkesin sesini iletmek için Web Audio karıştırıcı
+  let mixAc = null;
+  const ensureMixAc = () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!mixAc || mixAc.state === 'closed') mixAc = new AC();
+      if (mixAc.state === 'suspended') mixAc.resume().catch(() => {});
+      return mixAc;
+    } catch {
+      return null;
+    }
+  };
+
   const state = (s) => {
-    if (!closed) o.onState(s);
+    if (!closed && s !== lastState) {
+      lastState = s;
+      o.onState(s);
+    }
   };
 
-  const send = (m) => {
-    if (conn && conn.open) conn.send(m);
+  const hasOpenConn = () => {
+    for (const p of peers.values()) {
+      if (p.conn && p.conn.open) return true;
+    }
+    return false;
   };
 
-  function emitRemote() {
-    const pc = call && call.peerConnection;
+  const getOrCreatePeer = (peerId) => {
+    let p = peers.get(peerId);
+    if (!p) {
+      p = {
+        peerId,
+        conn: null,
+        call: null,
+        micCall: null,
+        camCall: null,
+        senders: {},
+        mids: null,
+        remoteStream: null,
+        dedicatedMicStream: null,
+        dedicatedCamStream: null,
+        name: '',
+        mic: false,
+        cam: false,
+        mixDest: null,
+        mixNodes: [],
+      };
+      peers.set(peerId, p);
+    }
+    return p;
+  };
+
+  const sendTo = (peerId, m) => {
+    const p = peers.get(peerId);
+    if (p && p.conn && p.conn.open) {
+      try {
+        p.conn.send(m);
+      } catch {
+        /* kapalı */
+      }
+    }
+  };
+
+  const send = (m, excludePeerId = null) => {
+    for (const p of peers.values()) {
+      if (excludePeerId && p.peerId === excludePeerId) continue;
+      if (p.conn && p.conn.open) {
+        try {
+          p.conn.send(m);
+        } catch {
+          /* kapalı */
+        }
+      }
+    }
+  };
+
+  const buildRoster = () => {
+    const list = [
+      {
+        id: 'host',
+        name: o.name || 'Ev Sahibi',
+        role: 'host',
+        mic: !!micStream,
+        cam: !!camStream,
+        connected: true,
+      },
+    ];
+    for (const p of peers.values()) {
+      if (p.conn && p.conn.open) {
+        list.push({
+          id: p.peerId,
+          name: p.name || 'Katılımcı',
+          role: 'guest',
+          mic: !!p.mic,
+          cam: !!p.cam,
+          connected: true,
+        });
+      }
+    }
+    return list;
+  };
+
+  const emitParticipants = (overrideList = null) => {
+    if (closed) return;
+    if (overrideList) {
+      if (o.onParticipants) o.onParticipants(overrideList);
+      return;
+    }
+    if (o.role === 'host') {
+      const list = buildRoster();
+      if (o.onParticipants) o.onParticipants(list);
+      send({ t: 'roster', list });
+    }
+  };
+
+  const getPeerMicTracks = (p) => {
+    if (p.dedicatedMicStream && p.dedicatedMicStream.getAudioTracks().length) {
+      return p.dedicatedMicStream.getAudioTracks();
+    }
+    const pc = p.call && p.call.peerConnection;
     const byMid = (mid) => {
       if (!pc || !mid) return null;
       const t = pc.getTransceivers().find((x) => x.mid === mid);
       return t && t.receiver && t.receiver.track;
     };
-    const video = remoteStream ? remoteStream.getVideoTracks()[0] : null;
-    const content = mids ? byMid(mids.content) : remoteStream ? remoteStream.getAudioTracks()[0] : null;
-    const fallbackMic = mids ? byMid(mids.mic) : remoteStream ? remoteStream.getAudioTracks()[1] : null;
-    const micTracks =
-      dedicatedMicStream && dedicatedMicStream.getAudioTracks().length
-        ? dedicatedMicStream.getAudioTracks()
-        : [fallbackMic].filter(Boolean);
-    const camTracks =
-      dedicatedCamStream && dedicatedCamStream.getVideoTracks().length
-        ? dedicatedCamStream.getVideoTracks()
-        : [];
+    const fallbackMic = p.mids ? byMid(p.mids.mic) : p.remoteStream ? p.remoteStream.getAudioTracks()[1] : null;
+    return [fallbackMic].filter(Boolean);
+  };
+
+  const getPeerStageTracks = (p) => {
+    const pc = p.call && p.call.peerConnection;
+    const byMid = (mid) => {
+      if (!pc || !mid) return null;
+      const t = pc.getTransceivers().find((x) => x.mid === mid);
+      return t && t.receiver && t.receiver.track;
+    };
+    const video = p.remoteStream ? p.remoteStream.getVideoTracks()[0] : null;
+    const content = p.mids ? byMid(p.mids.content) : p.remoteStream ? p.remoteStream.getAudioTracks()[0] : null;
+    return [video, content].filter(Boolean);
+  };
+
+  const emitRemote = () => {
+    if (closed) return;
+    const openPeers = Array.from(peers.values()).filter((p) => p.conn || p.call || p.micCall || p.camCall);
+
+    // Sahne (film/ekran) akışı: aktif yayın yapan misafir varsa öncelikli, yoksa ilk bağlı eş
+    const stagePeer =
+      (liveSourcePeerId && peers.get(liveSourcePeerId)) ||
+      openPeers.find((p) => p.remoteStream) ||
+      openPeers[0] ||
+      null;
+    const stageTracks = stagePeer ? getPeerStageTracks(stagePeer) : [];
+
+    // Tüm bağlı katılımcıların ayrı ayrı mikrofon ve kamera akışları
+    const mics = [];
+    const cams = [];
+    for (const p of openPeers) {
+      const mTracks = getPeerMicTracks(p);
+      if (mTracks.length) {
+        mics.push({ id: p.peerId, name: p.name || 'Katılımcı', stream: new MediaStream(mTracks) });
+      }
+      if (p.dedicatedCamStream && p.dedicatedCamStream.getVideoTracks().length) {
+        cams.push({
+          id: p.peerId,
+          name: p.name || 'Katılımcı',
+          stream: new MediaStream(p.dedicatedCamStream.getVideoTracks()),
+        });
+      }
+    }
 
     o.onRemote({
-      stage: new MediaStream([video, content].filter(Boolean)),
-      mic: new MediaStream(micTracks),
-      cam: camTracks.length ? new MediaStream(camTracks) : null,
+      stage: new MediaStream(stageTracks),
+      mic: mics[0] ? mics[0].stream : new MediaStream([]),
+      mics,
+      cam: cams[0] ? cams[0].stream : null,
+      cams,
     });
-  }
+  };
 
-  const sendMids = () => {
-    const pc = call && call.peerConnection;
-    if (!pc || !senders.content) return;
+  const sendMidsTo = (p) => {
+    const pc = p.call && p.call.peerConnection;
+    if (!pc || !p.senders.content) return;
     const mid = (sd) => {
       const t = pc.getTransceivers().find((x) => x.sender === sd);
       return t && t.mid;
     };
-    send({ t: 'mids', content: mid(senders.content), mic: mid(senders.mic) });
+    sendTo(p.peerId, { t: 'mids', content: mid(p.senders.content), mic: mid(p.senders.mic) });
   };
 
-  function wireMicCall(c) {
-    if (micCall && micCall !== c) {
+  const tune = async (sender, bps, fps = 60, pref = 'maintain-framerate') => {
+    try {
+      const p = sender.getParameters();
+      p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
+      p.encodings[0].maxBitrate = bps;
+      p.encodings[0].maxFramerate = fps;
+      p.encodings[0].scaleResolutionDownBy = 1.0;
+      p.degradationPreference = pref;
+      await sender.setParameters(p);
+    } catch {
+      /* desteklenmiyor */
+    }
+  };
+
+  const tuneCamCall = async (c) => {
+    try {
+      const pc = c && c.peerConnection;
+      if (!pc) return;
+      const vs = pc.getSenders().find((sd) => sd.track && sd.track.kind === 'video');
+      if (vs) await tune(vs, 6000000, 30, 'maintain-resolution');
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const applyContentToPeer = async (p, stream, preset = currentQuality) => {
+    const q = QUALITY_PRESETS[preset] || QUALITY_PRESETS.ultra;
+    const v = stream ? stream.getVideoTracks()[0] : null;
+    const a = stream ? stream.getAudioTracks()[0] : null;
+    if (v) {
       try {
-        micCall.close();
+        v.contentHint = 'motion';
+      } catch {
+        /* ignore */
+      }
+    }
+    if (p.senders.video) {
+      try {
+        await p.senders.video.replaceTrack(v || ph.v);
+        if (v) await tune(p.senders.video, q.bps, q.fps, 'maintain-framerate');
       } catch {
         /* kapalı */
       }
     }
-    micCall = c;
-    c.on('stream', (s) => {
-      dedicatedMicStream = s;
-      emitRemote();
-    });
-    c.on('close', () => {
-      if (micCall === c) {
-        dedicatedMicStream = null;
-        emitRemote();
+    if (a) {
+      try {
+        a.contentHint = 'music';
+      } catch {
+        /* ignore */
       }
-    });
+    }
+    if (p.senders.content) {
+      try {
+        await p.senders.content.replaceTrack(a || ph.a1);
+        if (a) {
+          const params = p.senders.content.getParameters();
+          params.encodings = params.encodings && params.encodings.length ? params.encodings : [{}];
+          params.encodings[0].maxBitrate = 192000;
+          params.encodings[0].priority = 'high';
+          await p.senders.content.setParameters(params);
+        }
+      } catch {
+        /* desteklenmiyor */
+      }
+    }
+  };
+
+  async function setContent(stream, preset = currentQuality, excludePeerId = null) {
+    currentQuality = preset || 'ultra';
+    const tasks = [];
+    for (const p of peers.values()) {
+      if (excludePeerId && p.peerId === excludePeerId) continue;
+      tasks.push(applyContentToPeer(p, stream, currentQuality));
+    }
+    await Promise.allSettled(tasks);
   }
 
-  function wireCamCall(c) {
-    if (camCall && camCall !== c) {
+  // 3+ kişide ev sahibi her misafire kendi sesi hariç (N-1) diğer katılımcıların sesini birleştirip gönderir
+  const getOutboundMicForPeer = (target) => {
+    if (o.role !== 'host' || peers.size <= 1) {
+      return micStream;
+    }
+    const sources = [];
+    if (micStream && micStream.getAudioTracks().length) sources.push(micStream);
+    for (const other of peers.values()) {
+      if (other.peerId === target.peerId) continue;
+      const tracks = getPeerMicTracks(other);
+      if (tracks.length && other.mic) {
+        sources.push(new MediaStream(tracks));
+      }
+    }
+    if (sources.length === 0) return null;
+    if (sources.length === 1) return sources[0];
+    const ac = ensureMixAc();
+    if (!ac) return micStream || sources[0];
+    // Eski düğümleri temizle
+    if (target.mixNodes && target.mixNodes.length) {
+      target.mixNodes.forEach((n) => {
+        try {
+          n.disconnect();
+        } catch {
+          /* ignore */
+        }
+      });
+      target.mixNodes = [];
+    }
+    if (!target.mixDest) target.mixDest = ac.createMediaStreamDestination();
+    for (const st of sources) {
       try {
-        camCall.close();
+        const src = ac.createMediaStreamSource(st);
+        src.connect(target.mixDest);
+        target.mixNodes.push(src);
+      } catch {
+        /* ignore */
+      }
+    }
+    return target.mixDest.stream;
+  };
+
+  const syncHostVoiceRelays = () => {
+    if (o.role !== 'host' || !peer || peer.destroyed) return;
+    for (const p of peers.values()) {
+      if (!p.conn || !p.conn.open) continue;
+      const outStream = getOutboundMicForPeer(p);
+      const track = outStream && outStream.getAudioTracks()[0];
+      if (track) {
+        if (p.senders.mic) {
+          p.senders.mic.replaceTrack(track).catch(() => {});
+        }
+        if (p.micCall && p.micCall.peerConnection) {
+          const audioSender = p.micCall.peerConnection
+            .getSenders()
+            .find((sd) => sd.track && sd.track.kind === 'audio');
+          if (audioSender) {
+            audioSender.replaceTrack(track).catch(() => {});
+            continue;
+          }
+        }
+        try {
+          wireMicCall(peer.call(p.peerId, outStream, { metadata: { kind: 'mic' } }), p.peerId);
+        } catch {
+          /* yedek */
+        }
+      } else if (p.senders.mic && ph.a2) {
+        p.senders.mic.replaceTrack(ph.a2).catch(() => {});
+      }
+    }
+  };
+
+  function cleanupPeer(peerId) {
+    const p = peers.get(peerId);
+    if (!p) return;
+    if (liveSourcePeerId === peerId) {
+      liveSourcePeerId = null;
+      if (!screen && !fileStream) setContent(null).catch(() => {});
+    }
+    if (p.mixNodes && p.mixNodes.length) {
+      p.mixNodes.forEach((n) => {
+        try {
+          n.disconnect();
+        } catch {
+          /* ignore */
+        }
+      });
+    }
+    [p.micCall, p.camCall, p.call, p.conn].forEach((x) => {
+      try {
+        if (x) x.close();
+      } catch {
+        /* kapalı */
+      }
+    });
+    peers.delete(peerId);
+    emitRemote();
+    if (o.role === 'host') {
+      emitParticipants();
+      syncHostVoiceRelays();
+      state(hasOpenConn() ? 'bagli' : 'bekliyor');
+    } else {
+      state('koptu');
+    }
+  }
+
+  function wireMicCall(c, peerIdArg) {
+    const pid = peerIdArg || c.peer;
+    if (!pid) return;
+    const p = getOrCreatePeer(pid);
+    if (p.micCall && p.micCall !== c) {
+      try {
+        p.micCall.close();
       } catch {
         /* kapalı */
       }
     }
-    camCall = c;
+    p.micCall = c;
     c.on('stream', (s) => {
-      dedicatedCamStream = s;
+      p.dedicatedMicStream = s;
       emitRemote();
+      if (o.role === 'host' && peers.size >= 2) syncHostVoiceRelays();
     });
     c.on('close', () => {
-      if (camCall === c) {
-        dedicatedCamStream = null;
+      if (p.micCall === c) {
+        p.dedicatedMicStream = null;
+        p.micCall = null;
         emitRemote();
+        if (o.role === 'host' && peers.size >= 2) syncHostVoiceRelays();
+      }
+    });
+    c.on('error', () => {
+      if (p.micCall === c) {
+        p.dedicatedMicStream = null;
+        p.micCall = null;
       }
     });
   }
 
-  function wireCall(c) {
+  function wireCamCall(c, peerIdArg) {
+    const pid = peerIdArg || c.peer;
+    if (!pid) return;
+    const p = getOrCreatePeer(pid);
+    if (p.camCall && p.camCall !== c) {
+      try {
+        p.camCall.close();
+      } catch {
+        /* kapalı */
+      }
+    }
+    p.camCall = c;
+    c.on('stream', (s) => {
+      p.dedicatedCamStream = s;
+      emitRemote();
+    });
+    c.on('close', () => {
+      if (p.camCall === c) {
+        p.dedicatedCamStream = null;
+        p.camCall = null;
+        emitRemote();
+      }
+    });
+    c.on('error', () => {
+      if (p.camCall === c) {
+        p.dedicatedCamStream = null;
+        p.camCall = null;
+      }
+    });
+  }
+
+  function wireCall(c, peerIdArg) {
+    const pid = peerIdArg || c.peer;
     if (c && c.metadata && c.metadata.kind === 'mic') {
-      wireMicCall(c);
+      wireMicCall(c, pid);
       return;
     }
     if (c && c.metadata && c.metadata.kind === 'cam') {
-      wireCamCall(c);
+      wireCamCall(c, pid);
       return;
     }
-    if (call && call !== c) {
-      const old = call;
-      call = null;
+    if (!pid) return;
+    const p = getOrCreatePeer(pid);
+    if (p.call && p.call !== c) {
+      const old = p.call;
+      p.call = null;
       try {
         old.close();
       } catch {
         /* kapalı */
       }
     }
-    call = c;
-    senders = {};
-    mids = null;
+    p.call = c;
+    p.senders = {};
+    p.mids = null;
+
     c.on('stream', (s) => {
-      remoteStream = s;
+      p.remoteStream = s;
       const pc = c.peerConnection;
       if (pc) {
         pc.getSenders().forEach((sd) => {
-          if (ph.v && sd.track === ph.v) senders.video = sd;
-          if (ph.a1 && sd.track === ph.a1) senders.content = sd;
-          if (ph.a2 && sd.track === ph.a2) senders.mic = sd;
+          if (ph.v && sd.track === ph.v) p.senders.video = sd;
+          if (ph.a1 && sd.track === ph.a1) p.senders.content = sd;
+          if (ph.a2 && sd.track === ph.a2) p.senders.mic = sd;
         });
       }
-      // Paylaşım bağlantıdan önce başladıysa ya da bağlantı yenilendiyse ekranı + sesini yeniden tak
-      if (screen || fileStream) setContent(screen || fileStream, currentQuality).catch(() => {});
-      sendMids();
+      // Aktif ekran paylaşımı veya video yayını varsa yeni katılan kişiye anında bağla (mevcut yayın kopmaz!)
+      const activeStageOut =
+        screen ||
+        fileStream ||
+        (liveSourcePeerId && liveSourcePeerId !== pid && peers.get(liveSourcePeerId)?.remoteStream) ||
+        null;
+      if (activeStageOut) {
+        applyContentToPeer(p, activeStageOut, currentQuality).catch(() => {});
+      }
+      // Eğer bu kişi zaten aktif yayın yapan kaynaksa, diğer misafirlere de aktar
+      if (o.role === 'host' && liveSourcePeerId === pid) {
+        setContent(s, currentQuality, pid).catch(() => {});
+      }
+      sendMidsTo(p);
       emitRemote();
       state('bagli');
+      if (o.role === 'host' && peers.size >= 2) syncHostVoiceRelays();
     });
     c.on('close', () => {
-      if (c === call) state(o.role === 'host' ? 'bekliyor' : 'koptu');
+      if (p.call === c) {
+        p.call = null;
+        p.remoteStream = null;
+        if (o.role === 'guest') {
+          state('koptu');
+        } else if (!hasOpenConn()) {
+          state('bekliyor');
+        }
+        emitRemote();
+      }
     });
     c.on('error', () => {
-      if (c === call) state('koptu');
+      if (p.call === c && o.role === 'guest') state('koptu');
     });
   }
 
-  let screen = null;
-  let micStream = null;
-  let camStream = null;
-  let fileStream = null;
-
   function wireConn(c) {
-    if (conn && conn !== c) {
+    const pid = c.peer || (o.role === 'guest' ? hostId(o.code) : null);
+    if (!pid) return;
+    const p = getOrCreatePeer(pid);
+    // Sadece AYNI peerId'nin eski bağlantısını kapat; diğer misafirlere ASLA dokunma!
+    if (p.conn && p.conn !== c) {
+      const oldConn = p.conn;
+      p.conn = null;
       try {
-        conn.close();
+        oldConn.close();
       } catch {
         /* kapalı */
       }
     }
-    conn = c;
-    if (c.peer) remotePeerId = c.peer;
+    p.conn = c;
+
     c.on('open', () => {
-      send({ t: 'hello', name: o.name, room: o.role === 'host' ? o.room : undefined });
+      connecting = false;
+      sendTo(pid, { t: 'hello', name: o.name, room: o.role === 'host' ? o.room : undefined });
       if (o.role === 'guest') {
-        wireCall(peer.call(hostId(o.code), ph.stream, { metadata: { kind: 'stage' } }));
-      }
-      if (micStream && micStream.getAudioTracks().length && remotePeerId) {
-        send({ t: 'mic', on: true });
         try {
-          wireMicCall(peer.call(remotePeerId, micStream, { metadata: { kind: 'mic' } }));
+          wireCall(peer.call(hostId(o.code), ph.stream, { metadata: { kind: 'stage' } }), pid);
         } catch {
           /* yedek */
         }
       }
-      if (camStream && camStream.getVideoTracks().length && remotePeerId) {
-        send({ t: 'cam', on: true });
+      const outMic = o.role === 'host' ? getOutboundMicForPeer(p) : micStream;
+      if (outMic && outMic.getAudioTracks().length) {
+        if (micStream) sendTo(pid, { t: 'mic', on: true });
         try {
-          wireCamCall(peer.call(remotePeerId, camStream, { metadata: { kind: 'cam' } }));
+          wireMicCall(peer.call(pid, outMic, { metadata: { kind: 'mic' } }), pid);
         } catch {
           /* yedek */
         }
+      }
+      if (camStream && camStream.getVideoTracks().length) {
+        sendTo(pid, { t: 'cam', on: true });
+        try {
+          const camC = peer.call(pid, camStream, { metadata: { kind: 'cam' } });
+          wireCamCall(camC, pid);
+          setTimeout(() => tuneCamCall(camC), 800);
+        } catch {
+          /* yedek */
+        }
+      }
+      if (o.role === 'host') {
+        state('bagli');
+        emitParticipants();
       }
     });
+
     c.on('data', (m) => {
       if (!m || typeof m !== 'object') return;
       if (m.t === 'mids') {
-        mids = m;
+        p.mids = m;
         emitRemote();
         return;
       }
-      if (m.t === 'hello') sendMids();
-      o.onMessage(m);
+      if (m.t === 'roster' && o.role === 'guest') {
+        emitParticipants(m.list || []);
+        return;
+      }
+      if (m.t === 'hello') {
+        if (m.name) p.name = m.name;
+        sendMidsTo(p);
+        if (o.role === 'host') emitParticipants();
+      }
+      if (m.t === 'mic') {
+        p.mic = !!m.on;
+        if (o.role === 'host') {
+          emitParticipants();
+          syncHostVoiceRelays();
+        }
+      }
+      if (m.t === 'cam') {
+        p.cam = !!m.on;
+        if (o.role === 'host') emitParticipants();
+      }
+      if (m.t === 'live' && o.role === 'host') {
+        liveSourcePeerId = m.on ? pid : null;
+        if (m.on && p.remoteStream) {
+          setContent(p.remoteStream, currentQuality, pid).catch(() => {});
+        } else if (!m.on && !screen && !fileStream) {
+          setContent(null).catch(() => {});
+        }
+        send({ ...m, _from: p.name || 'Katılımcı', _fromId: pid }, pid);
+      } else if (o.role === 'host' && RELAY_TYPES.has(m.t)) {
+        // Ev sahibi mesajları / tepkileri / YouTube kontrolünü odadaki diğer tüm misafirlere iletir
+        send({ ...m, _from: m._from || p.name || 'Katılımcı', _fromId: pid }, pid);
+      }
+
+      const enriched = { ...m, _from: m._from || p.name || '', _fromId: m._fromId || pid };
+      o.onMessage(enriched, pid);
     });
+
     c.on('close', () => {
-      if (c !== conn) return;
-      state(o.role === 'host' ? 'bekliyor' : 'koptu');
+      if (p.conn !== c) return;
+      cleanupPeer(pid);
+      if (o.role === 'guest' && !closed) scheduleGuest(3000);
+    });
+
+    c.on('error', () => {
+      if (p.conn !== c) return;
+      cleanupPeer(pid);
       if (o.role === 'guest' && !closed) scheduleGuest(3000);
     });
   }
@@ -529,7 +968,8 @@ export function startSession(o) {
   function scheduleGuest(ms) {
     clearTimeout(retry);
     retry = setTimeout(() => {
-      if (!closed && peer && !peer.destroyed && !(conn && conn.open)) {
+      if (!closed && !connecting && peer && !peer.destroyed && !hasOpenConn()) {
+        connecting = true;
         wireConn(peer.connect(hostId(o.code), { reliable: true }));
       }
     }, ms);
@@ -539,9 +979,12 @@ export function startSession(o) {
     state('hazirlaniyor');
     peer = o.role === 'host' ? new Peer(hostId(o.code), peerOptions()) : new Peer(peerOptions());
     peer.on('open', () => {
-      if (o.role === 'host') state('bekliyor');
-      else {
+      if (o.role === 'host') {
+        state('bekliyor');
+        emitParticipants();
+      } else {
         state('baglaniyor');
+        connecting = true;
         wireConn(peer.connect(hostId(o.code), { reliable: true }));
       }
     });
@@ -549,19 +992,23 @@ export function startSession(o) {
       if (o.role === 'host') wireConn(c);
     });
     peer.on('call', (c) => {
+      const pid = c.peer;
       if (c.metadata && c.metadata.kind === 'mic') {
-        c.answer(micStream || new MediaStream([ph.a2].filter(Boolean)));
-        wireMicCall(c);
+        const p = getOrCreatePeer(pid);
+        const answerStream =
+          (o.role === 'host' ? getOutboundMicForPeer(p) : micStream) || new MediaStream([ph.a2].filter(Boolean));
+        c.answer(answerStream);
+        wireMicCall(c, pid);
         return;
       }
       if (c.metadata && c.metadata.kind === 'cam') {
         c.answer(camStream || new MediaStream([ph.v].filter(Boolean)));
-        wireCamCall(c);
+        wireCamCall(c, pid);
         return;
       }
       if (o.role === 'host') {
         c.answer(ph.stream);
-        wireCall(c);
+        wireCall(c, pid);
       }
     });
     peer.on('disconnected', () => {
@@ -577,6 +1024,7 @@ export function startSession(o) {
     });
     peer.on('error', (e) => {
       const t = e && e.type;
+      connecting = false;
       if (t === 'peer-unavailable') {
         state('evsahibiyok');
         scheduleGuest(3500);
@@ -613,87 +1061,25 @@ export function startSession(o) {
   }
   open();
 
-  const tune = async (sender, bps, fps = 60, pref = 'maintain-framerate') => {
-    try {
-      const p = sender.getParameters();
-      p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
-      p.encodings[0].maxBitrate = bps;
-      p.encodings[0].maxFramerate = fps;
-      p.encodings[0].scaleResolutionDownBy = 1.0;
-      p.degradationPreference = pref;
-      await sender.setParameters(p);
-    } catch {
-      /* desteklenmiyor */
-    }
-  };
-
-  const tuneCamCall = async (c) => {
-    try {
-      const pc = c && c.peerConnection;
-      if (!pc) return;
-      const vs = pc.getSenders().find((sd) => sd.track && sd.track.kind === 'video');
-      if (vs) await tune(vs, 6000000, 30, 'maintain-resolution');
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const QUALITY_PRESETS = {
-    ultra: { bps: 8000000, fps: 60, w: 1920, h: 1080 },
-    hd: { bps: 4500000, fps: 30, w: 1920, h: 1080 },
-    akici: { bps: 2500000, fps: 30, w: 1280, h: 720 },
-  };
-  let currentQuality = 'ultra';
-
-  async function setContent(stream, preset = currentQuality) {
-    currentQuality = preset || 'ultra';
-    const q = QUALITY_PRESETS[currentQuality] || QUALITY_PRESETS.ultra;
-    const v = stream ? stream.getVideoTracks()[0] : null;
-    const a = stream ? stream.getAudioTracks()[0] : null;
-    if (v) {
-      try { v.contentHint = 'motion'; } catch { /* ignore */ }
-    }
-    if (senders.video) {
-      await senders.video.replaceTrack(v || ph.v);
-      if (v) await tune(senders.video, q.bps, q.fps, 'maintain-framerate');
-    }
-    if (a) {
-      try { a.contentHint = 'music'; } catch { /* ignore */ }
-    }
-    if (senders.content) {
-      await senders.content.replaceTrack(a || ph.a1);
-      if (a) {
-        // film/müzik sesi: konuşma bit hızında kalmasın
-        try {
-          const p = senders.content.getParameters();
-          p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
-          p.encodings[0].maxBitrate = 192000;
-          p.encodings[0].priority = 'high';
-          await senders.content.setParameters(p);
-        } catch {
-          /* desteklenmiyor */
-        }
-      }
-    }
-  }
-
   return {
     send,
-    isConnected: () => !!(conn && conn.open),
+    sendTo,
+    isConnected: () => hasOpenConn(),
+    getPeerCount: () => Array.from(peers.values()).filter((p) => p.conn && p.conn.open).length,
     getMicStream: () => micStream,
     getCamStream: () => camStream,
     async setStreamQuality(preset = 'ultra') {
       currentQuality = preset;
       const q = QUALITY_PRESETS[preset] || QUALITY_PRESETS.ultra;
-      if (senders.video) {
-        await tune(senders.video, q.bps, q.fps, 'maintain-framerate');
+      for (const p of peers.values()) {
+        if (p.senders.video) {
+          await tune(p.senders.video, q.bps, q.fps, 'maintain-framerate');
+        }
       }
     },
     async shareScreen(preset = 'ultra') {
       currentQuality = preset;
       const q = QUALITY_PRESETS[preset] || QUALITY_PRESETS.ultra;
-      // Ses: Chrome/Edge'de "Sekme sesini paylaş" / "Sistem sesini paylaş" kutusu işaretliyse gelir.
-      // restrictOwnAudio: Oda sekmesinin kendi çaldığı sesi (karşının mikrofonu) geri göndermez → yankı olmaz.
       const istek = {
         video: {
           width: { ideal: q.w, max: 2560 },
@@ -718,7 +1104,6 @@ export function startSession(o) {
         screen = await navigator.mediaDevices.getDisplayMedia(istek);
       } catch (e) {
         if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) throw e;
-        // eski tarayıcı yeni seçenekleri tanımıyorsa sade iste
         screen = await navigator.mediaDevices.getDisplayMedia({ video: istek.video, audio: true });
       }
       await setContent(screen, preset);
@@ -751,18 +1136,21 @@ export function startSession(o) {
         micStream.getAudioTracks().forEach((t) => {
           t.enabled = true;
         });
-        if (senders.mic) {
-          try {
-            await senders.mic.replaceTrack(micStream.getAudioTracks()[0]);
-          } catch {
-            /* yedek çağrı aşağıda */
-          }
-        }
-        if (peer && !peer.destroyed && remotePeerId) {
-          try {
-            wireMicCall(peer.call(remotePeerId, micStream, { metadata: { kind: 'mic' } }));
-          } catch {
-            /* ana iz devrede */
+        if (o.role === 'host') {
+          syncHostVoiceRelays();
+          emitParticipants();
+        } else {
+          for (const p of peers.values()) {
+            if (p.senders.mic) {
+              p.senders.mic.replaceTrack(micStream.getAudioTracks()[0]).catch(() => {});
+            }
+            if (peer && !peer.destroyed && p.peerId) {
+              try {
+                wireMicCall(peer.call(p.peerId, micStream, { metadata: { kind: 'mic' } }), p.peerId);
+              } catch {
+                /* ana iz devrede */
+              }
+            }
           }
         }
         send({ t: 'mic', on: true });
@@ -775,20 +1163,23 @@ export function startSession(o) {
         });
         micStream = null;
       }
-      if (senders.mic && ph.a2) {
-        try {
-          await senders.mic.replaceTrack(ph.a2);
-        } catch {
-          /* kapalı */
+      if (o.role === 'host') {
+        syncHostVoiceRelays();
+        emitParticipants();
+      } else {
+        for (const p of peers.values()) {
+          if (p.senders.mic && ph.a2) {
+            p.senders.mic.replaceTrack(ph.a2).catch(() => {});
+          }
+          if (p.micCall) {
+            try {
+              p.micCall.close();
+            } catch {
+              /* kapalı */
+            }
+            p.micCall = null;
+          }
         }
-      }
-      if (micCall) {
-        try {
-          micCall.close();
-        } catch {
-          /* kapalı */
-        }
-        micCall = null;
       }
       send({ t: 'mic', on: false });
       return false;
@@ -800,15 +1191,19 @@ export function startSession(o) {
           camStream = null;
         }
         camStream = await acquireCameraStream(opts);
-        if (peer && !peer.destroyed && remotePeerId) {
-          try {
-            const c = peer.call(remotePeerId, camStream, { metadata: { kind: 'cam' } });
-            wireCamCall(c);
-            setTimeout(() => tuneCamCall(c), 800);
-          } catch {
-            /* bağlantı kurulunca wireConn içinde gönderilir */
+        if (peer && !peer.destroyed) {
+          for (const p of peers.values()) {
+            if (!p.conn || !p.conn.open) continue;
+            try {
+              const c = peer.call(p.peerId, camStream, { metadata: { kind: 'cam' } });
+              wireCamCall(c, p.peerId);
+              setTimeout(() => tuneCamCall(c), 800);
+            } catch {
+              /* bağlantı kurulunca wireConn içinde gönderilir */
+            }
           }
         }
+        if (o.role === 'host') emitParticipants();
         send({ t: 'cam', on: true });
         return camStream;
       }
@@ -819,14 +1214,17 @@ export function startSession(o) {
         });
         camStream = null;
       }
-      if (camCall) {
-        try {
-          camCall.close();
-        } catch {
-          /* kapalı */
+      for (const p of peers.values()) {
+        if (p.camCall) {
+          try {
+            p.camCall.close();
+          } catch {
+            /* kapalı */
+          }
+          p.camCall = null;
         }
-        camCall = null;
       }
+      if (o.role === 'host') emitParticipants();
       send({ t: 'cam', on: false });
       return null;
     },
@@ -834,23 +1232,23 @@ export function startSession(o) {
       closed = true;
       clearTimeout(retry);
       [screen, micStream, camStream].forEach((m) => m && m.getTracks().forEach((t) => t.stop()));
-      try {
-        if (micCall) micCall.close();
-      } catch {
-        /* kapalı */
+      for (const p of peers.values()) {
+        [p.micCall, p.camCall, p.call, p.conn].forEach((x) => {
+          try {
+            if (x) x.close();
+          } catch {
+            /* kapalı */
+          }
+        });
       }
-      try {
-        if (camCall) camCall.close();
-      } catch {
-        /* kapalı */
-      }
-      try {
-        if (call) call.close();
-      } catch {
-        /* kapalı */
-      }
+      peers.clear();
       try {
         if (peer) peer.destroy();
+      } catch {
+        /* kapalı */
+      }
+      try {
+        if (mixAc) mixAc.close();
       } catch {
         /* kapalı */
       }
@@ -951,6 +1349,8 @@ export async function sendOdaPwaNotification(title, body, url = '/oda') {
 }
 
 // ── Firestore Anlık Oda Varlık & PWA Çağrı Sinyali (Odaya giriş, çağrı ve çevrimdışı bildirim) ──
+const SESSION_CLIENT_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
 export async function publishOdaPresence(code, { actor = '', target = '', event = 'entered', text = '', role = 'host' } = {}) {
   if (!code || code.length < 6 || !db) return false;
   try {
@@ -960,6 +1360,7 @@ export async function publishOdaPresence(code, { actor = '', target = '', event 
       event: String(event || 'entered').slice(0, 24),
       text: String(text || '').slice(0, 220),
       role: String(role || 'host').slice(0, 12),
+      clientId: SESSION_CLIENT_ID,
       ts: Date.now(),
     });
     return true;
@@ -980,8 +1381,9 @@ export function subscribeOdaPresence(code, myRole, onEvent) {
         const d = snap.data();
         if (!d || !d.ts || d.ts <= lastTs) return;
         lastTs = d.ts;
-        // Sadece karşı tarafın yeni gönderdiği sinyalleri bildir
-        if (d.role && d.role !== myRole && d.ts >= openedAt - 8000) {
+        // Kendi gönderdiğimiz sinyali yoksay; diğer herkesin (ev sahibi, 2. veya 3. kişi) sinyallerini bildir
+        const isSelf = d.clientId ? d.clientId === SESSION_CLIENT_ID : d.role === myRole;
+        if (!isSelf && d.ts >= openedAt - 8000) {
           onEvent(d);
         }
       },
