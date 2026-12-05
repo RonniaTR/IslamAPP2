@@ -1,32 +1,40 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { signInAnonymously } from 'firebase/auth';
 import {
-  doc, collection, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, query, orderBy, limit,
-  serverTimestamp, getDocs, getDoc, where,
+  doc,
+  collection,
+  onSnapshot,
+  setDoc,
+  updateDoc,
+  addDoc,
+  deleteDoc,
+  query,
+  orderBy,
+  limit,
+  serverTimestamp,
+  getDocs,
+  getDoc,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { yerelAkis, baglan } from './kamera';
+import {
+  TERABITHIA_SIFRE,
+  TEMALAR,
+  FONTLAR,
+  PAKETLER,
+  ISTEKLER,
+  CARK_DILIMLERI,
+  DOGRULUK_KARTLARI,
+  CESARET_KARTLARI,
+} from './oyunlar';
+import { CIKARTMALAR, CikartmaSvg } from './cikartmalar';
 
-// 💞 BİZİM ODA — Oda kurma / davet kodu YOK.
-// Gizli Kapı'dan (sex yazarak, 💞 dokunarak veya kalp çizerek) geçince doğrudan otomatik içeri girer!
+// ✨ TERABITHIA ODASI — Bizim Terabithiamız (Samet & Melike)
+// Şifre: 20.08.2026 · Fotolar (60 sn), Sesler (1 kez dinleme), Yazılar & Çıkartmalar (10 sn) — HİÇBİRİ KAYDEDİLMEZ.
 
 const ODA = doc(db, 'ask_odasi', 'biz');
 const OLAY = collection(db, 'ask_odasi', 'biz', 'olaylar');
 const KAPI_ANAHTAR = 's9m4k-bizim-oda-2026';
-
-const PAKETLER = {
-  tatli: { ad: 'Tatlı', emojiler: ['💗', '🌸', '🍓', '🧸', '✨', '💞', '🍫', '🎀'] },
-  atesli: { ad: 'Ateşli', emojiler: ['💋', '🔥', '❤️‍🔥', '🍒', '🌶️', '🫦', '🍷', '💘'] },
-  ozlem: { ad: 'Özlem', emojiler: ['🌙', '💌', '🌹', '🕯️', '⏳', '🌌', '🤍', '🕊️'] },
-};
-const ISTEKLER = [
-  'Öpüşelim mi? 💋',
-  'Yanıma gel, özledim 🌙',
-  'Bu gece sadece biz olalım mı? 🕯️',
-  'Seni istiyorum 🔥',
-  'Gözlerini kapat, birlikte hayal edelim mi? ✨',
-  'Kameranı açar mısın? 🎥',
-];
 const ACILIS = Date.now();
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -51,7 +59,6 @@ function baslangicKimlik() {
     if (s === 'a' || s === 'b') {
       const sonuc = { slot: s, ad: ad || (s === 'a' ? 'Samet' : 'Melike') };
       localStorage.setItem('bizim_oda_kim', JSON.stringify(sonuc));
-      // Adres çubuğunu temizle
       if (window.history && window.history.replaceState) {
         window.history.replaceState({}, '', window.location.pathname);
       }
@@ -59,8 +66,125 @@ function baslangicKimlik() {
     }
     const kayit = JSON.parse(localStorage.getItem('bizim_oda_kim') || 'null');
     if (kayit && (kayit.slot === 'a' || kayit.slot === 'b')) return kayit;
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return null;
+}
+
+function tarihBicimle(raw) {
+  const rakam = String(raw || '').replace(/\D/g, '').slice(0, 8);
+  if (rakam.length <= 2) return rakam;
+  if (rakam.length <= 4) return `${rakam.slice(0, 2)}.${rakam.slice(2)}`;
+  return `${rakam.slice(0, 2)}.${rakam.slice(2, 4)}.${rakam.slice(4)}`;
+}
+
+// Fotoğrafı Firestore sınırına (<220 KB) hızlı ve net biçimde sıkıştır (asla diske/sunucuya kalıcı kaydedilmez)
+function fotoSikistir(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('okunamadi'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('gecersiz'));
+      img.onload = () => {
+        const MAX = 880;
+        let { width: w, height: h } = img;
+        if (w > MAX || h > MAX) {
+          if (w >= h) {
+            h = Math.round((h * MAX) / w);
+            w = MAX;
+          } else {
+            w = Math.round((w * MAX) / h);
+            h = MAX;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        let url = canvas.toDataURL('image/jpeg', 0.74);
+        if (url.length > 560000) {
+          url = canvas.toDataURL('image/jpeg', 0.54);
+        }
+        resolve(url);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ───────────────────────────── ŞİFRE KAPISI (20.08.2026)
+function SifreKapisi({ onAcildi }) {
+  const [girdi, setGirdi] = useState('');
+  const [hata, setHata] = useState(false);
+
+  const kontrol = (e) => {
+    if (e) e.preventDefault();
+    const temiz = tarihBicimle(girdi);
+    if (temiz === TERABITHIA_SIFRE) {
+      try {
+        sessionStorage.setItem('terabithia_kilit_acik', '1');
+      } catch {
+        /* ignore */
+      }
+      onAcildi();
+    } else {
+      setHata(true);
+      try {
+        navigator.vibrate && navigator.vibrate([40, 60, 40]);
+      } catch {
+        /* */
+      }
+      setTimeout(() => setHata(false), 600);
+    }
+  };
+
+  return (
+    <div className="kapi">
+      <div className="kapi-arka" aria-hidden>
+        {Array.from({ length: 16 }, (_, i) => (
+          <span
+            key={i}
+            className="kapi-yildiz"
+            style={{
+              left: `${(i * 43 + 7) % 96}%`,
+              top: `${(i * 29 + 11) % 90}%`,
+              animationDelay: `${(i % 5) * 0.7}s`,
+            }}
+          />
+        ))}
+      </div>
+      <div className={`kapi-kart ${hata ? 'sarsil' : ''}`}>
+        <div className="kapi-kalp">✨</div>
+        <div className="kapi-etiket">BİZİM TERABITHIAMIZ</div>
+        <h1>Terabithia Odası</h1>
+        <p>İçeri girmek için özel tarihimizi gir.</p>
+        <form onSubmit={kontrol} className="sifre-form">
+          <input
+            className="girdi sifre-girdi"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="GG.AA.YYYY"
+            value={girdi}
+            onChange={(e) => {
+              const v = tarihBicimle(e.target.value);
+              setGirdi(v);
+              if (hata) setHata(false);
+            }}
+          />
+          <button type="submit" className="dugme altin" style={{ width: '100%' }}>
+            Kapıyı Aç 🗝️
+          </button>
+        </form>
+        {hata && <p className="hata">Bu tarih Terabithia kapısını açmıyor…</p>}
+        <p className="not">🔒 Fotolar, sesler ve yazılar hiçbir yere kaydedilmez; süresi dolunca kendiliğinden silinir.</p>
+      </div>
+    </div>
+  );
 }
 
 // ───────────────────────────── EFEKTLER
@@ -70,18 +194,49 @@ function Efektler({ liste }) {
       {liste.map((e) => {
         if (e.tur === 'opucuk') {
           return Array.from({ length: e.uzun ? 7 : 1 }, (_, i) => (
-            <span key={`${e.id}-${i}`} className={`opucuk ${e.uzun ? 'uzun' : ''}`}
-              style={{ left: `${e.x + (i ? rnd(-30, 30) : 0)}%`, top: `${e.y + (i ? rnd(-25, 25) : 0)}%`, '--don': `${rnd(-25, 25)}deg`, animationDelay: `${i * 0.18}s` }}>💋</span>
+            <span
+              key={`${e.id}-${i}`}
+              className={`opucuk ${e.uzun ? 'uzun' : ''}`}
+              style={{
+                left: `${e.x + (i ? rnd(-30, 30) : 0)}%`,
+                top: `${e.y + (i ? rnd(-25, 25) : 0)}%`,
+                '--don': `${rnd(-25, 25)}deg`,
+                animationDelay: `${i * 0.18}s`,
+              }}
+            >
+              💋
+            </span>
           ));
         }
         if (e.tur === 'emoji') {
           return Array.from({ length: 14 }, (_, i) => (
-            <span key={`${e.id}-${i}`} className="yagmur" style={{ left: `${rnd(4, 92)}%`, animationDelay: `${rnd(0, 1.2)}s`, fontSize: `${rnd(26, 52)}px`, '--kay': `${rnd(-40, 40)}px` }}>{e.veri}</span>
+            <span
+              key={`${e.id}-${i}`}
+              className="yagmur"
+              style={{
+                left: `${rnd(4, 92)}%`,
+                animationDelay: `${rnd(0, 1.2)}s`,
+                fontSize: `${rnd(26, 48)}px`,
+                '--kay': `${rnd(-40, 40)}px`,
+              }}
+            >
+              {e.veri}
+            </span>
           ));
         }
         if (e.tur === 'patlama') {
-          return Array.from({ length: 26 }, (_, i) => (
-            <span key={`${e.id}-${i}`} className="patlama" style={{ '--aci': `${(i / 26) * 360}deg`, '--uzak': `${rnd(120, 260)}px`, animationDelay: `${rnd(0, 0.3)}s` }}>{['💞', '❤️‍🔥', '✨', '💋', '🌹'][i % 5]}</span>
+          return Array.from({ length: 28 }, (_, i) => (
+            <span
+              key={`${e.id}-${i}`}
+              className="patlama"
+              style={{
+                '--aci': `${(i / 28) * 360}deg`,
+                '--uzak': `${rnd(120, 270)}px`,
+                animationDelay: `${rnd(0, 0.3)}s`,
+              }}
+            >
+              {['💞', '❤️‍🔥', '✨', '💋', '🚀', '🌸'][i % 6]}
+            </span>
           ));
         }
         if (e.tur === 'nabiz') return <div key={e.id} className="nabiz-ekran" />;
@@ -91,31 +246,150 @@ function Efektler({ liste }) {
   );
 }
 
-// ───────────────────────────── ODA
-export function Oda({ uid, kim, oda, onDegistir }) {
+// ───────────────────────────── ANLIK FOTOĞRAF (YAVAŞ AÇILIR · 60 SN · AĞIR ÇEKİM SİLİNİR)
+function AnlikFotoKatmani({ foto, onKapat }) {
+  if (!foto) return null;
+  const yuzde = Math.max(0, Math.min(100, (foto.kalan / 60) * 100));
+  return (
+    <div
+      className={`foto-katman ${foto.kapaniyor ? 'foto-silin' : 'foto-acil'}`}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <div className="foto-kart">
+        <div className="foto-ust">
+          <span className="foto-kim">
+            📸 {foto.benden ? 'Senin anlık fotoğrafın' : `${foto.kimdenAd} anlık fotoğraf attı`}
+          </span>
+          <span className="foto-sayac">
+            {foto.kapaniyor ? '✨ Siliniyor…' : `⏳ ${foto.kalan} sn`}
+          </span>
+        </div>
+        <div className="foto-cerceve">
+          <img
+            src={foto.src}
+            alt="Anlık fotoğraf"
+            draggable={false}
+            onContextMenu={(e) => e.preventDefault()}
+            className="foto-img"
+          />
+          <div className="foto-koruma-perde" aria-hidden />
+        </div>
+        <div className="foto-cubuk-dis">
+          <div className="foto-cubuk-ic" style={{ width: `${yuzde}%` }} />
+        </div>
+        <div className="foto-alt">
+          <span className="foto-not">🔒 Kaydedilmez · 1 dk sonra ağır çekimde yok olur</span>
+          <button type="button" className="foto-kapat" onClick={onKapat}>
+            Şimdi Sil
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ───────────────────────────── ANLIK SES KAPSÜLÜ (1 KEZ DİNLEME HAKKI)
+function AnlikSesKapsulu({ ses, onDinle }) {
+  if (!ses) return null;
+  return (
+    <div className={`ses-kapsul ${ses.durum === 'siliniyor' ? 'ses-silin' : ''}`}>
+      <div className="ses-sol">
+        <button
+          type="button"
+          className={`ses-oynat ${ses.durum === 'caliyor' ? 'caliyor' : ''}`}
+          disabled={ses.durum !== 'bekliyor' || ses.benden}
+          onClick={onDinle}
+          aria-label="Sesi 1 kez dinle"
+        >
+          {ses.benden ? '🎙️' : ses.durum === 'caliyor' ? '🔊' : ses.durum === 'siliniyor' ? '🔇' : '▶'}
+        </button>
+        <div className="ses-bilgi">
+          <strong>
+            {ses.benden
+              ? `Sesin gönderildi (${ses.sure || 1} sn)`
+              : ses.durum === 'caliyor'
+              ? `${ses.kimdenAd} konuşuyor…`
+              : ses.durum === 'siliniyor'
+              ? 'Ses dinlendi ve silindi'
+              : `${ses.kimdenAd} anlık ses attı (${ses.sure || 1} sn)`}
+          </strong>
+          <span>
+            {ses.benden
+              ? '🔒 1 kez dinlenince anında silinecek'
+              : ses.durum === 'bekliyor'
+              ? '🔥 Yalnızca 1 dinleme hakkı · Dokun'
+              : ses.durum === 'caliyor'
+              ? '⏳ Bitince kendiliğinden yok olacak'
+              : '✨ İz bırakmadan silindi'}
+          </span>
+        </div>
+      </div>
+      <div className={`ses-dalga ${ses.durum === 'caliyor' ? 'aktif' : ''}`} aria-hidden>
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} style={{ animationDelay: `${i * 0.11}s` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ───────────────────────────── TERABITHIA ODASI
+export function Oda({ uid, kim, oda, onDegistir, onKilitle }) {
   const ben = uid;
   const benimYer = kim.slot;
   const onunYer = benimYer === 'a' ? 'b' : 'a';
   const onun = (oda.uyeler || {})[onunYer] || null;
   const onunAdi = (oda.adlar && oda.adlar[onunYer]) || (onunYer === 'a' ? 'Samet' : 'Melike');
-  const ask = oda.mod === 'ask';
-  const paket = PAKETLER[oda.paket] ? oda.paket : 'tatli';
+
+  // Senkronize tema (pembe / mor / siyah) ve font (modern / zarif / el / masal)
+  const temaId = TEMALAR[oda.tema] ? oda.tema : 'pembe';
+  const fontId = FONTLAR[oda.font] ? oda.font : 'modern';
+  const aktifFont = FONTLAR[fontId];
+  const paket = PAKETLER[oda.paket] ? oda.paket : 'atesli';
+  const barometre = Math.max(0, Math.min(100, Number(oda.barometre || 0)));
 
   const [efekt, setEfekt] = useState([]);
-  const [fisiltilar, setFisiltilar] = useState([]);
+  const [mesajlar, setMesajlar] = useState([]); // 10 sn dengeli okunabilir mesajlar + çıkartmalar
+  const [aktifFoto, setAktifFoto] = useState(null); // 60 sn anlık foto
+  const [aktifSes, setAktifSes] = useState(null); // 1 kez dinlenebilen anlık ses
+  const [kayitDurum, setKayitDurum] = useState(null); // { sure: 0 }
+  const [fotoYukleniyor, setFotoYukleniyor] = useState(false);
+
   const [istek, setIstek] = useState(null);
-  const [istekAc, setIstekAc] = useState(false);
+  const [oyunKart, setOyunKart] = useState(null); // { tur: 'Doğruluk'|'Cesaret'|'Çark', metin, kimden }
+  const [carkDonuyor, setCarkDonuyor] = useState(false);
+  const [carkAci, setCarkAci] = useState(0);
+
+  // Çekmeceler: null | 'ayar' | 'cikartma' | 'oyun'
+  const [cekmece, setCekmece] = useState(null);
+  const [oyunSekme, setOyunSekme] = useState('teklif'); // 'teklif' | 'cark' | 'kart' | 'baro'
+  const [ozelTeklif, setOzelTeklif] = useState('');
+
   const [yazi, setYazi] = useState('');
+  const [bildirim, setBildirim] = useState('');
   const [kamera, setKamera] = useState(false);
   const [yerel, setYerel] = useState(null);
   const [uzak, setUzak] = useState(null);
   const [durum, setDurum] = useState('');
   const [sadeceBiz, setSadeceBiz] = useState(false);
   const [sesKapali, setSesKapali] = useState(false);
+
   const islenen = useRef(new Set());
   const yerelVid = useRef(null);
   const uzakVid = useRef(null);
+  const fotoInput = useRef(null);
   const basili = useRef(0);
+  const mediaRecRef = useRef(null);
+  const recChunksRef = useRef([]);
+  const recTimerRef = useRef(null);
+  const recSureRef = useRef(0);
+  const sesAudioRef = useRef(null);
+  const fotoTimerRef = useRef(null);
+
+  const uyariVer = useCallback((metin, ms = 2800) => {
+    setBildirim(metin);
+    setTimeout(() => setBildirim((x) => (x === metin ? '' : x)), ms);
+  }, []);
 
   const efektEkle = useCallback((e, sure = 4200) => {
     const id = Math.random().toString(36).slice(2);
@@ -125,11 +399,90 @@ export function Oda({ uid, kim, oda, onDegistir }) {
 
   const gonder = useCallback(
     (tip, veri = '', ek = {}) =>
-      addDoc(OLAY, { tip, veri, kimden: ben, kapiAnahtar: KAPI_ANAHTAR, ts: serverTimestamp(), yerelTs: Date.now(), ...ek }).catch(() => {}),
-    [ben]
+      addDoc(OLAY, {
+        tip,
+        veri,
+        kimden: ben,
+        ad: kim.ad,
+        kapiAnahtar: KAPI_ANAHTAR,
+        ts: serverTimestamp(),
+        yerelTs: Date.now(),
+        ...ek,
+      })
+        .then((ref) => {
+          // Olayları Firestore'dan otomatik temizle (hiçbir şey kalıcı tutulmaz)
+          const ttl = tip === 'foto' ? 66000 : tip === 'ses' ? 95000 : 20000;
+          setTimeout(() => {
+            deleteDoc(ref).catch(() => {});
+          }, ttl);
+          return ref;
+        })
+        .catch(() => null),
+    [ben, kim.ad]
   );
 
-  // görülme bilgisi (çevrimiçi noktası)
+  // Dengeli 10 saniyelik geçici mesaj/çıkartma ekleyici
+  const mesajEkle = useCallback((item) => {
+    setMesajlar((l) => [...l.slice(-4), { ...item, siliniyor: false }]);
+    // 8.5 sn tam okunabilir kalır, son 1.5 sn ağır çekim silinir (toplam 10 sn)
+    setTimeout(() => {
+      setMesajlar((l) => l.map((x) => (x.id === item.id ? { ...x, siliniyor: true } : x)));
+    }, 8500);
+    setTimeout(() => {
+      setMesajlar((l) => l.filter((x) => x.id !== item.id));
+    }, 10000);
+  }, []);
+
+  // Fotoğraf 60 sn geri sayım + 3 sn ağır çekim silme
+  const fotoBaslat = useCallback((yeniFoto) => {
+    if (fotoTimerRef.current) clearInterval(fotoTimerRef.current);
+    setAktifFoto({ ...yeniFoto, kalan: 60, kapaniyor: false });
+    const baslangic = Date.now();
+    fotoTimerRef.current = setInterval(() => {
+      const gecen = Math.floor((Date.now() - baslangic) / 1000);
+      const kalan = Math.max(0, 60 - gecen);
+      if (kalan <= 3 && kalan > 0) {
+        setAktifFoto((f) => (f && f.id === yeniFoto.id ? { ...f, kalan, kapaniyor: true } : f));
+      } else if (kalan === 0) {
+        clearInterval(fotoTimerRef.current);
+        fotoTimerRef.current = null;
+        setAktifFoto((f) => (f && f.id === yeniFoto.id ? null : f));
+        deleteDoc(doc(OLAY, yeniFoto.id)).catch(() => {});
+      } else {
+        setAktifFoto((f) => (f && f.id === yeniFoto.id ? { ...f, kalan } : f));
+      }
+    }, 500);
+  }, []);
+
+  const fotoSimdiKapat = useCallback(() => {
+    if (!aktifFoto) return;
+    if (fotoTimerRef.current) {
+      clearInterval(fotoTimerRef.current);
+      fotoTimerRef.current = null;
+    }
+    const hedefId = aktifFoto.id;
+    setAktifFoto((f) => (f ? { ...f, kapaniyor: true, kalan: 0 } : null));
+    setTimeout(() => {
+      setAktifFoto((f) => (f && f.id === hedefId ? null : f));
+      deleteDoc(doc(OLAY, hedefId)).catch(() => {});
+    }, 2200);
+  }, [aktifFoto]);
+
+  useEffect(() => {
+    return () => {
+      if (fotoTimerRef.current) clearInterval(fotoTimerRef.current);
+      if (recTimerRef.current) clearInterval(recTimerRef.current);
+      if (sesAudioRef.current) {
+        try {
+          sesAudioRef.current.pause();
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+  }, []);
+
+  // Çevrimiçi kalp atışı
   useEffect(() => {
     const yaz = () => updateDoc(ODA, { [`gorulme.${benimYer}`]: Date.now(), kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
     yaz();
@@ -138,189 +491,904 @@ export function Oda({ uid, kim, oda, onDegistir }) {
   }, [benimYer]);
   const cevrimici = onun && oda.gorulme && Date.now() - (oda.gorulme[onunYer] || 0) < 75000;
 
-  // olaylar
+  // Canlı olay akışı (Firestore -> anında UI, asla geçmiş yüklemez)
   useEffect(() => {
-    const q = query(OLAY, orderBy('yerelTs', 'desc'), limit(40));
+    const q = query(OLAY, orderBy('yerelTs', 'desc'), limit(30));
     return onSnapshot(q, (snap) => {
       snap.docChanges().forEach((ch) => {
         if (ch.type !== 'added') return;
-        const d = ch.doc.data(); const id = ch.doc.id;
+        const d = ch.doc.data();
+        const id = ch.doc.id;
         if (islenen.current.has(id) || (d.yerelTs || 0) < ACILIS - 4000) return;
         islenen.current.add(id);
         const benden = d.kimden === ben;
+        const gonderenAd = d.ad || (benden ? kim.ad : onunAdi);
+
         if (d.tip === 'fisilti') {
-          const f = { id, metin: d.veri, benden, x: rnd(10, 60), y: rnd(18, 58) };
-          setFisiltilar((l) => [...l.slice(-4), f]);
-          setTimeout(() => setFisiltilar((l) => l.filter((x) => x.id !== id)), 9000);
+          mesajEkle({ id, tur: 'yazi', metin: d.veri, benden, ad: gonderenAd });
+          return;
         }
+        if (d.tip === 'cikartma') {
+          mesajEkle({ id, tur: 'cikartma', cikartmaId: d.veri, benden, ad: gonderenAd });
+          if (d.veri === 'roket' || d.veri === 'ates') efektEkle({ tur: 'nabiz' }, 1500);
+          return;
+        }
+        if (d.tip === 'foto' && d.veri) {
+          fotoBaslat({ id, src: d.veri, kimdenAd: gonderenAd, benden });
+          return;
+        }
+        if (d.tip === 'ses' && d.veri) {
+          setAktifSes({ id, src: d.veri, sure: d.sure || 3, kimdenAd: gonderenAd, benden, durum: 'bekliyor' });
+          // Dinlenmezse 90 sn sonra yok et
+          setTimeout(() => {
+            setAktifSes((s) => (s && s.id === id && s.durum === 'bekliyor' ? null : s));
+            deleteDoc(doc(OLAY, id)).catch(() => {});
+          }, 90000);
+          return;
+        }
+        if (d.tip === 'ses_dinlendi') {
+          setAktifSes((s) => (s && s.id === d.veri ? { ...s, durum: 'siliniyor' } : s));
+          setTimeout(() => setAktifSes((s) => (s && s.id === d.veri ? null : s)), 1600);
+          if (!benden) uyariVer('🔇 Sesin 1 kez dinlendi ve silindi');
+          return;
+        }
+        if (d.tip === 'cark') {
+          const idx = Number(d.indeks || 0) % CARK_DILIMLERI.length;
+          const dilim = CARK_DILIMLERI[idx];
+          setCarkDonuyor(true);
+          setCarkAci((prev) => prev + 1440 + idx * (360 / CARK_DILIMLERI.length));
+          setTimeout(() => {
+            setCarkDonuyor(false);
+            setOyunKart({ tur: '🎡 Aşk Çarkı', metin: dilim.metin, kimden: gonderenAd });
+          }, 2600);
+          return;
+        }
+        if (d.tip === 'oyun_kart') {
+          setOyunKart({ tur: d.altTur || '🎲 Oyun', metin: d.veri, kimden: gonderenAd });
+          return;
+        }
+        if (d.tip === 'ayar_bilgi' && !benden) {
+          uyariVer(d.veri);
+          return;
+        }
+
         if (benden) return;
-        if (d.tip === 'opucuk') { efektEkle({ tur: 'opucuk', uzun: !!d.uzun, x: rnd(15, 75), y: rnd(20, 65) }, d.uzun ? 5200 : 3600); if (d.uzun) efektEkle({ tur: 'nabiz' }, 2400); }
-        if (d.tip === 'emoji') efektEkle({ tur: 'emoji', veri: d.veri }, 4600);
-        if (d.tip === 'kalp') { efektEkle({ tur: 'nabiz' }, 2600); try { navigator.vibrate && navigator.vibrate([90, 140, 90, 700, 90, 140, 90]); } catch { /* */ } }
-        if (d.tip === 'istek') setIstek({ id, metin: d.veri });
-        if (d.tip === 'cevap' && d.veri === 'evet') { efektEkle({ tur: 'patlama' }, 3200); }
+
+        if (d.tip === 'opucuk') {
+          efektEkle({ tur: 'opucuk', uzun: !!d.uzun, x: rnd(15, 75), y: rnd(20, 65) }, d.uzun ? 5200 : 3600);
+          if (d.uzun) efektEkle({ tur: 'nabiz' }, 2400);
+        }
+        if (d.tip === 'emoji') efektEkle({ tur: 'emoji', veri: d.veri }, 4400);
+        if (d.tip === 'kalp') {
+          efektEkle({ tur: 'nabiz' }, 2600);
+          try {
+            navigator.vibrate && navigator.vibrate([90, 140, 90, 500, 90, 140, 90]);
+          } catch {
+            /* */
+          }
+        }
+        if (d.tip === 'istek') setIstek({ id, metin: d.veri, kimdenAd: gonderenAd });
+        if (d.tip === 'cevap') {
+          if (d.veri === 'evet') {
+            efektEkle({ tur: 'patlama' }, 3400);
+            uyariVer(`${onunAdi}: Evet ❤️‍🔥`);
+          } else if (d.veri === 'naz') {
+            efektEkle({ tur: 'emoji', veri: '😏' }, 3000);
+            uyariVer(`${onunAdi}: Biraz nazlanıyor 😏`);
+          } else {
+            uyariVer(`${onunAdi}: Şimdi değil 🌙`);
+          }
+        }
       });
     });
-  }, [ben, efektEkle]);
+  }, [ben, kim.ad, onunAdi, efektEkle, mesajEkle, fotoBaslat, uyariVer]);
 
-  // eski olaylarımı temizle (3 dk)
+  // Katı sıfır-kayıt temizleyici: süresi dolan her olayı Firestore'dan kalıcı olarak sil
   useEffect(() => {
     const temizle = async () => {
       try {
-        const s = await getDocs(query(OLAY, where('kimden', '==', ben)));
-        s.forEach((d) => { if (Date.now() - (d.data().yerelTs || 0) > 180000) deleteDoc(d.ref).catch(() => {}); });
-      } catch { /* */ }
+        const s = await getDocs(query(OLAY, limit(60)));
+        const simdi = Date.now();
+        s.forEach((belge) => {
+          const d = belge.data();
+          const yas = simdi - (d.yerelTs || 0);
+          const limitMs = d.tip === 'foto' ? 70000 : d.tip === 'ses' ? 100000 : 25000;
+          if (yas > limitMs) {
+            deleteDoc(belge.ref).catch(() => {});
+          }
+        });
+      } catch {
+        /* ignore */
+      }
     };
     temizle();
-    const z = setInterval(temizle, 60000);
+    const z = setInterval(temizle, 20000);
     return () => clearInterval(z);
-  }, [ben]);
+  }, []);
 
-  // kameralar
+  // Kamera bağlantısı
   useEffect(() => {
     if (!kamera) return undefined;
-    let bag = null; let akis = null; let iptal = false;
-    yerelAkis().then((s) => {
-      if (iptal) { s.getTracks().forEach((t) => t.stop()); return; }
-      akis = s; setYerel(s);
-      bag = baglan({ gizli: oda.gizli || 'bizim-oda-s9m4k', benim: benimYer, onun: onunYer, akis: s, onUzak: setUzak, onDurum: setDurum });
-    }).catch(() => { setDurum('kamera izni yok'); setKamera(false); });
-    return () => { iptal = true; if (bag) bag.kapat(); if (akis) akis.getTracks().forEach((t) => t.stop()); setYerel(null); setUzak(null); setDurum(''); };
+    let bag = null;
+    let akis = null;
+    let iptal = false;
+    yerelAkis()
+      .then((s) => {
+        if (iptal) {
+          s.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        akis = s;
+        setYerel(s);
+        bag = baglan({
+          gizli: oda.gizli || 'bizim-oda-s9m4k',
+          benim: benimYer,
+          onun: onunYer,
+          akis: s,
+          onUzak: setUzak,
+          onDurum: setDurum,
+        });
+      })
+      .catch(() => {
+        setDurum('kamera izni yok');
+        setKamera(false);
+      });
+    return () => {
+      iptal = true;
+      if (bag) bag.kapat();
+      if (akis) akis.getTracks().forEach((t) => t.stop());
+      setYerel(null);
+      setUzak(null);
+      setDurum('');
+    };
   }, [kamera, benimYer, onunYer, oda.gizli]);
-  useEffect(() => { if (yerelVid.current) yerelVid.current.srcObject = yerel; }, [yerel, sadeceBiz]);
-  useEffect(() => { if (uzakVid.current) uzakVid.current.srcObject = uzak; }, [uzak, sadeceBiz]);
-  useEffect(() => { if (yerel) yerel.getAudioTracks().forEach((t) => { t.enabled = !sesKapali; }); }, [sesKapali, yerel]);
 
-  // eylemler
-  const modDegistir = (yeniMod) => updateDoc(ODA, { mod: yeniMod, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
-
-  const fisilda = async () => {
-    const t = yazi.trim(); if (!t) return;
-    setYazi('');
-    const kucuk = t.toLocaleLowerCase('tr');
-    if (kucuk === 'sex' || (oda.anahtar && kucuk === oda.anahtar)) {
-      await modDegistir(ask ? 'normal' : 'ask');
-      if (!ask) { efektEkle({ tur: 'patlama' }, 3200); gonder('cevap', 'evet'); }
-      return;
+  useEffect(() => {
+    if (yerelVid.current) yerelVid.current.srcObject = yerel;
+  }, [yerel, sadeceBiz]);
+  useEffect(() => {
+    if (uzakVid.current) uzakVid.current.srcObject = uzak;
+  }, [uzak, sadeceBiz]);
+  useEffect(() => {
+    if (yerel) {
+      yerel.getAudioTracks().forEach((t) => {
+        t.enabled = !sesKapali;
+      });
     }
-    gonder('fisilti', t.slice(0, 280));
+  }, [sesKapali, yerel]);
+
+  // ── Tema & Font Senkron Değiştirici (Biri değiştirince İKİSİNDE DE anında değişir)
+  const temaDegistir = (yeniTema) => {
+    updateDoc(ODA, { tema: yeniTema, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
+    const t = TEMALAR[yeniTema];
+    if (t) gonder('ayar_bilgi', `${t.emoji} ${kim.ad} oda temasını ${t.ad} yaptı`);
   };
-  const opucukBas = () => { basili.current = Date.now(); };
+
+  const fontDegistir = (yeniFont) => {
+    updateDoc(ODA, { font: yeniFont, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
+    const f = FONTLAR[yeniFont];
+    if (f) gonder('ayar_bilgi', `✍️ ${kim.ad} yazı stilini ${f.ad} yaptı`);
+  };
+
+  // ── Mesaj Gönder (10 saniye okunabilir kalır)
+  const fisilda = () => {
+    const t = yazi.trim();
+    if (!t) return;
+    setYazi('');
+    gonder('fisilti', t.slice(0, 260));
+  };
+
+  // ── Çıkartma Gönder
+  const cikartmaGonder = (cikId) => {
+    gonder('cikartma', cikId);
+    setCekmece(null);
+    try {
+      navigator.vibrate && navigator.vibrate(25);
+    } catch {
+      /* */
+    }
+  };
+
+  // ── Anlık Fotoğraf Seç ve Gönder (60 sn)
+  const fotoSecildi = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    setFotoYukleniyor(true);
+    try {
+      const dataUrl = await fotoSikistir(f);
+      await gonder('foto', dataUrl);
+      uyariVer('📸 Anlık foto gönderildi (1 dk sonra silinecek)');
+    } catch {
+      uyariVer('Fotoğraf hazırlanamadı, tekrar dene.');
+    } finally {
+      setFotoYukleniyor(false);
+    }
+  };
+
+  // ── Anlık Ses Kaydı Başlat / Durdur / Gönder (1 Kez Dinleme Hakkı)
+  const sesKayitBaslat = async () => {
+    if (kayitDurum) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime =
+        typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported('audio/mp4')
+          ? 'audio/mp4'
+          : '';
+      const rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
+      recChunksRef.current = [];
+      recSureRef.current = 0;
+
+      rec.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recChunksRef.current.push(ev.data);
+      };
+
+      mediaRecRef.current = { rec, stream, iptal: false };
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const iptalEdildi = mediaRecRef.current && mediaRecRef.current.iptal;
+        mediaRecRef.current = null;
+        if (iptalEdildi || recChunksRef.current.length === 0) return;
+        const blob = new Blob(recChunksRef.current, { type: rec.mimeType || 'audio/webm' });
+        const sure = Math.max(1, recSureRef.current);
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (typeof reader.result === 'string' && reader.result.length < 750000) {
+            gonder('ses', reader.result, { sure });
+          } else {
+            uyariVer('Ses kaydı çok uzun oldu, biraz daha kısa dene.');
+          }
+        };
+        reader.readAsDataURL(blob);
+      };
+
+      rec.start();
+      setKayitDurum({ sure: 0 });
+      recTimerRef.current = setInterval(() => {
+        recSureRef.current += 1;
+        setKayitDurum({ sure: recSureRef.current });
+        if (recSureRef.current >= 40) {
+          sesKayitBitir(false);
+        }
+      }, 1000);
+    } catch {
+      uyariVer('Mikrofon izni verilmedi.');
+    }
+  };
+
+  const sesKayitBitir = (iptal = false) => {
+    if (recTimerRef.current) {
+      clearInterval(recTimerRef.current);
+      recTimerRef.current = null;
+    }
+    setKayitDurum(null);
+    if (mediaRecRef.current) {
+      mediaRecRef.current.iptal = iptal;
+      try {
+        if (mediaRecRef.current.rec.state !== 'inactive') {
+          mediaRecRef.current.rec.stop();
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+
+  // ── 1 Kez Dinleme Hakkı Olan Sesi Oynat ve Bitince Anında Sil
+  const sesiBirKezDinle = () => {
+    if (!aktifSes || aktifSes.durum !== 'bekliyor' || aktifSes.benden) return;
+    const hedefId = aktifSes.id;
+    const src = aktifSes.src;
+    setAktifSes((s) => (s && s.id === hedefId ? { ...s, durum: 'caliyor' } : s));
+
+    const bitirVeSil = () => {
+      setAktifSes((s) => (s && s.id === hedefId ? { ...s, durum: 'siliniyor' } : s));
+      deleteDoc(doc(OLAY, hedefId)).catch(() => {});
+      gonder('ses_dinlendi', hedefId);
+      setTimeout(() => {
+        setAktifSes((s) => (s && s.id === hedefId ? null : s));
+      }, 1600);
+    };
+
+    try {
+      const audio = new Audio(src);
+      sesAudioRef.current = audio;
+      audio.onended = bitirVeSil;
+      audio.onerror = bitirVeSil;
+      audio.play().catch(bitirVeSil);
+    } catch {
+      bitirVeSil();
+    }
+  };
+
+  // ── Mini Oyun Eylemleri
+  const carkiCevir = () => {
+    if (carkDonuyor) return;
+    const indeks = Math.floor(Math.random() * CARK_DILIMLERI.length);
+    gonder('cark', '', { indeks });
+    setCekmece(null);
+  };
+
+  const kartCek = (tur) => {
+    const havuz = tur === 'dogruluk' ? DOGRULUK_KARTLARI : CESARET_KARTLARI;
+    const metin = havuz[Math.floor(Math.random() * havuz.length)];
+    gonder('oyun_kart', metin, { altTur: tur === 'dogruluk' ? '💎 Doğruluk' : '🔥 Cesaret' });
+    setCekmece(null);
+  };
+
+  const atesiYukselt = () => {
+    const yeni = Math.min(100, barometre + 14);
+    updateDoc(ODA, { barometre: yeni, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
+    efektEkle({ tur: 'nabiz' }, 900);
+    try {
+      navigator.vibrate && navigator.vibrate(25);
+    } catch {
+      /* */
+    }
+    if (yeni >= 100) {
+      gonder('cevap', 'evet');
+      efektEkle({ tur: 'patlama' }, 3600);
+      setTimeout(() => {
+        updateDoc(ODA, { barometre: 0, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {});
+      }, 4200);
+    }
+  };
+
+  const opucukBas = () => {
+    basili.current = Date.now();
+  };
   const opucukBirak = () => {
-    const uzun = Date.now() - basili.current > 600;
+    const uzun = Date.now() - basili.current > 550;
     gonder('opucuk', '', { uzun });
     efektEkle({ tur: 'opucuk', uzun: false, x: 78, y: 70 }, 1800);
   };
 
   return (
-    <div className={`oda ${ask ? 'ask' : 'normal'}`}>
+    <div
+      className={`oda tema-${temaId} font-${fontId}`}
+      style={{ '--secili-font': aktifFont.family }}
+    >
+      {/* Arka Plan Ambiyansı */}
       <div className="arka" aria-hidden>
-        {ask && Array.from({ length: 18 }, (_, i) => <span key={i} className="yaprak" style={{ left: `${(i * 37) % 100}%`, animationDelay: `${-i * 1.7}s`, animationDuration: `${12 + (i % 5) * 3}s` }} />)}
-        {Array.from({ length: 14 }, (_, i) => <span key={`b${i}`} className="bokeh" style={{ left: `${(i * 53) % 100}%`, top: `${(i * 31) % 100}%`, animationDelay: `${-i * 2}s` }} />)}
+        {Array.from({ length: 14 }, (_, i) => (
+          <span
+            key={i}
+            className="yaprak"
+            style={{
+              left: `${(i * 37) % 100}%`,
+              animationDelay: `${-i * 1.9}s`,
+              animationDuration: `${13 + (i % 5) * 3}s`,
+            }}
+          />
+        ))}
+        {Array.from({ length: 10 }, (_, i) => (
+          <span
+            key={`b${i}`}
+            className="bokeh"
+            style={{
+              left: `${(i * 53) % 100}%`,
+              top: `${(i * 31) % 100}%`,
+              animationDelay: `${-i * 2}s`,
+            }}
+          />
+        ))}
       </div>
 
+      {/* Üst Başlık */}
       <header className="ust">
-        <div>
-          <div className="baslik">{ask ? 'Aşk Modu' : 'Bizim Oda'}</div>
-          <div className="kim"><span className={`nokta ${cevrimici ? 'acik' : ''}`} /> {kim.ad} & {onunAdi}</div>
+        <div className="ust-sol">
+          <div className="baslik">Terabithia Odası</div>
+          <div className="kim">
+            <span className={`nokta ${cevrimici ? 'acik' : ''}`} />
+            <span>
+              {kim.ad} &amp; {onunAdi} · {cevrimici ? 'Burada' : 'Bekleniyor'}
+            </span>
+          </div>
         </div>
         <div className="ust-dugmeler">
-          <button className={`kucuk ${ask ? 'secili' : ''}`} onClick={() => { modDegistir(ask ? 'normal' : 'ask'); if (!ask) efektEkle({ tur: 'patlama' }, 3000); }} title={ask ? 'Normal moda dön' : 'Aşk Modu'}>
-            {ask ? '🌙' : '❤️‍🔥'}
+          <button
+            className={`kucuk ${cekmece === 'ayar' ? 'secili' : ''}`}
+            onClick={() => setCekmece((c) => (c === 'ayar' ? null : 'ayar'))}
+            title="Tema & Font Ayarı (İkinizde de değişir)"
+          >
+            🎨
           </button>
-          <button className={`kucuk ${kamera ? 'secili' : ''}`} onClick={() => setKamera((k) => !k)} title="Kamera">🎥</button>
-          {kamera && <button className={`kucuk ${sadeceBiz ? 'secili' : ''}`} onClick={() => setSadeceBiz((s) => !s)} title="Sadece biz">🕯️</button>}
-          {kamera && <button className="kucuk" onClick={() => setSesKapali((s) => !s)} title="Mikrofon">{sesKapali ? '🔇' : '🎙️'}</button>}
-          <button className="kucuk" onClick={onDegistir} title="Samet / Melike değiştir">⇄</button>
+          <button
+            className={`kucuk ${kamera ? 'secili' : ''}`}
+            onClick={() => setKamera((k) => !k)}
+            title="Kamera"
+          >
+            🎥
+          </button>
+          {kamera && (
+            <button
+              className={`kucuk ${sadeceBiz ? 'secili' : ''}`}
+              onClick={() => setSadeceBiz((s) => !s)}
+              title="Yan Yana"
+            >
+              🕯️
+            </button>
+          )}
+          {kamera && (
+            <button className="kucuk" onClick={() => setSesKapali((s) => !s)} title="Mikrofon">
+              {sesKapali ? '🔇' : '🎙️'}
+            </button>
+          )}
+          <button className="kucuk" onClick={onDegistir} title="Samet / Melike değiştir">
+            ⇄
+          </button>
+          <button className="kucuk" onClick={onKilitle} title="Odayı Kilitle">
+            🔒
+          </button>
         </div>
       </header>
 
+      {/* Gizli Fotoğraf Girişi */}
+      <input
+        ref={fotoInput}
+        type="file"
+        accept="image/*"
+        onChange={fotoSecildi}
+        style={{ display: 'none' }}
+      />
+
+      {/* Orta Sahne: Kamera / Terabithia Kalbi + Dengeli 10 sn Mesaj Akışı + Anlık Ses + Anlık Foto */}
       <main className={`sahne ${sadeceBiz ? 'sadece' : ''}`}>
         {kamera ? (
           <div className={`kameralar ${sadeceBiz ? 'yan' : ''}`}>
             <div className="kare uzak">
               <video ref={uzakVid} autoPlay playsInline />
-              {!uzak && <div className="bekle">{durum === 'kamera izni yok' ? 'Kamera izni verilmedi' : `${onunAdi} bekleniyor…`}</div>}
+              {!uzak && (
+                <div className="bekle">
+                  {durum === 'kamera izni yok' ? 'Kamera izni verilmedi' : `${onunAdi} bekleniyor…`}
+                </div>
+              )}
             </div>
             <div className="kare yerel">
               <video ref={yerelVid} autoPlay playsInline muted />
             </div>
-            {sadeceBiz && <div className="kalp-cerceve" aria-hidden>❤</div>}
+            {sadeceBiz && (
+              <div className="kalp-cerceve" aria-hidden>
+                ❤
+              </div>
+            )}
           </div>
         ) : (
           <div className="bos">
-            <div className="buyuk-kalp">{ask ? '❤️‍🔥' : '🌙'}</div>
-            <p>{ask ? `${onunAdi} ile sadece siz…` : 'Fısılda, öp, bir emoji gönder.'}</p>
+            <div className="buyuk-kalp">{temaId === 'mor' ? '✨' : temaId === 'siyah' ? '🖤' : '❤️‍🔥'}</div>
+            <p className="bos-alt">Bizim Terabithiamız · Hiçbir şey kaydedilmez</p>
           </div>
         )}
-        <div className="fisiltilar">
-          {fisiltilar.map((f) => <p key={f.id} className={`fisilti ${f.benden ? 'benden' : ''}`} style={{ left: `${f.x}%`, top: `${f.y}%` }}>{f.metin}</p>)}
+
+        {/* Anlık 1 Kez Dinlenebilen Ses Kapsülü */}
+        <AnlikSesKapsulu ses={aktifSes} onDinle={sesiBirKezDinle} />
+
+        {/* Dengeli 10 Saniyelik Okunabilir Mesaj & Çıkartma Akışı (İki taraf aynı anda yazsa da üst üste binmez!) */}
+        <div className="mesaj-akisi" aria-live="polite">
+          {mesajlar.map((m) => (
+            <div
+              key={m.id}
+              className={`mesaj-satir ${m.benden ? 'sag' : 'sol'} ${m.siliniyor ? 'mesaj-silin' : ''}`}
+            >
+              {m.tur === 'cikartma' ? (
+                <div className="cikartma-balon">
+                  <span className="mesaj-ad">{m.ad}</span>
+                  <div className={`cikartma-kutu ${(CIKARTMALAR.find((c) => c.id === m.cikartmaId) || {}).anim || ''}`}>
+                    <CikartmaSvg id={m.cikartmaId} size={126} />
+                  </div>
+                </div>
+              ) : (
+                <div className={`mesaj-balon ${m.benden ? 'benden' : 'ondan'}`}>
+                  <span className="mesaj-ad">{m.ad}</span>
+                  <p className="mesaj-metin">{m.metin}</p>
+                  <span className="mesaj-sure-cubuk" aria-hidden />
+                </div>
+              )}
+            </div>
+          ))}
         </div>
+
+        {/* Anlık Fotoğraf Katmanı (Yavaş Açılır · 60 sn · Ağır Çekim Silinir) */}
+        <AnlikFotoKatmani foto={aktifFoto} onKapat={fotoSimdiKapat} />
       </main>
 
       <Efektler liste={efekt} />
 
+      {/* Bildirim Hapı */}
+      {bildirim && <div className="bildirim-hap">{bildirim}</div>}
+
+      {/* Gelen Teklif Kartı */}
       {istek && (
         <div className="istek-kart">
-          <div className="istek-ust">{onunAdi} soruyor</div>
+          <div className="istek-ust">💌 {istek.kimdenAd || onunAdi} teklif ediyor</div>
           <p>{istek.metin}</p>
           <div className="istek-dugmeler">
-            <button className="dugme altin" onClick={() => { gonder('cevap', 'evet'); efektEkle({ tur: 'patlama' }, 3200); setIstek(null); }}>Evet ❤️‍🔥</button>
-            <button className="dugme sade" onClick={() => { gonder('cevap', 'sonra'); setIstek(null); }}>Şimdi değil 🌙</button>
+            <button
+              className="dugme altin"
+              onClick={() => {
+                gonder('cevap', 'evet');
+                efektEkle({ tur: 'patlama' }, 3400);
+                setIstek(null);
+              }}
+            >
+              Evet ❤️‍🔥
+            </button>
+            <button
+              className="dugme mor-btn"
+              onClick={() => {
+                gonder('cevap', 'naz');
+                efektEkle({ tur: 'emoji', veri: '😏' }, 2400);
+                setIstek(null);
+              }}
+            >
+              Nazlanıyorum 😏
+            </button>
+            <button
+              className="dugme sade"
+              onClick={() => {
+                gonder('cevap', 'sonra');
+                setIstek(null);
+              }}
+            >
+              Şimdi değil 🌙
+            </button>
           </div>
         </div>
       )}
 
-      {istekAc && (
-        <div className="sayfa" onClick={() => setIstekAc(false)}>
+      {/* Ortak Oyun / Çark Sonuç Kartı */}
+      {oyunKart && (
+        <div className="istek-kart">
+          <div className="istek-ust">
+            {oyunKart.tur} · {oyunKart.kimden}
+          </div>
+          <p>{oyunKart.metin}</p>
+          <div className="istek-dugmeler">
+            <button className="dugme altin" onClick={() => setOyunKart(null)}>
+              Tamam ✨
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 🎨 TEMA & FONT ÇEKMECESİ (Biri değiştirince ikisinde de anında değişir) */}
+      {cekmece === 'ayar' && (
+        <div className="sayfa" onClick={() => setCekmece(null)}>
           <div className="sayfa-ic" onClick={(e) => e.stopPropagation()}>
-            <div className="istek-ust">Ona sor</div>
-            {ISTEKLER.map((m) => <button key={m} className="secenek" onClick={() => { gonder('istek', m); setIstekAc(false); }}>{m}</button>)}
-            <p className="not">O &quot;evet&quot; demeden hiçbir şey olmaz.</p>
+            <div className="cekmece-ust">
+              <div className="istek-ust">🎨 Ortak Tema &amp; Yazı Stili</div>
+              <button className="kapat-x" onClick={() => setCekmece(null)}>✕</button>
+            </div>
+            <p className="cekmece-not">Biri değiştirdiğinde ikinizin ekranı da anında güncellenir.</p>
+
+            <div className="ayar-grup">
+              <span className="ayar-baslik">Oda Teması</span>
+              <div className="tema-grid">
+                {Object.values(TEMALAR).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className={`tema-sec ${temaId === t.id ? 'secili' : ''}`}
+                    style={{ background: t.onizleme }}
+                    onClick={() => temaDegistir(t.id)}
+                  >
+                    <span>{t.emoji}</span>
+                    <strong>{t.ad}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="ayar-grup">
+              <span className="ayar-baslik">Beyaz Yazı Fontu</span>
+              <div className="font-grid">
+                {Object.values(FONTLAR).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`font-sec ${fontId === f.id ? 'secili' : ''}`}
+                    style={{ fontFamily: f.family }}
+                    onClick={() => fontDegistir(f.id)}
+                  >
+                    <strong>{f.ad}</strong>
+                    <span>{f.ornek}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}
 
+      {/* ✨ ÇIKARTMA ÇEKMECESİ */}
+      {cekmece === 'cikartma' && (
+        <div className="sayfa" onClick={() => setCekmece(null)}>
+          <div className="sayfa-ic" onClick={(e) => e.stopPropagation()}>
+            <div className="cekmece-ust">
+              <div className="istek-ust">✨ Terabithia Çıkartmaları (10 sn sonra silinir)</div>
+              <button className="kapat-x" onClick={() => setCekmece(null)}>✕</button>
+            </div>
+            <div className="cikartma-grid">
+              {CIKARTMALAR.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="cikartma-sec"
+                  onClick={() => cikartmaGonder(c.id)}
+                >
+                  <CikartmaSvg id={c.id} size={74} />
+                  <span>{c.ad}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 🎲 OYUNLAR & TEKLİFLER ÇEKMECESİ */}
+      {cekmece === 'oyun' && (
+        <div className="sayfa" onClick={() => setCekmece(null)}>
+          <div className="sayfa-ic oyun-cekmece" onClick={(e) => e.stopPropagation()}>
+            <div className="cekmece-ust">
+              <div className="istek-ust">🎲 Terabithia Oyunları &amp; Teklifler</div>
+              <button className="kapat-x" onClick={() => setCekmece(null)}>✕</button>
+            </div>
+
+            <div className="oyun-sekmeler">
+              {[
+                ['teklif', '💌 Teklifler'],
+                ['cark', '🎡 Aşk Çarkı'],
+                ['kart', '🎲 Doğruluk/Cesaret'],
+                ['baro', '🔥 Ateş Ölçer'],
+              ].map(([k, ad]) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`paket ${oyunSekme === k ? 'secili' : ''}`}
+                  onClick={() => setOyunSekme(k)}
+                >
+                  {ad}
+                </button>
+              ))}
+            </div>
+
+            {oyunSekme === 'teklif' && (
+              <div className="teklif-liste">
+                <div className="ozel-teklif-satir">
+                  <input
+                    className="fisilti-girdi"
+                    placeholder="Kendi özel teklifini yaz…"
+                    value={ozelTeklif}
+                    maxLength={140}
+                    onChange={(e) => setOzelTeklif(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && ozelTeklif.trim()) {
+                        gonder('istek', ozelTeklif.trim());
+                        setOzelTeklif('');
+                        setCekmece(null);
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="eylem gonder"
+                    onClick={() => {
+                      if (!ozelTeklif.trim()) return;
+                      gonder('istek', ozelTeklif.trim());
+                      setOzelTeklif('');
+                      setCekmece(null);
+                    }}
+                  >
+                    ➤
+                  </button>
+                </div>
+                {ISTEKLER.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="secenek"
+                    onClick={() => {
+                      gonder('istek', m);
+                      setCekmece(null);
+                      uyariVer('💌 Teklif gönderildi');
+                    }}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {oyunSekme === 'cark' && (
+              <div className="cark-alan">
+                <div className="cark-ok" aria-hidden>▼</div>
+                <div
+                  className="cark-daire"
+                  style={{ transform: `rotate(${carkAci}deg)` }}
+                >
+                  {CARK_DILIMLERI.map((d, i) => (
+                    <span
+                      key={d.id}
+                      className="cark-etiket"
+                      style={{ transform: `rotate(${i * 45 + 22.5}deg) translateY(-64px)` }}
+                    >
+                      {d.kisa.split(' ')[0]}
+                    </span>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="dugme altin"
+                  disabled={carkDonuyor}
+                  onClick={carkiCevir}
+                >
+                  {carkDonuyor ? 'Çark Dönüyor… ✨' : '🎡 Aşk Çarkını Çevir'}
+                </button>
+                <p className="cekmece-not">Çark ikinizin ekranında aynı anda döner ve görev çıkar.</p>
+              </div>
+            )}
+
+            {oyunSekme === 'kart' && (
+              <div className="kart-alan">
+                <p className="cekmece-not">Bir kart çek; ikinizin ekranında aynı anda açılır.</p>
+                <div className="kart-dugmeler">
+                  <button type="button" className="kart-btn dogruluk" onClick={() => kartCek('dogruluk')}>
+                    <span>💎</span>
+                    <strong>Doğruluk</strong>
+                    <small>Samimi &amp; cesur soru</small>
+                  </button>
+                  <button type="button" className="kart-btn cesaret" onClick={() => kartCek('cesaret')}>
+                    <span>🔥</span>
+                    <strong>Cesaret</strong>
+                    <small>Anlık görev (foto/ses/öpücük)</small>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {oyunSekme === 'baro' && (
+              <div className="baro-alan">
+                <div className="baro-yuzde">🔥 %{barometre}</div>
+                <div className="baro-cubuk-dis">
+                  <div className="baro-cubuk-ic" style={{ width: `${barometre}%` }} />
+                </div>
+                <p className="cekmece-not">İkiniz birlikte dokunup %100 yapın — Terabithia patlaması başlasın!</p>
+                <button type="button" className="dugme altin" onClick={atesiYukselt}>
+                  ❤️‍🔥 Ateşi Yükselt (+%14)
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Alt Kontrol Çubuğu */}
       <footer className="alt">
         <div className="paketler">
           {Object.entries(PAKETLER).map(([k, p]) => (
-            <button key={k} className={`paket ${paket === k ? 'secili' : ''}`} onClick={() => updateDoc(ODA, { paket: k, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {})}>{p.ad}</button>
+            <button
+              key={k}
+              className={`paket ${paket === k ? 'secili' : ''}`}
+              onClick={() => updateDoc(ODA, { paket: k, kapiAnahtar: KAPI_ANAHTAR }).catch(() => {})}
+            >
+              {p.ad}
+            </button>
           ))}
         </div>
         <div className="emojiler">
           {PAKETLER[paket].emojiler.map((e) => (
-            <button key={e} className="emoji" onClick={() => { gonder('emoji', e); efektEkle({ tur: 'emoji', veri: e }, 3000); }}>{e}</button>
+            <button
+              key={e}
+              className="emoji"
+              onClick={() => {
+                gonder('emoji', e);
+                efektEkle({ tur: 'emoji', veri: e }, 3000);
+              }}
+            >
+              {e}
+            </button>
           ))}
         </div>
-        <div className="eylemler">
-          <button className="eylem opucuk-dugme" onPointerDown={opucukBas} onPointerUp={opucukBirak} title="Öpücük (basılı tut: uzun öpücük)">💋</button>
-          <button className="eylem" onClick={() => { gonder('kalp'); efektEkle({ tur: 'nabiz' }, 1600); }} title="Kalbim">💓</button>
-          <button className="eylem" onClick={() => setIstekAc(true)} title="İstek">💌</button>
-          <input className="fisilti-girdi" placeholder={ask ? 'Kulağına fısılda…' : 'Fısılda…'} value={yazi} maxLength={280}
-            onChange={(e) => setYazi(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') fisilda(); }} />
-          <button className="eylem gonder" onClick={fisilda}>➤</button>
-        </div>
+
+        {/* Canlı Ses Kayıt Çubuğu */}
+        {kayitDurum ? (
+          <div className="kayit-bar">
+            <span className="kayit-nokta" />
+            <span className="kayit-sure">
+              Ses kaydediliyor · 0:{String(kayitDurum.sure).padStart(2, '0')} (1 kez dinlenecek)
+            </span>
+            <button type="button" className="kayit-iptal" onClick={() => sesKayitBitir(true)}>
+              İptal
+            </button>
+            <button type="button" className="eylem gonder" onClick={() => sesKayitBitir(false)} title="Gönder">
+              ➤
+            </button>
+          </div>
+        ) : (
+          <div className="eylemler">
+            <button
+              className="eylem opucuk-dugme"
+              onPointerDown={opucukBas}
+              onPointerUp={opucukBirak}
+              title="Öpücük (basılı tut: uzun öpücük)"
+            >
+              💋
+            </button>
+            <button
+              className="eylem"
+              disabled={fotoYukleniyor}
+              onClick={() => fotoInput.current && fotoInput.current.click()}
+              title="Anlık Fotoğraf At (1 dk)"
+            >
+              {fotoYukleniyor ? '⏳' : '📸'}
+            </button>
+            <button
+              className="eylem"
+              onClick={sesKayitBaslat}
+              title="Anlık Ses Kaydı (1 kez dinlenir)"
+            >
+              🎙️
+            </button>
+            <button
+              className={`eylem ${cekmece === 'cikartma' ? 'secili-eylem' : ''}`}
+              onClick={() => setCekmece((c) => (c === 'cikartma' ? null : 'cikartma'))}
+              title="Çıkartmalar"
+            >
+              ✨
+            </button>
+            <button
+              className={`eylem ${cekmece === 'oyun' ? 'secili-eylem' : ''}`}
+              onClick={() => setCekmece((c) => (c === 'oyun' ? null : 'oyun'))}
+              title="Oyunlar & Teklifler"
+            >
+              🎲
+            </button>
+            <input
+              className="fisilti-girdi"
+              placeholder="Fısılda (10 sn)…"
+              value={yazi}
+              maxLength={260}
+              onChange={(e) => setYazi(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') fisilda();
+              }}
+            />
+            <button className="eylem gonder" onClick={fisilda} title="Gönder">
+              ➤
+            </button>
+          </div>
+        )}
       </footer>
     </div>
   );
 }
 
+// ───────────────────────────── UYGULAMA KÖKÜ
 export default function App() {
+  const [kilitAcik, setKilitAcik] = useState(() => {
+    try {
+      return sessionStorage.getItem('terabithia_kilit_acik') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [uid, setUid] = useState(() => cihazKimligi());
   const [kim, setKim] = useState(() => baslangicKimlik());
   const [oda, setOda] = useState(null);
   const [hazir, setHazir] = useState(false);
 
-  // Anonim auth açıksa kullan, kapalıysa yerel cihaz kimliğiyle kesintisiz devam et
   useEffect(() => {
     signInAnonymously(auth)
-      .then((res) => { if (res && res.user && res.user.uid) setUid(res.user.uid); })
+      .then((res) => {
+        if (res && res.user && res.user.uid) setUid(res.user.uid);
+      })
       .catch(() => {});
   }, []);
 
-  // Kimlik belli olunca (Oda'dan otomatik gelince veya 1 kez seçilince) odayı otomatik aç/katıl
   useEffect(() => {
-    if (!kim || !uid) return undefined;
+    if (!kilitAcik || !kim || !uid) return undefined;
     let iptal = false;
     (async () => {
       try {
@@ -331,7 +1399,10 @@ export default function App() {
             uyeler: { [kim.slot]: uid },
             adlar: { a: kim.slot === 'a' ? kim.ad : 'Samet', b: kim.slot === 'b' ? kim.ad : 'Melike' },
             mod: 'ask',
+            tema: 'pembe',
+            font: 'modern',
             paket: 'atesli',
+            barometre: 0,
             anahtar: 'sex',
             gizli: 'bizim-oda-s9m4k',
             gorulme: { [kim.slot]: Date.now() },
@@ -345,20 +1416,33 @@ export default function App() {
             [`gorulme.${kim.slot}`]: Date.now(),
           });
         }
-      } catch { /* dinleyici aşağıda yedekler */ }
+      } catch {
+        /* dinleyici aşağıda yedekler */
+      }
       if (!iptal) setHazir(true);
     })();
 
-    const unsub = onSnapshot(ODA, (s) => {
-      if (s.exists()) setOda(s.data());
-      setHazir(true);
-    }, () => setHazir(true));
-    return () => { iptal = true; unsub(); };
-  }, [kim, uid]);
+    const unsub = onSnapshot(
+      ODA,
+      (s) => {
+        if (s.exists()) setOda(s.data());
+        setHazir(true);
+      },
+      () => setHazir(true)
+    );
+    return () => {
+      iptal = true;
+      unsub();
+    };
+  }, [kilitAcik, kim, uid]);
 
   const sec = (slot, ad) => {
     const k = { slot, ad };
-    try { localStorage.setItem('bizim_oda_kim', JSON.stringify(k)); } catch { /* ignore */ }
+    try {
+      localStorage.setItem('bizim_oda_kim', JSON.stringify(k));
+    } catch {
+      /* ignore */
+    }
     setKim(k);
   };
 
@@ -369,33 +1453,61 @@ export default function App() {
     sec(yeniSlot, yeniAd);
   };
 
-  // İlk kez doğrudan linkten açıldıysa sadece tek tık "Samet / Melike" seçimi (Oda kur / kod yok!)
+  const kilitle = () => {
+    try {
+      sessionStorage.removeItem('terabithia_kilit_acik');
+    } catch {
+      /* ignore */
+    }
+    setKilitAcik(false);
+  };
+
+  // 1) Önce 20.08.2026 şifre kapısı
+  if (!kilitAcik) {
+    return <SifreKapisi onAcildi={() => setKilitAcik(true)} />;
+  }
+
+  // 2) Kimlik seçilmediyse tek tık Samet / Melike
   if (!kim) {
     return (
       <div className="kapi">
-        <div className="kapi-kalp">❤️‍🔥</div>
-        <h1>Bizim Oda</h1>
-        <p>Tek dokunuşla gir; bir daha sorulmaz.</p>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 300 }}>
-          <button className="dugme altin" onClick={() => sec('a', 'Samet')}>Samet olarak gir</button>
-          <button className="dugme sade" onClick={() => sec('b', 'Melike')}>Melike olarak gir</button>
+        <div className="kapi-kart">
+          <div className="kapi-kalp">✨</div>
+          <div className="kapi-etiket">BİZİM TERABITHIAMIZ</div>
+          <h1>Terabithia Odası</h1>
+          <p>Tek dokunuşla gir; bir daha sorulmaz.</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 300, margin: '8px auto 0' }}>
+            <button className="dugme altin" onClick={() => sec('a', 'Samet')}>
+              Samet olarak gir
+            </button>
+            <button className="dugme sade" onClick={() => sec('b', 'Melike')}>
+              Melike olarak gir
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   if (!hazir && !oda) {
-    return <div className="kapi"><div className="kapi-kalp">❤️‍🔥</div></div>;
+    return (
+      <div className="kapi">
+        <div className="kapi-kalp">✨</div>
+      </div>
+    );
   }
 
   const varsayilanOda = oda || {
     uyeler: { [kim.slot]: uid },
     adlar: { a: 'Samet', b: 'Melike' },
     mod: 'ask',
+    tema: 'pembe',
+    font: 'modern',
     paket: 'atesli',
+    barometre: 0,
     anahtar: 'sex',
     gizli: 'bizim-oda-s9m4k',
   };
 
-  return <Oda uid={uid} kim={kim} oda={varsayilanOda} onDegistir={kisiDegistir} />;
+  return <Oda uid={uid} kim={kim} oda={varsayilanOda} onDegistir={kisiDegistir} onKilitle={kilitle} />;
 }
