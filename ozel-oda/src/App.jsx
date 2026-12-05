@@ -124,8 +124,122 @@ function fotoSikistir(file) {
   });
 }
 
+// ───────────────────────────── UYGULAMAYI İNDİR (iPhone & Android Tam Ekran PWA)
+function usePwaInstall() {
+  const [standalone, setStandalone] = useState(() => {
+    try {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.navigator.standalone === true
+      );
+    } catch {
+      return false;
+    }
+  });
+  const [deferred, setDeferred] = useState(() =>
+    typeof window !== 'undefined' ? window.__terabithiaInstallPrompt : null
+  );
+  const [rehberAcik, setRehberAcik] = useState(false);
+
+  const isIos = (() => {
+    try {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    } catch {
+      return false;
+    }
+  })();
+
+  useEffect(() => {
+    const onReady = () => setDeferred(window.__terabithiaInstallPrompt);
+    const onInstalled = () => {
+      window.__terabithiaInstallPrompt = null;
+      setDeferred(null);
+      setStandalone(true);
+      setRehberAcik(false);
+    };
+    window.addEventListener('terabithia-install-ready', onReady);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('terabithia-install-ready', onReady);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const indirBaslat = async () => {
+    const promptEv = deferred || window.__terabithiaInstallPrompt;
+    if (promptEv) {
+      try {
+        promptEv.prompt();
+        const choice = await promptEv.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          window.__terabithiaInstallPrompt = null;
+          setDeferred(null);
+        }
+        return;
+      } catch {
+        /* yedek rehber aç */
+      }
+    }
+    setRehberAcik(true);
+  };
+
+  return { standalone, isIos, hasNativePrompt: !!deferred, rehberAcik, setRehberAcik, indirBaslat };
+}
+
+function UygulamaIndirModali({ acik, isIos, onKapat }) {
+  if (!acik) return null;
+  return (
+    <div className="sayfa" style={{ zIndex: 60 }} onClick={onKapat}>
+      <div className="sayfa-ic indir-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="cekmece-ust">
+          <div className="istek-ust">📲 Terabithia Odası · Tam Ekran Uygulama</div>
+          <button type="button" className="kapat-x" onClick={onKapat}>
+            ✕
+          </button>
+        </div>
+        <div className="indir-onizleme">
+          <img src="/icon-192.png" alt="Terabithia ikonu" className="indir-ikon" />
+          <div>
+            <strong>Terabithia Odası</strong>
+            <span>Tarayıcı çubuğu olmadan tam ekran uygulama gibi açılır ✨</span>
+          </div>
+        </div>
+        {isIos ? (
+          <ol className="indir-adimlar">
+            <li>
+              <strong>1.</strong> Safari&apos;de ekranın altındaki <strong>Paylaş (⬆️)</strong> düğmesine dokun.
+            </li>
+            <li>
+              <strong>2.</strong> Açılan listede aşağı kaydırıp <strong>&ldquo;Ana Ekrana Ekle (➕)&rdquo;</strong> seçeneğine bas.
+            </li>
+            <li>
+              <strong>3.</strong> Sağ üstten <strong>&ldquo;Ekle&rdquo;</strong> de — artık ana ekrandan tek dokunuşla <strong>tam ekran uygulama</strong> gibi açılır!
+            </li>
+          </ol>
+        ) : (
+          <ol className="indir-adimlar">
+            <li>
+              <strong>1.</strong> Tarayıcının sağ üstündeki <strong>⋮ (Menü)</strong> simgesine dokun.
+            </li>
+            <li>
+              <strong>2.</strong> <strong>&ldquo;Uygulamayı yükle&rdquo;</strong> veya <strong>&ldquo;Ana ekrana ekle&rdquo;</strong> seçeneğine bas.
+            </li>
+            <li>
+              <strong>3.</strong> <strong>&ldquo;Yükle&rdquo;</strong> diyerek onayla — artık ana ekrandan <strong>tam ekran uygulama</strong> gibi açılır!
+            </li>
+          </ol>
+        )}
+        <button type="button" className="dugme altin" onClick={onKapat}>
+          Anladım ✨
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ───────────────────────────── ŞİFRE KAPISI (20.08.2026)
-function SifreKapisi({ onAcildi }) {
+function SifreKapisi({ onAcildi, pwa }) {
   const [girdi, setGirdi] = useState('');
   const [hata, setHata] = useState(false);
 
@@ -188,6 +302,15 @@ function SifreKapisi({ onAcildi }) {
             Kapıyı Aç 🗝️
           </button>
         </form>
+        {pwa && !pwa.standalone && (
+          <button
+            type="button"
+            className="dugme mor-btn indir-kapibtn"
+            onClick={pwa.indirBaslat}
+          >
+            📲 Uygulamayı İndir (Tam Ekran)
+          </button>
+        )}
         {hata && <p className="hata">Bu tarih Terabithia kapısını açmıyor…</p>}
         <p className="not">🔒 Fotolar (191 sn), sesler (1 dinleme) ve yazılar (40 sn) hiçbir yere kaydedilmez.</p>
       </div>
@@ -498,7 +621,7 @@ function DevCarkKatmani({
 }
 
 // ───────────────────────────── TERABITHIA ODASI
-export function Oda({ uid, kim, oda, onDegistir, onKilitle }) {
+export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
   const ben = uid;
   const benimYer = kim.slot;
   const onunYer = benimYer === 'a' ? 'b' : 'a';
@@ -1139,6 +1262,11 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle }) {
               {sesKapali ? '🔇' : '🎙️'}
             </button>
           )}
+          {pwa && !pwa.standalone && (
+            <button className="kucuk" onClick={pwa.indirBaslat} title="Uygulamayı İndir (Tam Ekran)">
+              📲
+            </button>
+          )}
           <button className="kucuk" onClick={onDegistir} title="Samet / Melike değiştir">
             ⇄
           </button>
@@ -1591,6 +1719,7 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle }) {
 
 // ───────────────────────────── UYGULAMA KÖKÜ
 export default function App() {
+  const pwa = usePwaInstall();
   const [kilitAcik, setKilitAcik] = useState(() => {
     try {
       return sessionStorage.getItem('terabithia_kilit_acik') === '1';
@@ -1691,27 +1820,48 @@ export default function App() {
   };
 
   if (!kilitAcik) {
-    return <SifreKapisi onAcildi={() => setKilitAcik(true)} />;
+    return (
+      <>
+        <SifreKapisi onAcildi={() => setKilitAcik(true)} pwa={pwa} />
+        <UygulamaIndirModali
+          acik={pwa.rehberAcik}
+          isIos={pwa.isIos}
+          onKapat={() => pwa.setRehberAcik(false)}
+        />
+      </>
+    );
   }
 
   if (!kim) {
     return (
-      <div className="kapi">
-        <div className="kapi-kart">
-          <div className="kapi-kalp">✨</div>
-          <div className="kapi-etiket">BİZİM TERABITHIAMIZ</div>
-          <h1>Terabithia Odası</h1>
-          <p>Tek dokunuşla gir; bir daha sorulmaz.</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 300, margin: '8px auto 0' }}>
-            <button className="dugme altin" onClick={() => sec('a', 'Samet')}>
-              Samet olarak gir
-            </button>
-            <button className="dugme sade" onClick={() => sec('b', 'Melike')}>
-              Melike olarak gir
-            </button>
+      <>
+        <div className="kapi">
+          <div className="kapi-kart">
+            <div className="kapi-kalp">✨</div>
+            <div className="kapi-etiket">BİZİM TERABITHIAMIZ</div>
+            <h1>Terabithia Odası</h1>
+            <p>Tek dokunuşla gir; bir daha sorulmaz.</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 300, margin: '8px auto 0' }}>
+              <button className="dugme altin" onClick={() => sec('a', 'Samet')}>
+                Samet olarak gir
+              </button>
+              <button className="dugme sade" onClick={() => sec('b', 'Melike')}>
+                Melike olarak gir
+              </button>
+              {!pwa.standalone && (
+                <button type="button" className="dugme mor-btn" onClick={pwa.indirBaslat}>
+                  📲 Uygulamayı İndir (Tam Ekran)
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+        <UygulamaIndirModali
+          acik={pwa.rehberAcik}
+          isIos={pwa.isIos}
+          onKapat={() => pwa.setRehberAcik(false)}
+        />
+      </>
     );
   }
 
@@ -1739,5 +1889,14 @@ export default function App() {
     gizli: 'bizim-oda-s9m4k',
   };
 
-  return <Oda uid={uid} kim={kim} oda={varsayilanOda} onDegistir={kisiDegistir} onKilitle={kilitle} />;
+  return (
+    <>
+      <Oda uid={uid} kim={kim} oda={varsayilanOda} onDegistir={kisiDegistir} onKilitle={kilitle} pwa={pwa} />
+      <UygulamaIndirModali
+        acik={pwa.rehberAcik}
+        isIos={pwa.isIos}
+        onKapat={() => pwa.setRehberAcik(false)}
+      />
+    </>
+  );
 }
