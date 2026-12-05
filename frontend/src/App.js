@@ -25,6 +25,7 @@ import { initOfflineSync } from './services/offlineSync';
 import { warmOffline } from './services/offline';
 import { initDiagnostics } from './services/diagnostics';
 import RouteMeter from './components/RouteMeter';
+import UygulamaYukle from './components/UygulamaYukle';
 import Yukleniyor from './components/Yukleniyor';
 import lazyR from './services/lazyRetry';
 // Yan etki: Geri Dönüş modunun plan filtresini pathEngine'e kaydeder.
@@ -447,6 +448,7 @@ function AppFlow() {
     <>
       {akis}
       <AnimatePresence>{showSplash && <SplashScreen key="acilis" onComplete={handleSplashComplete} />}</AnimatePresence>
+      {!showSplash && <UygulamaYukle />}
     </>
   );
 

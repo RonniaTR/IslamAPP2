@@ -4,7 +4,8 @@ import MenuBicimSecici from '../components/nav/MenuBicimSecici';
 import AnlatimAyari from '../components/anlatim/AnlatimAyari';
 import { KANDIL_TEMALARI } from '../contexts/ThemeContext';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MapPin, Bell, BellOff, Sparkles, Palette, Type, Globe, Volume2, User, Baby, Info, BookOpen, Loader2, ShieldCheck, LogOut, Compass, Gift, Mic, Moon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, Bell, BellOff, Sparkles, Palette, Type, Globe, Volume2, User, Baby, Info, BookOpen, Loader2, ShieldCheck, LogOut, Compass, Gift, Mic, Moon, Download } from 'lucide-react';
+import { uygulamaYukleAc, yukluMu } from '../components/UygulamaYukle';
 import { useTheme, TEXT_SCALES } from '../contexts/ThemeContext';
 import { useAppMode } from '../contexts/AppModeContext';
 import { useLang } from '../contexts/LangContext';
@@ -319,6 +320,7 @@ export default function SettingsPage() {
               ? `${tt('Giriş')}: ${firebaseUser.email || firebaseUser.displayName || ''}`
               : user && user.isGuest ? tt('Misafir olarak kullanıyorsun; verilerin yalnız bu cihazda.') : ''}
           </p>
+          {!yukluMu() && <Row icon={Download} text={tt('Uygulamayı yükle')} value="" onClick={uygulamaYukleAc} />}
           <Row icon={ShieldCheck} text={tt('Gizlilik politikası')} value="" onClick={() => navigate('/gizlilik')} />
           {!isChild && <Row icon={User} text={tt('Profil')} value="" onClick={() => navigate('/profile')} />}
           <button type="button" onClick={() => (isChild ? setGate('hesap') : setHesapAcik((v) => !v))} data-testid="hesap-sil-ac"
