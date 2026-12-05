@@ -377,16 +377,47 @@ function Efektler({ liste }) {
   );
 }
 
-// ───────────────────────────── ANLIK FOTOĞRAF (YAVAŞ AÇILIR · 191 SN KİLİTLİ · AĞIR ÇEKİM SİLİNİR)
-function AnlikFotoKatmani({ foto }) {
+// ───────────────────────────── ANLIK FOTOĞRAF (191 SN · KÜÇÜLTÜP DÖNEBİLİR · İKİ EKRANDA SİLİNEBİLİR)
+function AnlikFotoKatmani({ foto, kucuk, onKucult, onBuyut, onSil }) {
   if (!foto) return null;
   const yuzde = Math.max(0, Math.min(100, (foto.kalan / FOTO_SURE_SN) * 100));
+
+  // Küçültülmüş mod: mesajlara bakarken üstte yüzen hap olarak kalır, basınca tekrar büyür!
+  if (kucuk && !foto.kapaniyor) {
+    return (
+      <div className="foto-mini-hap" onContextMenu={(e) => e.preventDefault()}>
+        <button type="button" className="foto-mini-ac" onClick={onBuyut}>
+          <img
+            src={foto.src}
+            alt=""
+            draggable={false}
+            onContextMenu={(e) => e.preventDefault()}
+            className="foto-mini-img"
+          />
+          <div className="foto-mini-bilgi">
+            <strong>📸 Fotoğrafa Dön 🔍</strong>
+            <span>⏳ {sureBicimle(foto.kalan)} ({foto.kalan} sn kaldı)</span>
+          </div>
+        </button>
+        <button
+          type="button"
+          className="foto-mini-sil"
+          onClick={onSil}
+          title="Fotoğrafı iki ekrandan da sil"
+        >
+          🗑️
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`foto-katman ${foto.kapaniyor ? 'foto-silin' : 'foto-acil'}`}
       onContextMenu={(e) => e.preventDefault()}
+      onClick={foto.kapaniyor ? undefined : onKucult}
     >
-      <div className="foto-kart">
+      <div className="foto-kart" onClick={(e) => e.stopPropagation()}>
         <div className="foto-ust">
           <span className="foto-kim">
             📸 {foto.benden ? 'Senin anlık fotoğrafın' : `${foto.kimdenAd} anlık fotoğraf attı`}
@@ -408,9 +439,27 @@ function AnlikFotoKatmani({ foto }) {
         <div className="foto-cubuk-dis">
           <div className="foto-cubuk-ic" style={{ width: `${yuzde}%` }} />
         </div>
-        <div className="foto-alt">
-          <span className="foto-not">🔒 Kaydedilmez · 191 sn dolana kadar kilitli, sonra ağır çekimde yok olur</span>
+        <div className="foto-alt-aksiyonlar">
+          <button
+            type="button"
+            className="foto-btn kucult"
+            disabled={foto.kapaniyor}
+            onClick={onKucult}
+          >
+            💬 Küçült · Mesaja Bak
+          </button>
+          <button
+            type="button"
+            className="foto-btn sil"
+            disabled={foto.kapaniyor}
+            onClick={onSil}
+          >
+            🗑️ Fotoyu Sil
+          </button>
         </div>
+        <span className="foto-not" style={{ textAlign: 'center', display: 'block' }}>
+          🔒 Kaydedilmez · Küçültüp mesajlara bakıp tekrar dönebilirsin (191 sn)
+        </span>
       </div>
     </div>
   );
@@ -637,7 +686,8 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
 
   const [efekt, setEfekt] = useState([]);
   const [mesajlar, setMesajlar] = useState([]); // 40 sn dengeli okunabilir mesajlar + çıkartmalar
-  const [aktifFoto, setAktifFoto] = useState(null); // 191 sn kilitli anlık foto
+  const [aktifFoto, setAktifFoto] = useState(null); // 191 sn anlık foto
+  const [fotoKucuk, setFotoKucuk] = useState(false); // Küçültüp mesajlara bakıp geri dönme durumu
   const [aktifSes, setAktifSes] = useState(null); // 1 kez dinlenebilen anlık ses
   const [kayitDurum, setKayitDurum] = useState(null);
   const [fotoYukleniyor, setFotoYukleniyor] = useState(false);
@@ -734,15 +784,17 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
     }, MESAJ_SURE_MS);
   }, []);
 
-  // Fotoğraf 191 sn kilitli geri sayım + son 3 sn ağır çekim siliniş (erken kapat/sil YOK)
+  // Fotoğraf 191 sn geri sayım + son 3 sn ağır çekim siliniş (küçültülüp dönülebilir ve iki taraftan da silinebilir)
   const fotoBaslat = useCallback((yeniFoto) => {
     if (fotoTimerRef.current) clearInterval(fotoTimerRef.current);
+    setFotoKucuk(false);
     setAktifFoto({ ...yeniFoto, kalan: FOTO_SURE_SN, kapaniyor: false });
     const baslangic = Date.now();
     fotoTimerRef.current = setInterval(() => {
       const gecen = Math.floor((Date.now() - baslangic) / 1000);
       const kalan = Math.max(0, FOTO_SURE_SN - gecen);
       if (kalan <= 3 && kalan > 0) {
+        setFotoKucuk(false);
         setAktifFoto((f) => (f && f.id === yeniFoto.id ? { ...f, kalan, kapaniyor: true } : f));
       } else if (kalan === 0) {
         clearInterval(fotoTimerRef.current);
@@ -754,6 +806,29 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
       }
     }, 500);
   }, []);
+
+  const fotoYavasSil = useCallback((hedefId) => {
+    if (fotoTimerRef.current) {
+      clearInterval(fotoTimerRef.current);
+      fotoTimerRef.current = null;
+    }
+    setFotoKucuk(false);
+    setAktifFoto((f) => {
+      if (!f || (hedefId && f.id !== hedefId)) return f;
+      return { ...f, kapaniyor: true, kalan: 0 };
+    });
+    if (hedefId) deleteDoc(doc(OLAY, hedefId)).catch(() => {});
+    setTimeout(() => {
+      setAktifFoto((f) => (!f || !hedefId || f.id === hedefId ? null : f));
+    }, 2200);
+  }, []);
+
+  const fotoHerkestenSil = useCallback(() => {
+    if (!aktifFoto) return;
+    const hedefId = aktifFoto.id;
+    gonder('foto_sil', hedefId);
+    fotoYavasSil(hedefId);
+  }, [aktifFoto, gonder, fotoYavasSil]);
 
   useEffect(() => {
     return () => {
@@ -802,6 +877,7 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
 
         if (d.tip === 'fisilti') {
           mesajEkle({ id, tur: 'yazi', metin: d.veri, benden, ad: gonderenAd });
+          if (!benden) uyariVer(`💬 ${gonderenAd}: ${String(d.veri || '').slice(0, 46)}`);
           return;
         }
         if (d.tip === 'cikartma') {
@@ -811,6 +887,11 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
         }
         if (d.tip === 'foto' && d.veri) {
           fotoBaslat({ id, src: d.veri, kimdenAd: gonderenAd, benden });
+          return;
+        }
+        if (d.tip === 'foto_sil') {
+          fotoYavasSil(d.veri);
+          if (!benden) uyariVer(`🗑️ ${gonderenAd} fotoğrafı sildi`);
           return;
         }
         if (d.tip === 'ses' && d.veri) {
@@ -888,7 +969,7 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
         }
       });
     });
-  }, [ben, kim.ad, onunAdi, efektEkle, mesajEkle, fotoBaslat, uyariVer]);
+  }, [ben, kim.ad, onunAdi, efektEkle, mesajEkle, fotoBaslat, fotoYavasSil, uyariVer]);
 
   // Katı sıfır-kayıt temizleyici
   useEffect(() => {
@@ -1382,6 +1463,15 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
           </div>
         )}
 
+        {/* Anlık Fotoğraf Katmanı (191 sn · Küçültüp mesajlara bakıp dönülebilir · İki taraftan silinebilir) */}
+        <AnlikFotoKatmani
+          foto={aktifFoto}
+          kucuk={fotoKucuk}
+          onKucult={() => setFotoKucuk(true)}
+          onBuyut={() => setFotoKucuk(false)}
+          onSil={fotoHerkestenSil}
+        />
+
         {/* Anlık 1 Kez Dinlenebilen Ses Kapsülü */}
         <AnlikSesKapsulu ses={aktifSes} onDinle={sesiBirKezDinle} />
 
@@ -1409,9 +1499,6 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
             </div>
           ))}
         </div>
-
-        {/* Anlık Fotoğraf Katmanı (Yavaş Açılır · 191 sn Kilitli · Ağır Çekim Silinir) */}
-        <AnlikFotoKatmani foto={aktifFoto} />
       </main>
 
       <Efektler liste={efekt} />

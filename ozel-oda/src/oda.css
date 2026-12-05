@@ -2249,3 +2249,98 @@ button {
   color: #051b11;
   border: none;
 }
+
+/* ───────────── 📸 FOTOĞRAF KÜÇÜLT / TEKRAR DÖN & SİL ───────────── */
+.foto-alt-aksiyonlar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.foto-btn {
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.foto-btn.kucult {
+  background: linear-gradient(135deg, rgba(245, 207, 135, 0.26), rgba(192, 132, 252, 0.28));
+  border-color: var(--altin);
+  color: #fff;
+}
+
+.foto-btn.sil {
+  background: rgba(244, 63, 94, 0.25);
+  border-color: rgba(251, 113, 133, 0.65);
+  color: #fecdd3;
+}
+
+.foto-mini-hap {
+  position: relative;
+  z-index: 12;
+  width: min(390px, 94%);
+  margin-bottom: 8px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 999px;
+  background: rgba(18, 6, 26, 0.92);
+  border: 1.5px solid var(--altin);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 24px color-mix(in srgb, var(--vurgu) 36%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  animation: mesajGel 0.3s ease;
+}
+
+.foto-mini-ac {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  color: #fff;
+}
+
+.foto-mini-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--vurgu);
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.foto-mini-bilgi {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.foto-mini-bilgi strong {
+  font-size: 13px;
+  color: #fff;
+}
+
+.foto-mini-bilgi span {
+  font-size: 11.5px;
+  color: var(--altin);
+}
+
+.foto-mini-sil {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(251, 113, 133, 0.5);
+  background: rgba(244, 63, 94, 0.2);
+  font-size: 15px;
+  flex-shrink: 0;
+}
