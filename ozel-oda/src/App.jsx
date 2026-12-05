@@ -1165,6 +1165,50 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
     }
   };
 
+  // ── Onu (Melike / Samet) Davet Et Yardımcıları
+  const davetLinki = `${window.location.origin}/?s=${onunYer}&ad=${encodeURIComponent(onunAdi)}`;
+  const davetMetni = `${onunAdi}, seni Bizim Terabithiamız'a çağırıyorum ✨❤️‍🔥\n${davetLinki}`;
+
+  const davetKopyala = async () => {
+    try {
+      await navigator.clipboard.writeText(davetLinki);
+      uyariVer(`🔗 ${onunAdi} için davet bağlantısı kopyalandı!`);
+      setCekmece(null);
+    } catch {
+      uyariVer(davetLinki, 5000);
+    }
+  };
+
+  const davetPaylas = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Terabithia Odası ✨',
+          text: `${onunAdi}, seni Bizim Terabithiamız'a çağırıyorum ✨❤️‍🔥`,
+          url: davetLinki,
+        });
+        setCekmece(null);
+        return;
+      }
+    } catch {
+      /* vazgeçildi */
+    }
+    davetKopyala();
+  };
+
+  const davetWhatsapp = () => {
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(davetMetni)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    setCekmece(null);
+  };
+
+  const odayaCagirTitret = () => {
+    gonder('kalp');
+    gonder('ayar_bilgi', `🔔 ${kim.ad} seni Terabithia Odası'nda bekliyor! ❤️‍🔥`);
+    uyariVer(`🔔 ${onunAdi} için çağrı ve kalp titreşimi gönderildi!`);
+    setCekmece(null);
+  };
+
   const opucukBas = () => {
     basili.current = Date.now();
   };
@@ -1217,6 +1261,13 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
           </div>
         </div>
         <div className="ust-dugmeler">
+          <button
+            className={`kucuk ${cekmece === 'davet' ? 'secili' : ''}`}
+            onClick={() => setCekmece((c) => (c === 'davet' ? null : 'davet'))}
+            title={`${onunAdi}'yi Davet Et`}
+          >
+            💌
+          </button>
           <button
             className={`kucuk ${carkAcik ? 'secili' : ''}`}
             onClick={() => {
@@ -1318,6 +1369,16 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
           <div className="bos">
             <div className="buyuk-kalp">{temaId === 'mor' ? '✨' : temaId === 'siyah' ? '🖤' : '❤️‍🔥'}</div>
             <p className="bos-alt">Bizim Terabithiamız · Yazılar 40 sn · Fotolar 191 sn</p>
+            {!cevrimici && (
+              <button
+                type="button"
+                className="bos-davet-btn"
+                onClick={() => setCekmece('davet')}
+              >
+                <span>💌</span>
+                <span>{onunAdi}&apos;yi Terabithia&apos;ya Davet Et</span>
+              </button>
+            )}
           </div>
         )}
 
@@ -1424,6 +1485,36 @@ export function Oda({ uid, kim, oda, onDegistir, onKilitle, pwa }) {
             >
               Şimdi değil 🌙
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* 💌 MELİKE / PARTNER DAVET ÇEKMECESİ */}
+      {cekmece === 'davet' && (
+        <div className="sayfa" onClick={() => setCekmece(null)}>
+          <div className="sayfa-ic" onClick={(e) => e.stopPropagation()}>
+            <div className="cekmece-ust">
+              <div className="istek-ust">💌 {onunAdi}&apos;yi Terabithia&apos;ya Davet Et</div>
+              <button type="button" className="kapat-x" onClick={() => setCekmece(null)}>✕</button>
+            </div>
+            <p className="cekmece-not">
+              Bu özel bağlantı doğrudan <strong>{onunAdi}</strong> adına açılır — tarih şifresini (20.08.2026) girince otomatik yanına gelir.
+            </p>
+            <div className="davet-kutu-link">{davetLinki}</div>
+            <div className="davet-aksiyonlar">
+              <button type="button" className="dugme wa-btn" onClick={davetWhatsapp}>
+                💬 WhatsApp ile Gönder
+              </button>
+              <button type="button" className="dugme altin" onClick={davetPaylas}>
+                📤 Paylaş / Gönder
+              </button>
+              <button type="button" className="dugme mor-btn" onClick={davetKopyala}>
+                🔗 Bağlantıyı Kopyala
+              </button>
+              <button type="button" className="dugme sade" onClick={odayaCagirTitret}>
+                🔔 Uygulama Açıksa Titreşim &amp; Çağrı Gönder
+              </button>
+            </div>
           </div>
         </div>
       )}

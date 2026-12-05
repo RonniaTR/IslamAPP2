@@ -1,5 +1,5 @@
 /* Terabithia Odası PWA Service Worker — tam ekran kurulum desteği, sıfır veri önbellekleme */
-const SW_VER = 'terabithia-pwa-v1';
+const SW_VER = 'terabithia-pwa-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
