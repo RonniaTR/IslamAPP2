@@ -1,4 +1,4 @@
-// ✨ TERABITHIA ODASI — Temalar, Fontlar, Teklifler, Çark ve Mini Oyunlar
+// ✨ TERABITHIA ODASI — Temalar, Fontlar, Teklifler ve Özel Aşk Çarkı
 
 export const TERABITHIA_SIFRE = '20.08.2026';
 
@@ -51,7 +51,7 @@ export const FONTLAR = {
 };
 
 export const PAKETLER = {
-  atesli: { ad: 'Ateşli', emojiler: ['💋', '🔥', '❤️‍🔥', '🫦', '🚀', '👅', '🍒', '🌶️'] },
+  atesli: { ad: 'Ateşli', emojiler: ['💋', '🔥', '❤️‍🔥', '🫦', '🚀', '👅', '🍑', '🌶️'] },
   tatli: { ad: 'Tatlı', emojiler: ['💗', '🌸', '🍓', '🧸', '✨', '💞', '🍭', '🎀'] },
   terabithia: { ad: 'Terabithia', emojiler: ['🌙', '🪄', '🕯️', '🌹', '🌌', '🦋', '🤍', '👑'] },
 };
@@ -61,43 +61,78 @@ export const ISTEKLER = [
   'Öpüşelim mi, uzun uzun? 💋',
   'Dudaklarını ısırsam ne yaparsın? 🫦',
   'Roket kalktı, acil iniş izni var mı? 🚀🔥',
-  '1 dakikalık anlık bir fotoğraf atar mısın? 📸✨',
+  'Anlık bir fotoğraf atar mısın? (191 sn) 📸✨',
   'Kulağıma fısıltıyla 1 kere dinlenecek ses atar mısın? 🎙️',
   'Bu gece tamamen benim olur musun? 🕯️❤️‍🔥',
-  'Kameranı 30 saniyeliğine açıp bana bakar mısın? 🎥',
-  'Gözlerini kapat, ikimizi hayal edelim mi? 🌌',
+  'Kameranı açıp bana bakar mısın? 🎥',
+  'Hadi birlikte boyama yapalım mı? 🎨',
   'Şu an tam yanımdaymış gibi bir şey fısılda… 💌',
 ];
 
+// 🎡 ÖZEL AŞK ÇARKI DİLİMLERİ — Erkek ↔ Kadın sırayla döner, iki ekranda kocaman görünür
 export const CARK_DILIMLERI = [
-  { id: 'foto', kisa: '📸 Anlık Foto', metin: '📸 1 dakikalık anlık bir fotoğraf çekip gönder!' },
-  { id: 'ses', kisa: '🎙️ Fısıltı Ses', metin: '🎙️ 1 kere dinlenecek fısıltılı bir ses kaydı gönder!' },
-  { id: 'opucuk', kisa: '💋 Uzun Öpücük', metin: '💋 Öpücük düğmesine 3 saniye basılı tut ve gönder!' },
-  { id: 'cesur', kisa: '🔥 Cesur İtiraf', metin: '🔥 Şu an aklından geçen en cesur şeyi fısılda!' },
-  { id: 'teklif', kisa: '🍭 Tatlı Teklif', metin: '🍭 İstediğin bir teklifi seçip karşı tarafa gönder!' },
-  { id: 'kamera', kisa: '🎥 20 sn Bakış', metin: '🎥 Kamerayı açıp 20 saniye göz göze kalın!' },
-  { id: 'roket', kisa: '🚀 Roket Turu', metin: '🚀 Roket veya Dudak Isıran çıkartması gönder ve bir şey iste!' },
-  { id: 'kral', kisa: '👑 Senin Emrin', metin: '👑 Bu tur senin emrin geçerli — ne istersen o olacak!' },
-];
-
-export const DOGRULUK_KARTLARI = [
-  'Benimle ilgili en çok hoşuna giden fiziksel detay ne?',
-  'Bana ilk kez ne zaman gerçekten tutulduğunu hissettin?',
-  'Birlikteyken aklından geçip de söyleyemediğin en cesur hayal ne?',
-  'Sana gönderdiğim hangi mesajı veya bakışımı hiç unutmuyorsun?',
-  'Şu an aynı odada olsaydık ilk 10 saniyede ne yapardın?',
-  'Beni en çok hangi anımda dayanılmaz buluyorsun?',
-  'Terabithia Odası\'nda ikimize özel bir kural koyacak olsan ne olurdu?',
-  'Sana fısıldamamı en çok istediğin cümle ne?',
-];
-
-export const CESARET_KARTLARI = [
-  '📸 1 dakikalık tatlı ve gizemli bir anlık fotoğraf at!',
-  '🎙️ Sesini kısarak, sanki kulağıma fısıldıyormuş gibi 1 kere dinlenecek ses at!',
-  '🔥 10 saniye ekranda kalacak en ateşli cümleni şimdi yaz!',
-  '💋 Öpücük ve Dudak Isıran çıkartmalarını art arda gönder ve adını söyle!',
-  '🍭 "Yalar mısın?" teklifini gönderip cevabını bekle!',
-  '🎥 15 saniye kamerayı açıp dudak ısırarak göz kırp!',
-  '👑 Karşı tarafın seçeceği 1 teklife "Evet ❤️‍🔥" deme sözü ver!',
-  '🌙 Bana 20.08.2026 gününe dair bir hayalini 1 cümleyle yaz!',
+  {
+    id: 'kalca',
+    ikon: '🍑',
+    kisa: 'Kalça Pozu',
+    renk: '#db2777',
+    metin: '🍑 Kalçanı sık ve oranın anlık fotoğrafını yolla! (191 sn)',
+    aksiyon: 'foto',
+  },
+  {
+    id: 'dil_tukur',
+    ikon: '👅',
+    kisa: 'Dil & Tükür',
+    renk: '#7c3aed',
+    metin: '👅 Dilini çıkarıp tükürür gibi ateşli bir anlık poz / video gönder!',
+    aksiyon: 'foto',
+  },
+  {
+    id: 'koltuk_alti',
+    ikon: '🙋',
+    kisa: 'Koltuk Altı',
+    renk: '#e11d48',
+    metin: '🙋 Kollarını kaldırıp koltuk altını açarak anlık poz yolla!',
+    aksiyon: 'foto',
+  },
+  {
+    id: 'kas',
+    ikon: '💪',
+    kisa: 'Kas Göster',
+    renk: '#6d28d9',
+    metin: '💪 Kaslarını sıkıp en çekici pozunu göster ve anlık foto at!',
+    aksiyon: 'foto',
+  },
+  {
+    id: 'dudak_isir',
+    ikon: '🫦',
+    kisa: 'Dudak Isır',
+    renk: '#be185d',
+    metin: '🫦 Dudaklarını ısırarak gözlerinin içine bakar gibi poz ver ve gönder!',
+    aksiyon: 'foto',
+  },
+  {
+    id: 'ahegao',
+    ikon: '🤪',
+    kisa: 'Ahegao Pozu',
+    renk: '#9333ea',
+    metin: '🤪 Ahegao pozu! Gözlerini şaşı yapıp dilini çıkararak anlık poz yolla!',
+    aksiyon: 'foto',
+  },
+  {
+    id: 'fisilti_ses',
+    ikon: '🎙️',
+    kisa: 'Ateşli Ses',
+    renk: '#c026d3',
+    metin: '🎙️ 1 kere dinlenecek en ateşli fısıltılı ses kaydını şimdi gönder!',
+    aksiyon: 'ses',
+  },
+  {
+    id: 'ozel_emir',
+    ikon: '👑',
+    kisa: 'Özel Emir',
+    renk: '#9f1239',
+    metin: '👑 Bu tur karşı tarafın istediği özel pozu / görevi hemen yap!',
+    aksiyon: 'foto',
+  },
 ];
