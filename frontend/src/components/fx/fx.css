@@ -1,0 +1,50 @@
+/* ✨ FX — uygulama genelinde 3D ve derinlik efektleri.
+   Kural: yalnız transform/opacity canlandırılır (GPU); filter/blur/box-shadow canlandırılmaz. */
+
+.fx-tilt { perspective: 900px; }
+.fx-tilt-ic {
+  position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--s, 1));
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.fx-tilt-isik {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.28), transparent 55%);
+  opacity: var(--ga, 0);
+  transition: opacity 0.4s ease;
+  mix-blend-mode: soft-light;
+}
+
+/* Derinlik katmanları: --px/--py (−1…1) cihaz eğimi ya da parmak konumundan gelir */
+.fx-derin { transform: translate3d(calc(var(--px, 0) * var(--d, 10px)), calc(var(--py, 0) * var(--d, 10px)), 0); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+
+/* Yıldızlar: tek tek JS animasyonu yerine CSS (her biri compositor'da) */
+@keyframes fx-yildiz { 0%, 100% { opacity: var(--o1, 0.2); transform: scale(0.85); } 50% { opacity: var(--o2, 0.9); transform: scale(1.1); } }
+.fx-yildiz { position: absolute; border-radius: 50%; background: #FFF6DA; animation: fx-yildiz var(--t, 3s) ease-in-out infinite; animation-delay: var(--g, 0s); will-change: opacity, transform; }
+
+/* Kandil: hafif 3D salınım */
+@keyframes fx-salin { 0%, 100% { transform: rotateY(-10deg) translateY(0); } 50% { transform: rotateY(10deg) translateY(-3px); } }
+.fx-salin { animation: fx-salin 5.5s ease-in-out infinite; transform-style: preserve-3d; }
+
+/* Sayfa girişi: hafif 3D yükseliş (Dönüş Odası sayfaları) */
+@keyframes fx-giris { from { opacity: 0; transform: perspective(1000px) translate3d(0, 16px, -40px) rotateX(5deg); } to { opacity: 1; transform: none; } }
+.fx-giris { animation: fx-giris 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Yükselen nur zerreleri (CSS) */
+@keyframes fx-nur { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--x, 0px), -70vh, 0) scale(1.1); } }
+.fx-nur { position: absolute; bottom: -8px; border-radius: 50%; animation: fx-nur var(--t, 9s) linear infinite; animation-delay: var(--g, 0s); will-change: transform, opacity; }
+
+/* Kart çevirme (bugün tamamlandı) */
+.fx-cevir { perspective: 1000px; }
+.fx-cevir-ic { position: relative; transition: transform 0.9s cubic-bezier(0.3, 1.3, 0.4, 1); transform-style: preserve-3d; }
+.fx-cevir.acik .fx-cevir-ic { transform: rotateY(180deg); }
+.fx-on, .fx-arka { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fx-arka { position: absolute; inset: 0; transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-tilt-ic, .fx-derin { transform: none !important; transition: none; }
+  .fx-yildiz, .fx-salin, .fx-nur, .fx-giris { animation: none !important; }
+  .fx-yildiz { opacity: var(--o2, 0.6); }
+}

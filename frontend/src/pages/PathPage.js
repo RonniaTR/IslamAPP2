@@ -1,8 +1,10 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Navigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Check, RefreshCw, Sparkles, Star, Medal, Share2, Map, ScrollText, Sun, Gem } from 'lucide-react';
+import { ChevronRight, Check, RefreshCw, Sparkles, Star, Medal, Share2, Map, ScrollText, Sun, Gem, Play } from 'lucide-react';
 import { HazineCards } from './HazinePage';
+import Tilt3D from '../components/fx/Tilt3D';
+import { KAPI_VIDEO } from '../components/donus/KapiVideosu';
 import { useAuth } from '../contexts/AuthContext';
 import { useTx, yerel } from '../i18n';
 import { useLang } from '../contexts/LangContext';
@@ -22,7 +24,6 @@ import {
   getLessonProgress, getReturnBadges, graduateToNormal,
   RETURN_PHASES, LAST_DAY,
 } from '../services/returnEngine';
-import ReturnIntro from '../components/ReturnIntro';
 import Confetti from './games/Confetti';
 import { useTheme } from '../contexts/ThemeContext';
 import { alfa, karistir } from '../styles/renk';
@@ -167,6 +168,17 @@ export default function PathPage() {
   const donus = isReturnMode(profile);
   const [showIntro, setShowIntro] = useState(false);
 
+  // Türkçe: Nur Yolu açıkken "Kapı hep açıktı" filmini arka planda hazırla (odaya girince beklemeden başlasın)
+  useEffect(() => {
+    if (lang !== 'tr') return;
+    try {
+      if (sessionStorage.getItem('donus_gate_seen') === '1' || document.querySelector('link[data-kapi-film]')) return;
+      const l = document.createElement('link');
+      l.rel = 'prefetch'; l.as = 'video'; l.href = KAPI_VIDEO; l.setAttribute('data-kapi-film', '1');
+      document.head.appendChild(l);
+    } catch { /* ignore */ }
+  }, [lang]);
+
   const plan = profile ? getTodayPlan() : null;
   const doneCount = plan ? plan.tasks.filter(t => isTaskDone(plan, t)).length : 0;
   const allDone = plan && doneCount === plan.tasks.length;
@@ -308,13 +320,10 @@ export default function PathPage() {
   }
 
   // ═══════════ GERİ DÖNÜŞ KARŞILAMASI ═══════════
+  // İlk karşılama artık Dönüş Odası'nın kapısında (umut veren kapı sahnesi + yol haritası).
   if (showIntro) {
-    return (
-      <ReturnIntro onDone={() => {
-        try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* ignore */ }
-        setShowIntro(false);
-      }} />
-    );
+    try { localStorage.setItem(INTRO_KEY, '1'); } catch { /* ignore */ }
+    return <Navigate to="/donus" replace />;
   }
 
   // ═══════════ ANA GÖRÜNÜM ═══════════
@@ -477,38 +486,46 @@ export default function PathPage() {
               </div>
             )}
 
-            {/* ── GÜNÜN DERSİ — kırk günlük müfredatın bugünkü sayfası ── */}
+            {/* ── GÜNÜN KAPISI — kırk günlük yolun bugünkü anlatımı (ney eşliğinde) ── */}
             {lesson && (
               <div className="px-5 mt-4">
-                <motion.button initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-                  onClick={() => navigate('/donus')} whileTap={{ scale: 0.98 }}
-                  className="w-full text-start rounded-2xl p-4 relative overflow-hidden"
-                  style={{ background: `linear-gradient(120deg, ${alfa(NUR.gold, 0.14)}, ${alfa(NUR.deep, 0.7)})`, border: `1.5px solid ${NUR.border}` }}>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-[9px] font-black uppercase tracking-[0.25em] px-2 py-0.5 rounded-full"
-                      style={{ background: alfa(NUR.gold, 0.15), color: NUR.gold }}>
-                      {returnDay}. {tt('Gün')} · {tt(phase.name)}
+                <Tilt3D max={6} radius={24}>
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+                  className="w-full rounded-[24px] p-4 relative overflow-hidden"
+                  style={{ background: 'radial-gradient(120% 90% at 50% 0%, rgba(255,215,106,0.26) 0%, transparent 60%), linear-gradient(180deg, #0B1712 0%, #06100C 100%)', border: '1px solid rgba(255,215,106,0.32)' }}>
+                  <button type="button" onClick={() => navigate(`/donus/dinle/${returnDay}`)} data-testid="yol-gunu-dinle"
+                    className="w-full text-start flex items-start gap-3">
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[9px] font-black uppercase tracking-[0.28em]" style={{ color: '#FFD76A' }}>
+                        {tt('Bugünün kapısı')} · {returnDay}. {tt('Gün')} · {tt(phase.name)}
+                      </span>
+                      <span className="block text-[19px] font-black leading-tight mt-1.5" dir={lang === 'ar' ? 'ltr' : undefined}
+                        style={{ fontFamily: 'Playfair Display, serif', color: '#F4EEDC', textAlign: lang === 'ar' ? 'left' : undefined }}>
+                        {lesson.title}
+                      </span>
+                      <span className="block text-[12px] mt-1 italic" dir={lang === 'ar' ? 'ltr' : undefined}
+                        style={{ color: 'rgba(244,238,220,0.72)', textAlign: lang === 'ar' ? 'left' : undefined }}>{lesson.lead}</span>
+                    </span>
+                    <span className="shrink-0 w-12 h-12 rounded-full flex items-center justify-center mt-1"
+                      style={{ background: 'linear-gradient(135deg, #F0B429, #FFD76A)', boxShadow: '0 0 24px rgba(255,215,106,0.35)' }}>
+                      <Play size={19} color="#1A1406" fill="#1A1406" style={{ marginLeft: 2 }} />
+                    </span>
+                  </button>
+                  <div className="flex items-center gap-2 mt-3">
+                    <span className="text-[10.5px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(244,238,220,0.85)' }}>
+                      🎧 {tt('Ney eşliğinde anlatım')}
                     </span>
                     {isDayRead(returnDay) && (
-                      <span className="flex items-center gap-1 text-[9px] font-black" style={{ color: NUR.green }}>
-                        <Check size={10} strokeWidth={3} /> {tt('Okundu')}
+                      <span className="flex items-center gap-1 text-[10px] font-black" style={{ color: '#86EFAC' }}>
+                        <Check size={11} strokeWidth={3} /> {tt('Tamamlandı')}
                       </span>
                     )}
+                    <button type="button" onClick={() => navigate('/donus')} className="ms-auto text-[11px] font-black flex items-center gap-0.5" style={{ color: '#FFD76A' }}>
+                      {tt('Odaya gir')} <ChevronRight size={12} />
+                    </button>
                   </div>
-                  <p className="text-lg font-black leading-tight" dir={lang === 'ar' ? 'ltr' : undefined}
-                    style={{ fontFamily: 'Playfair Display, serif', color: NUR.text, textAlign: lang === 'ar' ? 'left' : undefined }}>
-                    🕯️ {lesson.title}
-                  </p>
-                  <p className="text-[11.5px] mt-1 italic" dir={lang === 'ar' ? 'ltr' : undefined}
-                    style={{ color: NUR.gold, textAlign: lang === 'ar' ? 'left' : undefined }}>{lesson.lead}</p>
-                  <p className="text-[11.5px] mt-2 leading-relaxed" dir={lang === 'ar' ? 'ltr' : undefined}
-                    style={{ color: `${NUR.text}b8`, textAlign: lang === 'ar' ? 'left' : undefined }}>
-                    {lesson.reading[0].slice(0, 132)}…
-                  </p>
-                  <p className="text-[10.5px] font-black mt-3 flex items-center gap-1" style={{ color: NUR.gold }}>
-                    {tt('Dönüş Odası’na gir')} <ChevronRight size={12} />
-                  </p>
-                </motion.button>
+                </motion.div>
+                </Tilt3D>
               </div>
             )}
 

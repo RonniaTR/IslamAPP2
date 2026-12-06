@@ -1,0 +1,48 @@
+// 💎 Dönüş Yolu — her günün "Hazineden bugüne" bağlantısı.
+// Günün konusunu uygulamanın ilgili bölümüne bağlar: okuduğunu orada yaşasın.
+// etiket tt() ile çevrilir.
+
+export const GUN_BAGLARI = {
+  1: { emoji: '🧭', etiket: 'Din nedir? Sıfırdan başla', yol: '/donus/temeller/din' },
+  2: { emoji: '🕊️', etiket: 'Tövbe nasıl yapılır?', yol: '/donus/temeller/tovbe' },
+  3: { emoji: '🤲', etiket: 'Hidayet duaları', yol: '/hazine/dualar' },
+  4: { emoji: '📿', etiket: 'Günlük tesbihat', yol: '/hazine/tesbihat' },
+  5: { emoji: '🌟', etiket: 'İman esasları', yol: '/donus/temeller/iman' },
+  6: { emoji: '✨', etiket: 'Esmâ-i Hüsnâ: et-Tevvâb', yol: '/hazine/esma' },
+  7: { emoji: '📔', etiket: 'Amel defterine bir şükür yaz', yol: '/journal' },
+  8: { emoji: '💧', etiket: 'Abdest adım adım', yol: '/donus/temeller/abdest' },
+  9: { emoji: '🕌', etiket: 'Namaz nasıl kılınır?', yol: '/donus/temeller/namaz' },
+  10: { emoji: '🧭', etiket: 'Kıbleyi bul', yol: '/qibla' },
+  11: { emoji: '🗓️', etiket: 'Kaza namazı takibi', yol: '/kaza' },
+  12: { emoji: '📖', etiket: 'İlk dualar ve Fâtiha', yol: '/donus/temeller/dua' },
+  13: { emoji: '🕌', etiket: 'Namazın adımları', yol: '/donus/temeller/namaz' },
+  14: { emoji: '🤲', etiket: 'Kalp için dualar', yol: '/hazine/dualar' },
+  15: { emoji: '📿', etiket: 'Namaz sonrası tesbihat', yol: '/tesbihat' },
+  16: { emoji: '🕋', etiket: 'İslam\'ın şartları', yol: '/donus/temeller/sart' },
+  17: { emoji: '📖', etiket: 'Kur\'an\'ı aç', yol: '/quran' },
+  18: { emoji: '🔤', etiket: 'Elif Ba ile harfler', yol: '/elifba' },
+  19: { emoji: '🧠', etiket: 'Ezber (hıfz) çalış', yol: '/hifz' },
+  20: { emoji: '🧠', etiket: 'İhlâs\'ı ezberle', yol: '/hifz' },
+  21: { emoji: '🎧', etiket: 'Sesli meal dinle', yol: '/meal-audio' },
+  22: { emoji: '📿', etiket: 'Zikir sayacı', yol: '/dhikr' },
+  23: { emoji: '📿', etiket: 'Tesbihat setleri', yol: '/hazine/tesbihat' },
+  24: { emoji: '📿', etiket: 'İstiğfar zikri', yol: '/dhikr' },
+  25: { emoji: '🌹', etiket: 'Salavat halkası', yol: '/salavat' },
+  26: { emoji: '🕯️', etiket: 'İbretlik kıssalar', yol: '/stories' },
+  27: { emoji: '📔', etiket: 'Amel defteri', yol: '/journal' },
+  28: { emoji: '📜', etiket: 'Hadislerden bir demet', yol: '/hadith' },
+  29: { emoji: '🤲', etiket: 'Anne baba için dua', yol: '/hazine/dualar' },
+  30: { emoji: '🕯️', etiket: 'Bir kıssa oku', yol: '/stories' },
+  31: { emoji: '⚖️', etiket: 'Helal kazanç', yol: '/donus/temeller/helal' },
+  32: { emoji: '📜', etiket: 'Öfke üzerine hadisler', yol: '/hadith' },
+  33: { emoji: '🕯️', etiket: 'Affetmeyi anlatan kıssalar', yol: '/stories' },
+  34: { emoji: '🤝', etiket: 'Zekât ve sadaka', yol: '/donus/temeller/zekat' },
+  35: { emoji: '🕊️', etiket: 'Düştüğünde: tövbe', yol: '/donus/temeller/tovbe' },
+  36: { emoji: '🌙', etiket: 'Gece modu', yol: '/night' },
+  37: { emoji: '📖', etiket: 'Kehf sûresini oku', yol: '/quran' },
+  38: { emoji: '🕯️', etiket: 'Dinleyen Yoldaş', yol: '/donus/yoldas' },
+  39: { emoji: '✉️', etiket: 'Kendine emanet mektup', yol: '/donus/emanet' },
+  40: { emoji: '🧭', etiket: 'Nur Yolu\'na devam', yol: '/yol' },
+};
+
+export const gunBagi = (day) => GUN_BAGLARI[day] || null;

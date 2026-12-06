@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const CACHE_NAME = 'islamic-v37-20261205';
+const CACHE_NAME = 'islamic-v38-20261206';
 const API_CACHE_NAME = 'islamic-api-v3';
 const APP_SHELL = '/';
 
@@ -52,6 +52,7 @@ self.addEventListener('fetch', (event) => {
   if (
     event.request.headers.has('range') ||
     event.request.url.includes('/sesler/') ||
+    event.request.url.includes('/video/') ||
     /\.(mp3|m4a|ogg|wav|mp4|webm)(\?|$)/i.test(event.request.url)
   ) {
     return;

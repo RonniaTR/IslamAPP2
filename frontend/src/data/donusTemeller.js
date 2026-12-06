@@ -23,6 +23,35 @@ export const TEMEL_GRUPLARI = [
 ];
 
 export const TEMELLER = [
+  // ───────────────────── DİN NEDİR · SIFIRDAN ─────────────────────
+  {
+    id: 'din', group: 'ilk', color: 'din', icon: '🧭', minutes: 6,
+    title: `Din Nedir? Sıfırdan Başlamak`,
+    lead: `Hiçbir şey bilmiyorsan buradan başla`,
+    intro: `Bu sayfa, "Nereden başlayacağımı bile bilmiyorum" diyen için yazıldı. Bilmemek bir eksiklik değil, bir başlangıç noktasıdır. Sırayla oku; her madde bir öncekinin üzerine kurulur.`,
+    items: [
+      { title: `1 · Din nedir?`,
+        body: `Din, Allah'ın peygamberleri aracılığıyla insanlara bildirdiği yoldur: neye inanacağını, Rabbine nasıl kulluk edeceğini ve insanlarla nasıl yaşayacağını gösterir. Kur'an, Allah katında makbul dinin İslam olduğunu bildirir (Âl-i İmrân 19). "İslam" kelimesi teslim olmak ve esenliğe ermek anlamlarını taşır.` },
+      { title: `2 · İnsan neden dine ihtiyaç duyar?`,
+        body: `"Nereden geldim, neden buradayım, nereye gidiyorum?" Bu sorular herkesin içindedir. Kur'an, insanın Rabbini tanımaya yatkın bir yaratılışla, fıtratla dünyaya geldiğini söyler (Rûm 30). Din bu sorulara cevap verir ve hayatı bir yöne bağlar.` },
+      { title: `3 · Üç katman: İman, İslam, İhsan`,
+        body: `Cebrâil insan suretinde gelip Peygamber Efendimize dinin özünü sorduğunda üç cevap aldı. İman: Allah'a, meleklere, kitaplara, peygamberlere, âhirete ve kadere inanmak. İslam: şehadet, namaz, oruç, zekât ve hac. İhsan: Allah'ı görüyormuşsun gibi kulluk etmek; sen O'nu görmesen de O seni görür. Ardından "Bu Cebrâil'di, size dininizi öğretmeye geldi" buyurdu.` },
+      { title: `4 · Müslüman kime denir?`,
+        body: `Allah'tan başka ilah olmadığına ve Hz. Muhammed'in O'nun kulu ve elçisi olduğuna kalbiyle inanıp bunu diliyle söyleyen kişi Müslümandır. İbadetler imanın gereğidir; eksik kalmaları kişiyi dinin dışına itmez, onu yolda tutan bir borç olarak kalır. Kapı hiçbir eksik yüzünden kapanmaz.` },
+      { title: `5 · Sıfırdan başlamanın sırası`,
+        body: `Hepsini birden yapmaya çalışma; şu sırayla ilerle:\n1) Kelime-i şehadeti anlamını bilerek söyle; bu bir yöneliş ve niyettir.\n2) Abdest almayı öğren.\n3) Bir vakit namazla başla; dualar ezberinde değilse bildiğin kadarıyla kıl, öğrendikçe ekle.\n4) Her gün Kur'an'dan birkaç âyetin mealini oku.\n5) Bildiğin haramlardan adım adım uzaklaş; tövbe kapısı her gün açıktır.\n6) Güvendiğin bir hoca, cami ya da müftülükle bağ kur.` },
+      { title: `6 · Geçmişim ne olacak?`,
+        body: `İslam'a yeni giren biri için Peygamber Efendimiz "İslam, kendinden öncekini siler" buyurmuştur (Müslim, Îmân 192). Zaten Müslüman olup uzak kalan için de tövbe vardır: pişman olmak, bırakmak ve dönmemeye niyet etmek. Kılınmamış namazlar gibi telafisi olan konuları acele etmeden bir müftülüğe danışarak düzenleyebilirsin.` },
+      { ayet: adres('16:43'), kunye: kaynakVeKunye('16:43'), title: `7 · Sormak ayıp değil`,
+        ar: ayet('16:43'),
+        tr: meal('16:43'),
+        body: `Bilmediğini sormak dinin kendi tavsiyesidir. Diyanet'in Alo Fetva hattı (190) ve il/ilçe müftülükleri ücretsiz cevap verir. Bu uygulamadaki Temeller rafı da her an açıktır.` },
+      { title: `8 · Kolaylık esastır`,
+        body: `Kur'an, Allah'ın kulları için kolaylık istediğini, zorluk istemediğini bildirir (Bakara 185). Peygamber Efendimiz de "Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin" buyurmuştur (Buhârî, İlim 11). Bugün yapabildiğin, bugün senden istenendir.` },
+    ],
+    note: `Cibrîl hadisi: Buhârî, Îmân 37; Müslim, Îmân 1. Mezhep ayrıntısı gerektiren konularda yerel müftülüğe danışman önerilir.`,
+  },
+
   // ─────────────────────────── İMAN ───────────────────────────
   {
     id: 'iman', group: 'ilk', color: 'iman', icon: '🌟', minutes: 4,

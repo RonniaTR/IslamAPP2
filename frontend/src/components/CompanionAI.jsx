@@ -15,8 +15,9 @@ export default function CompanionAI() {
   const location = useLocation();
 
   useEffect(() => {
-    // Sadece ana sayfada veya dönüş yolunda çalışsın
-    if (location.pathname !== '/' && !location.pathname.startsWith('/donus')) return;
+    // Yalnız ana sayfada çalışsın. Dönüş Odası'nın kendi karşılaması (kapı, yol haritası) var;
+    // baloncuk kapı sahnesinin ve dinleme sahnesinin üstüne binmesin.
+    if (location.pathname !== '/') { setIsVisible(false); return undefined; }
 
     // Basit bir kural motoru
     const checkAI = () => {

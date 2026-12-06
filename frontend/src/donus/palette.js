@@ -31,6 +31,7 @@ export const PHASE_COLORS = {
 };
 
 export const TEMEL_COLORS = {
+  din:     { dark: '#FDE68A', light: '#92400E' },
   iman:    { dark: '#FBBF24', light: '#B45309' },
   sart:    { dark: '#34D399', light: '#047857' },
   abdest:  { dark: '#38BDF8', light: '#0369A1' },
@@ -55,7 +56,10 @@ export const TEMEL_COLORS = {
  * @param accent Bölüm/kart rengi anahtarı ({dark, light, glow})
  */
 export function donusPalette(theme, accent) {
-  const isLight = theme.id === 'light';
+  // Açık temalar: 'light', Işıltı, Sevgi, Sükûn, Ravza… — hepsi isDark:false taşır.
+  // (Eskiden yalnız id==='light' bakılıyordu; varsayılan Ravza temasında koyu
+  // tonlar açık zemine düşüyor, yazılar okunmuyordu.)
+  const isLight = theme.isDark === false || theme.id === 'light';
   const c = accent || PHASE_COLORS.kapi;
   const tone = isLight ? (c.light || c.dark) : c.dark;
   const glow = c.glow || tone;

@@ -19,6 +19,7 @@ import { loadDefter } from './DefterPage';
 import { useTx } from '../i18n';
 import PrayerCard from '../components/home/PrayerCard';
 import GokKubbe from '../components/home/GokKubbe';
+import Tilt3D from '../components/fx/Tilt3D';
 import KalbindenGecen from '../components/home/KalbindenGecen';
 import OneCikanAyet from '../components/home/OneCikanAyet';
 import BildirimIzni from '../components/bildirim/BildirimIzni';
@@ -103,7 +104,7 @@ export default function Dashboard() {
           <button type="button" aria-label={tt('Profil')} onClick={() => navigate('/profile')} style={{ width: 44, height: 44, borderRadius: 22, background: theme.surface, border: `2px solid ${theme.gold}`, color: theme.gold, fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: 16, cursor: 'pointer' }}>{initial}</button>
         </header>
 
-        <GokKubbe />
+        <Tilt3D max={5} radius={28}><GokKubbe /></Tilt3D>
         <OneCikanAyet />
         <PrayerCard />
         <SessizDavet />

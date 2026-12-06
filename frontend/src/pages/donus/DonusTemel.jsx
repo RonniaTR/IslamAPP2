@@ -378,7 +378,7 @@ export default function DonusTemel() {
                           initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                           transition={{ delay: 0.2 }}
                           className="text-[12.5px] sm:text-[13px] leading-[1.85]" {...dirProps}
-                          style={{ color: p.text, opacity: 0.82, ...dirStyle }}>
+                          style={{ color: p.text, opacity: 0.82, whiteSpace: 'pre-line', ...dirStyle }}>
                           {it.body}
                         </motion.p>
                       )}

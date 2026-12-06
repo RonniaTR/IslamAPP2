@@ -1,15 +1,15 @@
 {
   "rotalar": {
-    "rotaSayisi": 122,
-    "baglantiSayisi": 233,
+    "rotaSayisi": 124,
+    "baglantiSayisi": 281,
     "kirik": []
   },
   "ceviri": {
-    "ttAnahtar": 1689,
-    "enSozluk": 3013,
-    "arSozluk": 2653,
-    "enEksikSayi": 12,
-    "arEksikSayi": 12,
+    "ttAnahtar": 1727,
+    "enSozluk": 3120,
+    "arSozluk": 2766,
+    "enEksikSayi": 11,
+    "arEksikSayi": 11,
     "enEksik": [
       {
         "k": "\\\" rozeti + 200 bonus XP!",
@@ -54,21 +54,25 @@
       {
         "k": "\\\"Kim bana bir salavat getirirse, Allah da ona on rahmet eder.\\\"",
         "f": "pages\\salavat\\OrtakSalavatPage.jsx"
-      },
-      {
-        "k": "Tefekkür",
-        "f": "pages\\siyer\\SesliBolum.jsx"
       }
     ],
-    "duzMetinSayi": 41,
+    "duzMetinSayi": 57,
     "duzMetinDosya": [
       [
         "pages\\oda\\OdaPage.jsx",
-        26
+        33
       ],
       [
         "pages\\admin\\CeviriMasasi.jsx",
         11
+      ],
+      [
+        "pages\\oda\\OdaKur.jsx",
+        5
+      ],
+      [
+        "components\\UygulamaYukle.jsx",
+        4
       ],
       [
         "components\\ErrorBoundary.js",
@@ -86,7 +90,7 @@
     "harekeliArapcaDosya": [
       [
         "data\\kuran\\ayetler.generated.js",
-        82
+        84
       ],
       [
         "data\\zikirDua.js",
@@ -94,7 +98,7 @@
       ],
       [
         "data\\returnPath.js",
-        20
+        19
       ],
       [
         "data\\donusPerde.js",

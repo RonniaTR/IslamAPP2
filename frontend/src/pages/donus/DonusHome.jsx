@@ -1,7 +1,9 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, Check, Lock, Mail, Feather } from 'lucide-react';
+import { ChevronRight, Check, Lock, Mail, Feather, Play, BookOpen, Sparkles, Compass, Film } from 'lucide-react';
+import { dinlendiMi } from '../../data/donusAnlatim';
+import Tilt3D from '../../components/fx/Tilt3D';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLang } from '../../contexts/LangContext';
 import { useTx } from '../../i18n';
@@ -78,87 +80,99 @@ export default function DonusHome() {
         </div>
       </motion.div>
 
-      {/* ── BUGÜNÜN PERDESİ + BUGÜNÜN DERSİ ── */}
+      {/* ── BUGÜNÜN KAPISI — dinleme sahnesine giriş ── */}
       {!beyond && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-          {perde && (
-            <motion.button {...stagger(1)} whileTap={{ scale: 0.985 }}
-              onClick={() => navigate('/donus/perde')}
-              className="w-full text-start rounded-3xl p-5 relative overflow-hidden flex flex-col justify-between"
-              style={{ background: p.cardStrong, border: `1.5px solid ${p.border}`, boxShadow: p.shadow }}>
-              <motion.div className="absolute inset-0 pointer-events-none"
-                animate={{ x: ['-120%', '160%'] }}
-                transition={{ duration: 4.6, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
-                style={{ background: `linear-gradient(105deg, transparent 40%, ${alpha(p.accentGlow, 0.18)} 50%, transparent 60%)` }} />
-
-              <div className="flex items-center gap-2 mb-2.5 relative">
-                <span className="text-[9px] font-black uppercase tracking-[0.22em] px-2.5 py-1 rounded-full"
-                  style={{ background: alpha(p.accent, 0.18), color: p.accent }}>
-                  {day}. {tt('Perde')}
-                </span>
-                {todayRead && (
-                  <span className="flex items-center gap-1 text-[9px] font-black" style={{ color: p.accent }}>
-                    <Check size={11} strokeWidth={3} /> {tt('Aralandı')}
-                  </span>
-                )}
+        <>
+          <Tilt3D max={7} radius={28} className="mb-3">
+          <motion.button {...stagger(1)} whileTap={{ scale: 0.985 }} data-testid="donus-bugun-dinle"
+            onClick={() => navigate(`/donus/dinle/${day}`)}
+            className="w-full text-start rounded-[28px] p-5 pb-6 relative overflow-hidden"
+            style={{
+              background: `radial-gradient(120% 90% at 50% 0%, ${alpha(PHASE_COLORS[phase.id].glow, 0.34)} 0%, transparent 60%), linear-gradient(180deg, #0B1712 0%, #06100C 100%)`,
+              border: `1px solid ${alpha(PHASE_COLORS[phase.id].glow, 0.35)}`,
+              boxShadow: `0 18px 50px ${alpha(PHASE_COLORS[phase.id].dark, 0.28)}`,
+            }}>
+            {Array.from({ length: 16 }, (_, i) => (
+              <motion.span key={i} className="absolute rounded-full" aria-hidden
+                style={{ left: `${(i * 61.8) % 100}%`, top: `${(i * 37) % 70}%`, width: 2, height: 2, background: '#FFF6DA' }}
+                animate={{ opacity: [0.15, 0.8, 0.15] }} transition={{ duration: 2.5 + (i % 4), repeat: Infinity, delay: i * 0.3 }} />
+            ))}
+            <div className="relative flex items-start gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-[9.5px] font-black uppercase tracking-[0.3em]" style={{ color: PHASE_COLORS[phase.id].glow }}>
+                  {tt('Bugünün kapısı')} · {day}. {tt('Gün')}
+                </p>
+                <p className="text-[24px] font-black leading-tight mt-2" dir={lang === 'ar' ? 'ltr' : undefined}
+                  style={{ fontFamily: 'Playfair Display, serif', color: '#F4EEDC', textAlign: lang === 'ar' ? 'left' : undefined }}>
+                  {lesson.title}
+                </p>
+                <p className="text-[13px] mt-1.5 italic" dir={lang === 'ar' ? 'ltr' : undefined}
+                  style={{ color: alpha('#F4EEDC', 0.75), textAlign: lang === 'ar' ? 'left' : undefined }}>
+                  {lesson.lead}
+                </p>
               </div>
-
-              <p className="text-[20px] md:text-[22px] font-black leading-tight relative" dir={lang === 'ar' ? 'ltr' : undefined}
-                style={{ fontFamily: 'Playfair Display, serif', color: p.text, textAlign: lang === 'ar' ? 'left' : undefined }}>
-                {perde.title}
-              </p>
-              <p className="text-[12px] md:text-[13px] mt-2 leading-relaxed italic relative line-clamp-2" dir={lang === 'ar' ? 'ltr' : undefined}
-                style={{ color: p.text, opacity: 0.7, textAlign: lang === 'ar' ? 'left' : undefined }}>
-                {perde.lines[0].text}
-              </p>
-              <p className="text-[11.5px] font-black mt-4 flex items-center gap-1 relative" style={{ color: p.accent }}>
-                {tt('Perdeyi arala')} <ChevronRight size={13} />
-              </p>
-            </motion.button>
-          )}
-
-          <motion.button {...stagger(1)} whileTap={{ scale: 0.985 }}
-            onClick={() => navigate('/donus/gun')}
-            className="w-full text-start rounded-3xl p-5 relative overflow-hidden flex flex-col justify-between"
-            style={{ background: p.card, border: `1px solid ${p.borderSoft}` }}>
-            {/* Kart içi ışık hareketi */}
-            <motion.div className="absolute inset-0 pointer-events-none"
-              animate={{ x: ['-120%', '160%'] }}
-              transition={{ duration: 4.2, repeat: Infinity, repeatDelay: 2.4, ease: 'easeInOut' }}
-              style={{ background: `linear-gradient(105deg, transparent 40%, ${alpha(p.accentGlow, 0.16)} 50%, transparent 60%)` }} />
-
-            <div className="flex items-center gap-2 mb-2 relative">
-              <span className="text-[9px] font-black uppercase tracking-[0.22em] px-2.5 py-1 rounded-full"
-                style={{ background: alpha(p.accent, 0.18), color: p.accent }}>
-                {day}. {tt('Gün')}
+              <motion.span className="shrink-0 w-[62px] h-[62px] rounded-full flex items-center justify-center mt-1"
+                animate={{ boxShadow: [`0 0 0 0 ${alpha(PHASE_COLORS[phase.id].glow, 0.5)}`, `0 0 0 16px ${alpha(PHASE_COLORS[phase.id].glow, 0)}`] }}
+                transition={{ duration: 2.2, repeat: Infinity }}
+                style={{ background: `linear-gradient(135deg, ${PHASE_COLORS[phase.id].dark}, ${PHASE_COLORS[phase.id].glow})` }}>
+                <Play size={24} color="#0B1210" fill="#0B1210" style={{ marginLeft: 3 }} />
+              </motion.span>
+            </div>
+            <div className="relative flex items-center gap-2 mt-4">
+              <span className="text-[11px] font-bold px-3 py-1.5 rounded-full" style={{ background: alpha('#FFFFFF', 0.08), color: alpha('#F4EEDC', 0.85) }}>
+                🎧 {tt('Ney eşliğinde anlatım')}
               </span>
-              {todayRead && (
-                <span className="flex items-center gap-1 text-[9px] font-black" style={{ color: p.accent }}>
-                  <Check size={11} strokeWidth={3} /> {tt('Okundu')}
+              {(todayRead || dinlendiMi(day)) && (
+                <span className="text-[11px] font-black flex items-center gap-1" style={{ color: PHASE_COLORS[phase.id].glow }}>
+                  <Check size={12} strokeWidth={3} /> {todayRead ? tt('Tamamlandı') : tt('Dinlendi')}
                 </span>
               )}
             </div>
-
-            <motion.p className="text-3xl mb-2 relative"
-              animate={{ y: [0, -5, 0] }} transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-              style={{ filter: `drop-shadow(0 0 12px ${alpha(p.accentGlow, 0.6)})` }}>
-              {phase.emoji}
-            </motion.p>
-
-            <p className="text-[19px] md:text-[21px] font-black leading-tight relative"
-              dir={lang === 'ar' ? 'ltr' : undefined}
-              style={{ fontFamily: 'Playfair Display, serif', color: p.text, textAlign: lang === 'ar' ? 'left' : undefined }}>
-              {lesson.title}
-            </p>
-            <p className="text-[12px] md:text-[12.5px] mt-1.5 italic relative line-clamp-2" dir={lang === 'ar' ? 'ltr' : undefined}
-              style={{ color: p.accent, textAlign: lang === 'ar' ? 'left' : undefined }}>
-              {lesson.lead}
-            </p>
-            <p className="text-[11.5px] font-black mt-4 flex items-center gap-1 relative" style={{ color: p.accent }}>
-              {tt('Dersi aç')} <ChevronRight size={13} />
-            </p>
           </motion.button>
-        </div>
+          </Tilt3D>
+
+          <motion.div {...stagger(2)} className="grid grid-cols-2 gap-2.5 mb-4">
+            <button type="button" onClick={() => navigate('/donus/gun')}
+              className="rounded-2xl p-3.5 text-start flex items-center gap-2.5"
+              style={{ background: p.card, border: `1px solid ${p.borderSoft}` }}>
+              <BookOpen size={17} style={{ color: p.accent }} />
+              <span className="min-w-0">
+                <span className="block text-[12.5px] font-black" style={{ color: p.text }}>{tt('Metni oku')}</span>
+                <span className="block text-[10.5px]" style={{ color: p.dim }}>{tt('Dua, adım, soru')}</span>
+              </span>
+            </button>
+            {perde && (
+              <button type="button" onClick={() => navigate('/donus/perde')}
+                className="rounded-2xl p-3.5 text-start flex items-center gap-2.5"
+                style={{ background: p.card, border: `1px solid ${p.borderSoft}` }}>
+                <Sparkles size={17} style={{ color: p.accent }} />
+                <span className="min-w-0">
+                  <span className="block text-[12.5px] font-black" style={{ color: p.text }}>{tt('Günün perdesi')}</span>
+                  <span className="block text-[10.5px] truncate" style={{ color: p.dim }}>{perde.title}</span>
+                </span>
+              </button>
+            )}
+          </motion.div>
+
+          <motion.div {...stagger(2)} className="flex items-stretch gap-2 mb-4">
+            <button type="button" onClick={() => window.dispatchEvent(new Event('donus-yon-ac'))}
+              className="flex-1 min-w-0 rounded-2xl px-4 py-3 flex items-center gap-3 text-start active:scale-[0.985] transition-transform"
+              style={{ background: p.cardTint, border: `1px dashed ${p.border}` }}>
+              <Compass size={17} className="shrink-0" style={{ color: p.accent }} />
+              <span className="flex-1 min-w-0 truncate text-[12px] font-bold" style={{ color: p.text }}>{tt('Bu oda nasıl çalışır? Yol haritası')}</span>
+              <ChevronRight size={14} className="shrink-0" style={{ color: p.dim }} />
+            </button>
+            {lang === 'tr' && (
+              <button type="button" onClick={() => window.dispatchEvent(new Event('donus-kapi-ac'))}
+                className="shrink-0 rounded-2xl px-3.5 py-3 flex items-center gap-1.5 text-[11.5px] font-bold active:scale-95 transition-transform"
+                style={{ background: p.card, border: `1px solid ${p.borderSoft}`, color: p.accent }}
+                aria-label={tt('Açılış filmi')}>
+                <Film size={15} />
+                <span>{tt('Açılış filmi')}</span>
+              </button>
+            )}
+          </motion.div>
+        </>
       )}
 
       {beyond && (

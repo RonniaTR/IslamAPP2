@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Volume2, VolumeX, Music } from 'lucide-react';
@@ -9,10 +9,12 @@ import ambient from '../../services/ambient';
 import { donusPalette, PHASE_COLORS, alpha } from '../../donus/palette';
 import { getReturnDay, getTodayPhase, isReturnMode, enableReturnMode, LAST_DAY } from '../../services/returnEngine';
 import GateAnimation from './GateAnimation';
+import KapiVideosu from './KapiVideosu';
+import '../fx/fx.css';
 import PhaseScene from './PhaseScene';
 import { useAuth } from '../../contexts/AuthContext';
 import { syncDonus } from '../../services/donusSync';
-import ReturnIntro from '../ReturnIntro';
+import YolHaritasi, { YON_KEY } from './YolHaritasi';
 
 // 🕯️ DÖNÜŞ ODASI KABUĞU
 //
@@ -118,6 +120,18 @@ function AmbientDock({ p }) {
   );
 }
 
+/** Odaya giriş: Türkçede "Kapı hep açıktı" filmi; film henüz olmayan dillerde kapı animasyonu. */
+const FILM_DILLER = ['tr'];
+function Kapi({ onDone }) {
+  const { lang } = useLang();
+  // Film/kapı oynarken odanın sayfalarını hazırla: ışıktan sonra boş ekran görünmesin
+  useEffect(() => {
+    import('../../pages/donus/DonusHome').catch(() => {});
+    import('../../pages/donus/DonusDinle').catch(() => {});
+  }, []);
+  return FILM_DILLER.includes(lang) ? <KapiVideosu onDone={onDone} /> : <GateAnimation onDone={onDone} />;
+}
+
 export default function DonusShell() {
   const { theme } = useTheme();
   const { lang } = useLang();
@@ -126,6 +140,8 @@ export default function DonusShell() {
   const { pathname } = useLocation();
   const [gate, setGate] = useState(false);
   const [scene, setScene] = useState(null); // { from, to } — evre geçiş sahnesi, eşikten ÖNCE oynar
+  const [yon, setYon] = useState(() => { try { return isReturnMode() && localStorage.getItem(YON_KEY) !== '1'; } catch { return false; } });
+  const [, tazele] = useState(0);
   const { user } = useAuth();
 
   const day = Math.min(getReturnDay(), LAST_DAY);
@@ -172,15 +188,37 @@ export default function DonusShell() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
-  // Dönüş modunda olmayan biri doğrudan veya karttan gelirse sıcak karşılama sun
+  // Ana ekrandaki "Yol haritası" ve "Açılış filmi" düğmeleri
+  useEffect(() => {
+    const ac = () => setYon(true);
+    const kapiAc = () => setGate(true);
+    window.addEventListener('donus-yon-ac', ac);
+    window.addEventListener('donus-kapi-ac', kapiAc);
+    return () => {
+      window.removeEventListener('donus-yon-ac', ac);
+      window.removeEventListener('donus-kapi-ac', kapiAc);
+    };
+  }, []);
+
+  const yonKapat = (hedef) => {
+    try { localStorage.setItem(YON_KEY, '1'); } catch { /* ignore */ }
+    setYon(false);
+    if (hedef) navigate(hedef);
+  };
+
+  // İlk geliş: önce KAPI (umut veren üç cümle → kapı aralanır → selam), ardından YOL HARİTASI.
   if (!isReturnMode()) {
     return (
-      <ReturnIntro 
-        onDone={() => {
+      <div className="fixed inset-0" style={{ background: '#050403' }}>
+        <Kapi onDone={() => {
           enableReturnMode();
-          setGate(true);
-        }} 
-      />
+          try { sessionStorage.setItem(GATE_KEY, '1'); localStorage.setItem('donus_last_phase', phase.id); } catch { /* ignore */ }
+          setGate(false);
+          setScene(null);
+          setYon(true);
+          tazele((x) => x + 1);
+        }} />
+      </div>
     );
   }
 
@@ -196,12 +234,17 @@ export default function DonusShell() {
 
       <AnimatePresence>
         {gate && (
-          <GateAnimation onDone={() => {
+          <Kapi onDone={() => {
             try { sessionStorage.setItem(GATE_KEY, '1'); } catch { /* ignore */ }
             setGate(false);
           }} />
         )}
       </AnimatePresence>
+
+      {/* Çıkış animasyonu yok: dinleme sahnesine geçerken (lazy yükleme sırasında) takılı kalmasın */}
+      {yon && !gate && !scene && !pathname.startsWith('/donus/dinle') && (
+        <YolHaritasi day={day} onDinle={() => yonKapat(`/donus/dinle/${day}`)} onKapat={() => yonKapat(null)} />
+      )}
 
       <Aura p={p} />
 
@@ -231,8 +274,10 @@ export default function DonusShell() {
         <AmbientDock p={p} />
       </div>
 
-      <div className="relative" style={{ zIndex: 1, minHeight: 'calc(100vh - 180px)' }}>
-        <Outlet />
+      <div key={pathname} className="relative fx-giris" style={{ zIndex: 1, minHeight: 'calc(100vh - 180px)' }}>
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </div>
 
       {/* ── Çıkış ── */}

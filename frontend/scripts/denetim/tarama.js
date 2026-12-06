@@ -39,6 +39,7 @@ const ORNEK = {
   '/donus/bolum/:id': ['/donus/bolum/ilk'],
   '/donus/gun/:day': ['/donus/gun/1', '/donus/gun/21', '/donus/gun/40'],
   '/donus/perde/:day': ['/donus/perde/1', '/donus/perde/15'],
+  '/donus/dinle/:day': ['/donus/dinle/1'],
   '/donus/temeller/:id': ['/donus/temeller/dua', '/donus/temeller/namaz'],
   '/hazine/:section': ['/hazine/dualar', '/hazine/tesbihat', '/hazine/tarih', '/hazine/esma'],
   '/kids/story/:id': ['/kids/story/nuh'],

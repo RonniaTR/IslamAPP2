@@ -117,6 +117,7 @@ const DonusTemel = lazyR(() => import('./pages/donus/DonusTemel'));
 const DonusMektup = lazyR(() => import('./pages/donus/DonusMektup'));
 const DonusPerde = lazyR(() => import('./pages/donus/DonusPerde'));
 const DonusYoldas = lazyR(() => import('./pages/donus/DonusYoldas'));
+const DonusDinle = lazyR(() => import('./pages/donus/DonusDinle'));
 
 // --- ÇOCUK SAYFALARI ---
 const KidsDashboard = lazyR(() => import('./pages/kids/KidsDashboard'));
@@ -349,6 +350,8 @@ function DonusRoutes() {
             <Route path="/donus/yoldas" element={<DonusYoldas />} />
             <Route path="/donus/perde" element={<DonusPerde />} />
             <Route path="/donus/perde/:day" element={<DonusPerde />} />
+            <Route path="/donus/dinle" element={<DonusDinle />} />
+            <Route path="/donus/dinle/:day" element={<DonusDinle />} />
           </Route>
           <Route path="*" element={<Navigate to="/donus" />} />
         </Routes>

@@ -348,11 +348,28 @@ export default function GateAnimation({ onDone }) {
         )}
       </AnimatePresence>
 
+      {/* Kapının üstünde: umut veren üç cümle, sırayla */}
+      <AnimatePresence>
+        {phase === 0 && (
+          <motion.div className="absolute left-0 right-0 text-center px-8" style={{ top: 'calc(56px + env(safe-area-inset-top))', zIndex: 8 }}
+            exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5 }}>
+            {[tt('Ne kadar uzakta kaldığın önemli değil.'), tt('Bu kapı hiç kilitlenmedi.'), tt('Seni bekledi.')].map((s, i) => (
+              <motion.p key={i} initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ delay: 0.5 + i * 1.5, duration: 1.1 }}
+                className={i === 2 ? 'text-[22px] mt-1.5 font-bold' : 'text-[15px] leading-relaxed'}
+                style={{ color: i === 2 ? GOLD : alpha('#F4EEDC', 0.82), fontFamily: 'Playfair Display, serif', textShadow: '0 2px 12px rgba(0,0,0,0.6)' }}>
+                {s}
+              </motion.p>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Eşik daveti */}
       <AnimatePresence>
         {phase === 0 && (
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            transition={{ delay: 0.4 }} className="absolute bottom-14 flex flex-col items-center text-center px-10" style={{ zIndex: 8 }}>
+            transition={{ delay: 0.4 }} className="absolute flex flex-col items-center text-center px-10" style={{ zIndex: 8, bottom: 'calc(92px + env(safe-area-inset-bottom))' }}>
             <HoldRing door={door} color={L.light} />
             <motion.p className="text-[15px] font-black tracking-wide mt-3"
               animate={{ opacity: holding ? 1 : [0.55, 1, 0.55] }} transition={{ duration: 2.6, repeat: holding ? 0 : Infinity }}
@@ -380,6 +397,7 @@ export default function GateAnimation({ onDone }) {
             <motion.p className="text-[12px] mt-3 leading-relaxed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
               style={{ color: theme.textSecondary }}>
               {tt('Burada kimse sana ne kadar geç kaldığını sormaz.')}
+              <br />{tt('Rahmetin kapısı, dönen her kul için açıktır.')}
             </motion.p>
             <p className="text-[10.5px] mt-4 font-bold tracking-wide" style={{ color: L.light }}>
               {tt(evre.name)} · {day}. {tt('gün')} · {MAKAM_NAMES[PHASE_MAKAM[evre.id]] || ''}

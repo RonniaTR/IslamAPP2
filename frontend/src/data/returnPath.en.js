@@ -157,7 +157,7 @@ const EN = {
     lead: `The quiet preparation that comes before prayer.`,
     reading: [
       `Wudu is not merely cleaning; it is a crossing. As you wash your hands, face and arms you set down not the dust of the day but its disorder. Before entering prayer, the body takes its intention.`,
-      `The order is simple: hands, mouth, nose, face, arms to the elbows, wiping the head, the ears, and the feet to the ankles. If you forget, do not panic; learning is part of the path.`,
+      `The order is simple: hands, mouth, nose, face, arms including the elbows, wiping the head, the ears, and the feet including the ankles. If you forget, do not panic; learning is part of the path.`,
       `A short supplication is said afterwards. Memorising it turns wudu from a habit into a moment.`,
     ],
     source: {
@@ -565,8 +565,8 @@ const EN = {
       // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `O Allah, purify my heart from hypocrisy and my deeds from showing off.`,
-      ref: `Bayhaqi, Da'awat 1/236`,
+      tr: `O Allah, grant my soul its piety and purify it; You are the best to purify it. You are its Guardian and its Master.`,
+      ref: `Muslim, Dhikr 73`,
     },
     step: {
       title: `Choose one behaviour`,
@@ -685,7 +685,7 @@ const EN = {
     title: `Forgiving`,
     lead: `Letting go of what was done to you, for what will be done for you.`,
     reading: [
-      `There is a verse revealed about a companion who withdrew his support from a relative who had slandered him. The verse asks: do you not love that Allah should forgive you?`,
+      `When Aisha was slandered, one of those who spread the slander was Mistah, a relative whom Abu Bakr had long supported. Abu Bakr swore he would never help him again. Then a verse was revealed: let the people of grace and means not swear to withhold from their relatives; let them pardon and overlook. Do you not love that Allah should forgive you? Abu Bakr said, "Of course I love that Allah should forgive me," and resumed his support.`,
       `That question gathers the whole matter of forgiveness into one sentence. Forgiving is, before it is a kindness to the other person, the consistency of your own request for pardon.`,
       `Forgiving is not forgetting; it is leaving the account with Allah. Because these two are confused, forgiving looks impossible.`,
     ],
@@ -840,8 +840,7 @@ const EN = {
       // meal ve künye data/kuran'dan
     },
     dua: {
-      tr: `O Turner of hearts, keep my heart firm upon Your religion.`,
-      ref: `Tirmidhi, Supplications 89`,
+      ek: `the believers' prayer for light`,
     },
     step: {
       title: `Seal the fortieth day`,

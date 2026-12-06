@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Check, Lock, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Lock, Sparkles, Play } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLang } from '../../contexts/LangContext';
 import { useTx } from '../../i18n';
@@ -9,6 +9,7 @@ import { donusPalette, PHASE_COLORS, alpha } from '../../donus/palette';
 import { getReturnDay, isDayRead, markDayRead, LAST_DAY } from '../../services/returnEngine';
 import { getDayContent, getPhase } from '../../data/returnPath';
 import { Hands, OpenBook } from '../../components/donus/IslamicSVG';
+import { gunBagi } from '../../data/donusBaglar';
 
 // 🕯️ GÜNÜN DERSİ — Dönüş Odası'nın okuma ekranı.
 //
@@ -89,6 +90,20 @@ export default function DonusLesson() {
         </p>
       </motion.div>
 
+      <motion.button type="button" {...rise(0)} whileTap={{ scale: 0.98 }} onClick={() => navigate(`/donus/dinle/${day}`)}
+        data-testid="donus-dinle" className="w-full rounded-2xl px-4 py-3.5 mb-4 flex items-center gap-3 text-start"
+        style={{ background: 'linear-gradient(135deg, #0B1712, #06100C)', border: `1px solid ${alpha(p.accentGlow, 0.35)}` }}>
+        <span className="w-11 h-11 rounded-full flex items-center justify-center shrink-0"
+          style={{ background: `linear-gradient(135deg, ${PHASE_COLORS[phase.id].dark}, ${p.accentGlow})` }}>
+          <Play size={18} color="#0B1210" fill="#0B1210" style={{ marginInlineStart: 2 }} />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[13.5px] font-black" style={{ color: '#F4EEDC' }}>{tt('Günü dinle')}</span>
+          <span className="block text-[11px]" style={{ color: 'rgba(244,238,220,0.65)' }}>{tt('Ney eşliğinde anlatım')}</span>
+        </span>
+        <ArrowRight size={16} color="rgba(244,238,220,0.65)" />
+      </motion.button>
+
       {/* ── Okuma ── */}
       <motion.div {...rise(1)} className="rounded-3xl p-5 space-y-4 mb-4"
         style={{ background: p.card, border: `1px solid ${p.borderSoft}`, backdropFilter: 'blur(8px)' }}>
@@ -137,6 +152,11 @@ export default function DonusLesson() {
           }}>
           {lesson.dua.ar}
         </motion.p>
+        {lang === 'tr' && lesson.dua.okunus && (
+          <p className="text-[12px] mt-2 leading-relaxed relative font-semibold" style={{ color: p.text, opacity: 0.75, textAlign: 'center' }}>
+            {lesson.dua.okunus}
+          </p>
+        )}
         <p className="text-[12.5px] italic mt-3 leading-relaxed relative" {...dirProps}
           style={{ fontFamily: 'var(--font-okuma)', color: p.text, opacity: 0.88, textAlign: 'center' }}>
           {lesson.dua.tr}
@@ -162,6 +182,22 @@ export default function DonusLesson() {
         <p className="text-[12.5px] mt-1.5 leading-relaxed" {...dirProps}
           style={{ color: p.text, opacity: 0.8, ...dirStyle }}>{lesson.step.desc}</p>
       </motion.div>
+
+      {/* ── Hazineden bugüne — günün konusunu uygulamanın ilgili köşesine bağlar ── */}
+      {gunBagi(day) && (
+        <motion.button type="button" {...rise(4)} onClick={() => navigate(gunBagi(day).yol)} data-testid="donus-hazine-bag"
+          className="w-full rounded-3xl p-4 mb-4 flex items-center gap-3 text-start"
+          style={{ background: p.card, border: `1px solid ${p.border}` }}>
+          <span className="w-11 h-11 rounded-2xl flex items-center justify-center text-[22px] shrink-0" style={{ background: p.cardTint }}>
+            {gunBagi(day).emoji}
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[9px] font-black uppercase tracking-[0.24em]" style={{ color: p.accent }}>{tt('Hazineden bugüne')}</span>
+            <span className="block text-[14px] font-black mt-0.5" style={{ color: p.text }}>{tt(gunBagi(day).etiket)}</span>
+          </span>
+          <ArrowRight size={15} style={{ color: p.dim }} />
+        </motion.button>
+      )}
 
       {/* ── Akşam sorusu ── */}
       <motion.div {...rise(5)} className="rounded-3xl p-4 flex items-start gap-3 mb-5"
