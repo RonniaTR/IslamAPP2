@@ -3250,6 +3250,17 @@ const EN = {
   "Sonraki günü dinle": "Listen to the next day",
   "Açılış filmi": "Opening film",
   "Tefekkür": "Reflection",
+  "Anlatım: Melike Dursun": "Narration: Melike Dursun",
+  "İlk günden başlamak ister misin?": "Would you like to start from day one?",
+  "Kaldığın yer kaydedildi": "Your progress is saved",
+  "İstersen 1. günden yeniden başlayabilirsin.": "You can restart cleanly from day 1 whenever you wish.",
+  "1. Günden Başla": "Start from Day 1",
+  "Kaldığım yerden devam": "Continue where I left off",
+  "Günler": "Days",
+  "1. günden": "From day 1",
+  "Emin misin?": "Are you sure?",
+  "Daralt": "Collapse",
+  "Tümünü gör": "Show all",
 };
 
 export default EN;

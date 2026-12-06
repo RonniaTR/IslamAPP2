@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Play, Pause, SkipBack, SkipForward, Music, Music2, Check, RotateCcw, BookOpen, ArrowRight } from 'lucide-react';
+import { X, Play, Pause, SkipBack, SkipForward, Music, Music2, Check, RotateCcw, BookOpen, ArrowRight, ChevronDown } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import { useTx } from '../../i18n';
 import { PHASE_COLORS, alpha } from '../../donus/palette';
@@ -17,7 +17,7 @@ import { useDerinlik } from '../../components/fx/derinlik';
 // 🎧 GÜNÜN ANLATIMI — Dönüş Yolu'nun dinleme sahnesi (/donus/dinle/:day)
 //
 // Gün açılınca kendiliğinden başlar:
-//   · gun-XX.mp3 varsa Samet Durak'ın sesi çalar; bölümler sesle birlikte değişir.
+//   · gun-XX.mp3 varsa Melike Dursun'un sesi çalar; bölümler sesle birlikte değişir.
 //   · Kayıt henüz yoksa OKUMA MODU: aynı akış sakin bir okuma hızıyla ilerler.
 //     (Yapay ses yok; kayıt eklendiği gün kendiliğinden sesli olur.)
 // Arka planda ney/huzur müziği çalar; anlatım konuşurken müzik kendiliğinden kısılır,
@@ -210,6 +210,7 @@ export default function DonusDinle() {
   const [muzikAcik, setMuzikAcik] = useState(() => muzik.durum().acik);
   const [tamam, setTamam] = useState(() => isDayRead(day));
   const [hiz, setHiz] = useState(kayitliHiz);
+  const [gunSeciciAcik, setGunSeciciAcik] = useState(false);
   const dokunus = useRef(null);
   const basladi = useRef(false);
 
@@ -378,7 +379,7 @@ export default function DonusDinle() {
       if (typeof window !== 'undefined' && 'MediaMetadata' in window) {
         ms.metadata = new window.MediaMetadata({
           title: `${day}. ${tt('Gün')} · ${anlatim.baslik}`,
-          artist: sesVar ? tt('Anlatım: Samet Durak') : tt('Dönüş Yolu'),
+          artist: sesVar ? tt('Anlatım: Melike Dursun') : tt('Dönüş Yolu'),
           album: tt('Dönüş Yolu'),
           artwork: [
             { src: '/ikon/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -492,10 +493,14 @@ export default function DonusDinle() {
           style={{ background: alpha('#FFFFFF', 0.08), border: `1px solid ${alpha('#FFFFFF', 0.12)}` }}>
           <X size={17} color={KREM} />
         </button>
-        <div className="flex-1 min-w-0 text-center">
+        <button type="button" onClick={() => maxOpen > 1 && setGunSeciciAcik((v) => !v)}
+          className={`flex-1 min-w-0 text-center ${maxOpen > 1 ? 'active:opacity-75' : ''}`}>
           <p className="text-[9px] font-black uppercase tracking-[0.34em]" style={{ color: glow }}>{tt('Dönüş Yolu')}</p>
-          <p className="text-[12px] font-bold truncate" style={{ color: alpha(KREM, 0.85) }}>{day}. {tt('Gün')} · {anlatim.baslik}</p>
-        </div>
+          <p className="text-[12px] font-bold truncate flex items-center justify-center gap-1" style={{ color: alpha(KREM, 0.85) }}>
+            <span>{day}. {tt('Gün')} · {anlatim.baslik}</span>
+            {maxOpen > 1 && <ChevronDown size={12} style={{ color: glow, transform: gunSeciciAcik ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />}
+          </p>
+        </button>
         <div className="flex items-center gap-1.5 shrink-0">
           <button type="button" onClick={hizDegis} aria-label={tt('Oynatma hızı')}
             className="h-10 px-2.5 rounded-2xl flex items-center justify-center text-[11px] font-black tabular-nums active:scale-90"
@@ -509,6 +514,28 @@ export default function DonusDinle() {
           </button>
         </div>
       </div>
+
+      {/* Açık günler hızlı seçici (üst başlığa dokununca açılır) */}
+      <AnimatePresence>
+        {gunSeciciAcik && maxOpen > 1 && (
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
+            className="relative z-20 px-4 pt-2">
+            <div className="max-w-[560px] mx-auto rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto scrollbar-hide"
+              style={{ background: alpha('#07130F', 0.92), border: `1px solid ${alpha(glow, 0.28)}`, backdropFilter: 'blur(12px)' }}>
+              {Array.from({ length: maxOpen }, (_, i) => i + 1).map((g) => (
+                <button key={g} type="button" onClick={() => { setGunSeciciAcik(false); if (g !== day) navigate(`/donus/dinle/${g}`); }}
+                  className="w-8 h-8 shrink-0 rounded-xl text-[11px] font-black tabular-nums flex items-center justify-center active:scale-90"
+                  style={{
+                    background: g === day ? glow : alpha('#FFFFFF', 0.08),
+                    color: g === day ? '#0B1210' : KREM,
+                  }}>
+                  {g}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Kandil */}
       <div className="relative z-10 mt-2">
@@ -622,7 +649,7 @@ export default function DonusDinle() {
               </button>
             </div>
             <span className="text-[10px] font-bold w-24 text-end leading-tight" style={{ color: SOLUK }}>
-              {sesVar ? tt('Anlatım: Samet Durak') : sesVar === false ? tt('Okuma modu') : '…'}
+              {sesVar ? tt('Anlatım: Melike Dursun') : sesVar === false ? tt('Okuma modu') : '…'}
             </span>
           </div>
         </div>

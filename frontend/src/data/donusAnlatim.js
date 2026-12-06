@@ -3,7 +3,7 @@
 // Bir günün içeriğini (returnPath.js) dinleme sahnesinin bölümlerine çevirir.
 // Her bölümün iki yüzü var:
 //   · gorsel — ekranda ne görünür (paragraf, âyet kartı, dua, adım…)
-//   · ses    — seslendirme metninde ne okunur (Samet Durak'ın kaydı bu metinden yapılır)
+//   · ses    — seslendirme metninde ne okunur (Melike Dursun'un kaydı bu metinden yapılır)
 // Seslendirme metni de buradan üretilir; ekran ile ses aynı kaynaktan gelir.
 //
 // Zamanlama: kayıt varsa bölümlerin süresi, ses metnindeki harf sayısına göre
@@ -136,7 +136,7 @@ export const seslendirmeMetni = (day) => gunAnlatimi(day, 'tr').bolumler.map((b)
 
 // ─── Zamanlama ───
 // Kayıt geldikçe ölçülen bölüm başlangıçları (saniye) buraya yazılır: { 1: [0, 12.4, …] }
-// 1–6: Samet Durak'ın kayıtlarından (sessizlik ölçümü + metin uzunluğu hizalaması, ±0,5 sn).
+// 1–6: Melike Dursun'un kayıtlarından (sessizlik ölçümü + metin uzunluğu hizalaması, ±0,5 sn).
 export const ZAMANLAR = {
   1: [0, 5.0, 24.6, 48.3, 62.2, 74.5, 91.1, 115.4, 124.9, 127.7],
   2: [0, 7.0, 30.4, 52.5, 64.3, 72.8, 86.5, 108.0, 117.9, 122.7],

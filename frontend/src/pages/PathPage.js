@@ -5,6 +5,7 @@ import { ChevronRight, Check, RefreshCw, Sparkles, Star, Medal, Share2, Map, Scr
 import { HazineCards } from './HazinePage';
 import Tilt3D from '../components/fx/Tilt3D';
 import { KAPI_VIDEO } from '../components/donus/KapiVideosu';
+import GunlerSeridi, { BastanBaslaSorusu } from '../components/donus/GunlerSeridi';
 import { useAuth } from '../contexts/AuthContext';
 import { useTx, yerel } from '../i18n';
 import { useLang } from '../contexts/LangContext';
@@ -489,6 +490,12 @@ export default function PathPage() {
             {/* ── GÜNÜN KAPISI — kırk günlük yolun bugünkü anlatımı (ney eşliğinde) ── */}
             {lesson && (
               <div className="px-5 mt-4">
+                <BastanBaslaSorusu
+                  day={returnDay}
+                  readCount={getReadDays().length}
+                  p={{ card: NUR.surface, cardStrong: NUR.surface, accent: NUR.gold, onAccent: NUR.onGold, text: NUR.text, dim: NUR.dim, border: NUR.border, borderSoft: NUR.borderSoft }}
+                  onYenile={() => force(x => x + 1)}
+                />
                 <Tilt3D max={6} radius={24}>
                 <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
                   className="w-full rounded-[24px] p-4 relative overflow-hidden"
@@ -511,9 +518,12 @@ export default function PathPage() {
                       <Play size={19} color="#1A1406" fill="#1A1406" style={{ marginLeft: 2 }} />
                     </span>
                   </button>
-                  <div className="flex items-center gap-2 mt-3">
+                  <div className="flex flex-wrap items-center gap-2 mt-3">
                     <span className="text-[10.5px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,0.08)', color: 'rgba(244,238,220,0.85)' }}>
                       🎧 {tt('Ney eşliğinde anlatım')}
+                    </span>
+                    <span className="text-[10.5px] font-bold px-2.5 py-1 rounded-full" style={{ background: 'rgba(255,255,255,0.08)', color: '#FFD76A' }}>
+                      🎙️ {tt('Anlatım: Melike Dursun')}
                     </span>
                     {isDayRead(returnDay) && (
                       <span className="flex items-center gap-1 text-[10px] font-black" style={{ color: '#86EFAC' }}>
@@ -526,6 +536,14 @@ export default function PathPage() {
                   </div>
                 </motion.div>
                 </Tilt3D>
+                <div className="mt-3">
+                  <GunlerSeridi
+                    day={returnDay}
+                    readDays={getReadDays()}
+                    p={{ card: NUR.surface, cardStrong: NUR.surface, accent: NUR.gold, onAccent: NUR.onGold, text: NUR.text, dim: NUR.dim, border: NUR.border, borderSoft: NUR.borderSoft }}
+                    onYenile={() => force(x => x + 1)}
+                  />
+                </div>
               </div>
             )}
 

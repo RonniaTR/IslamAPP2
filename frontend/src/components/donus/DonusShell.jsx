@@ -188,15 +188,18 @@ export default function DonusShell() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
-  // Ana ekrandaki "Yol haritası" ve "Açılış filmi" düğmeleri
+  // Ana ekrandaki "Yol haritası", "Açılış filmi" ve baştan başlatma olayları
   useEffect(() => {
     const ac = () => setYon(true);
     const kapiAc = () => setGate(true);
+    const yenile = () => tazele((x) => x + 1);
     window.addEventListener('donus-yon-ac', ac);
     window.addEventListener('donus-kapi-ac', kapiAc);
+    window.addEventListener('donus-yenilendi', yenile);
     return () => {
       window.removeEventListener('donus-yon-ac', ac);
       window.removeEventListener('donus-kapi-ac', kapiAc);
+      window.removeEventListener('donus-yenilendi', yenile);
     };
   }, []);
 

@@ -73,6 +73,20 @@ export function resetReturnState() {
   try { localStorage.removeItem(STATE_KEY); } catch { /* ignore */ }
 }
 
+/** Yolculuğu 1. günden temiz biçimde yeniden başlatır (emanet mektubu korunur). */
+export function restartReturnJourney() {
+  const s = freshState();
+  save(STATE_KEY, s);
+  save(READ_KEY, []);
+  try {
+    localStorage.removeItem('donus_dinlendi');
+    localStorage.removeItem('donus_last_phase');
+    localStorage.removeItem('donus_backup_at');
+    window.dispatchEvent(new Event('donus-yenilendi'));
+  } catch { /* ignore */ }
+  return s;
+}
+
 /**
  * Yolculuğun kaçıncı günündeyiz (1'den başlar, takvim günü esaslı).
  * Ara verilen günler de sayılır — yolculuk devam ediyor, kullanıcı yok olmuyor.
@@ -380,7 +394,7 @@ registerPlanFilter((tasks, profile) => {
 });
 
 const returnEngine = {
-  isReturnMode, getReturnState, resetReturnState, getReturnDay, getTaskCount,
+  isReturnMode, getReturnState, resetReturnState, restartReturnJourney, getReturnDay, getTaskCount,
   reconcile, creditToday, getMercyStreak, getReturnStage, buildReturnTasks,
   getArcProgress, RETURN_STAGES, MAX_MERCY, ARC_DAYS,
   getTodayLesson, getTodayPhase, getReadDays, isDayRead, markDayRead,

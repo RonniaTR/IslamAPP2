@@ -2837,6 +2837,17 @@ const AR = {
   "Sonraki günü dinle": "استمع إلى اليوم التالي",
   "Açılış filmi": "فيلم الافتتاح",
   "Tefekkür": "تفكّر",
+  "Anlatım: Melike Dursun": "السرد: مليكة دورسون",
+  "İlk günden başlamak ister misin?": "هل تريد البدء من اليوم الأول؟",
+  "Kaldığın yer kaydedildi": "تم حفظ موضعك",
+  "İstersen 1. günden yeniden başlayabilirsin.": "يمكنك البدء من جديد من اليوم الأول متى شئت.",
+  "1. Günden Başla": "ابدأ من اليوم 1",
+  "Kaldığım yerden devam": "أكمل من حيث توقفت",
+  "Günler": "الأيام",
+  "1. günden": "من اليوم 1",
+  "Emin misin?": "هل أنت متأكد؟",
+  "Daralt": "طيّ",
+  "Tümünü gör": "عرض الكل",
 };
 
 export default AR;

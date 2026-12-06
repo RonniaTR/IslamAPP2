@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronRight, Check, Lock, Mail, Feather, Play, BookOpen, Sparkles, Compass, Film } from 'lucide-react';
@@ -17,6 +17,7 @@ import { getTemelList, TEMEL_GRUPLARI } from '../../data/donusTemeller';
 import Kandil from '../../components/donus/Kandil';
 import KirkinciSir from '../../components/donus/KirkinciSir';
 import YoldaKal from '../../components/donus/YoldaKal';
+import GunlerSeridi, { BastanBaslaSorusu } from '../../components/donus/GunlerSeridi';
 import { getPerde } from '../../data/donusPerde';
 import { getModuleSVG } from '../../components/donus/IslamicSVG';
 
@@ -42,6 +43,7 @@ export default function DonusHome() {
   const { lang } = useLang();
   const tt = useTx();
   const navigate = useNavigate();
+  const [, setRev] = useState(0);
 
   const day = Math.min(getReturnDay(), LAST_DAY);
   const beyond = getReturnDay() > LAST_DAY;
@@ -51,13 +53,14 @@ export default function DonusHome() {
   const read = getReadDays();
   const prog = getLessonProgress();
   const mercy = getMercyStreak();
-  const badges = useMemo(() => getReturnBadges(), []);
+  const badges = getReturnBadges();
   const earned = badges.filter(b => b.earned);
   const todayRead = isDayRead(day);
   const temeller = useMemo(() => getTemelList(lang), [lang]);
   const letter = getLetter();
   const letterReady = canOpenLetter();
   const perde = useMemo(() => getPerde(day, lang), [day, lang]);
+  const yenile = () => setRev((x) => x + 1);
 
   return (
     <div className="px-4 sm:px-5 pt-5 pb-20">
@@ -79,6 +82,9 @@ export default function DonusHome() {
           </p>
         </div>
       </motion.div>
+
+      {/* ── İlk günden başlamak ister misin? ── */}
+      <BastanBaslaSorusu day={day} readCount={prog.read} p={p} onYenile={yenile} />
 
       {/* ── BUGÜNÜN KAPISI — dinleme sahnesine giriş ── */}
       {!beyond && (
@@ -118,9 +124,12 @@ export default function DonusHome() {
                 <Play size={24} color="#0B1210" fill="#0B1210" style={{ marginLeft: 3 }} />
               </motion.span>
             </div>
-            <div className="relative flex items-center gap-2 mt-4">
+            <div className="relative flex flex-wrap items-center gap-2 mt-4">
               <span className="text-[11px] font-bold px-3 py-1.5 rounded-full" style={{ background: alpha('#FFFFFF', 0.08), color: alpha('#F4EEDC', 0.85) }}>
                 🎧 {tt('Ney eşliğinde anlatım')}
+              </span>
+              <span className="text-[11px] font-bold px-3 py-1.5 rounded-full" style={{ background: alpha('#FFFFFF', 0.08), color: PHASE_COLORS[phase.id].glow }}>
+                🎙️ {tt('Anlatım: Melike Dursun')}
               </span>
               {(todayRead || dinlendiMi(day)) && (
                 <span className="text-[11px] font-black flex items-center gap-1" style={{ color: PHASE_COLORS[phase.id].glow }}>
@@ -130,6 +139,9 @@ export default function DonusHome() {
             </div>
           </motion.button>
           </Tilt3D>
+
+          {/* ── Günler mini şeridi ── */}
+          <GunlerSeridi day={day} readDays={read} p={p} onYenile={yenile} />
 
           <motion.div {...stagger(2)} className="grid grid-cols-2 gap-2.5 mb-4">
             <button type="button" onClick={() => navigate('/donus/gun')}
