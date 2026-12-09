@@ -1,0 +1,122 @@
+/* 🎨 Kıssa sahneleri: katmanlı resim, nabız atan ışıklar, süzülen parçacıklar.
+   Yalnız transform/opacity canlandırılır; bulanıklık canlandırılmaz. */
+.ks { position: relative; overflow: hidden; background: #0d0b14; isolation: isolate; }
+.ks-tuval { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.ks-k { position: absolute; inset: 0; will-change: transform; transform-origin: var(--ox, 50%) var(--oy, 60%); }
+.ks-k img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.ks-kapak { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--ox, 50%) var(--oy, 60%); display: block; }
+
+/* Ken Burns: kartlarda ve kahraman alanında yavaş nefes */
+@keyframes ks-nefes-arka { 0% { transform: scale(1.06) translate3d(0, 0, 0); } 100% { transform: scale(1.12) translate3d(-1.2%, -0.8%, 0); } }
+@keyframes ks-nefes-on { 0% { transform: scale(1.08) translate3d(0, 0, 0); } 100% { transform: scale(1.17) translate3d(1.4%, -0.4%, 0); } }
+@keyframes ks-kb { 0% { transform: scale(1.03); } 100% { transform: scale(1.12) translate3d(-1.5%, -1%, 0); } }
+.ks-canli .ks-arka { animation: ks-nefes-arka 22s ease-in-out infinite alternate; }
+.ks-canli .ks-on { animation: ks-nefes-on 22s ease-in-out infinite alternate; }
+.ks-kb { animation: ks-kb 18s ease-in-out infinite alternate; will-change: transform; }
+
+/* Işık noktaları */
+@keyframes ks-nabiz { 0%, 100% { opacity: var(--o1, 0.55); transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: var(--o2, 1); transform: translate(-50%, -50%) scale(1.08); } }
+.ks-isik { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; transform: translate(-50%, -50%); animation: ks-nabiz var(--t, 3.2s) ease-in-out infinite; animation-delay: var(--g, 0s); will-change: transform, opacity; }
+
+/* Parçacıklar */
+.ks-parcalar { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ks-p { position: absolute; border-radius: 50%; will-change: transform, opacity; animation-iteration-count: infinite; animation-delay: var(--g, 0s); animation-duration: var(--t, 9s); }
+@keyframes ks-toz { 0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.6); } 20% { opacity: var(--o, 0.8); } 80% { opacity: var(--o, 0.8); } 100% { opacity: 0; transform: translate3d(var(--dx, 20px), -120px, 0) scale(1); } }
+.ks-p.toz { background: radial-gradient(circle, #fff6d6 0%, rgba(255, 230, 160, 0.5) 45%, transparent 70%); animation-name: ks-toz; animation-timing-function: ease-in-out; }
+@keyframes ks-kor { 0% { opacity: 0; transform: translate3d(0, 0, 0); } 25% { opacity: 1; } 50% { transform: translate3d(var(--dx, 18px), -40px, 0); } 75% { opacity: 0.8; } 100% { opacity: 0; transform: translate3d(calc(var(--dx, 18px) * -0.6), -90px, 0); } }
+.ks-p.kor { background: radial-gradient(circle, #fff1c2 0%, rgba(255, 184, 90, 0.75) 40%, transparent 70%); animation-name: ks-kor; animation-timing-function: ease-in-out; }
+@keyframes ks-damla { 0% { opacity: 0; transform: translate3d(0, 0, 0) scaleY(0.7); } 12% { opacity: 0.95; } 85% { opacity: 0.8; } 100% { opacity: 0; transform: translate3d(0, 90px, 0) scaleY(1.2); } }
+.ks-p.damla { border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: linear-gradient(#ffffff, #bfe6ff); animation-name: ks-damla; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+@keyframes ks-parilti { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: var(--o, 0.95); transform: scale(1.15); } }
+.ks-p.parilti { background: radial-gradient(circle, #ffffff 0%, rgba(255, 236, 200, 0.7) 35%, transparent 70%); animation-name: ks-parilti; animation-timing-function: ease-in-out; }
+@keyframes ks-yaprak { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 10% { opacity: 0.95; } 90% { opacity: 0.9; } 100% { opacity: 0; transform: translate3d(var(--dx, -80px), 260px, 0) rotate(300deg); } }
+.ks-p.yaprak { border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #ffe4ee, #f59ab8); animation-name: ks-yaprak; animation-timing-function: linear; }
+
+/* Sinema oynatıcısı */
+.kso { position: fixed; inset: 0; z-index: 90; background: #07060b; color: #fff; display: flex; flex-direction: column; overscroll-behavior: contain; }
+@keyframes kso-perde { from { opacity: 1; } to { opacity: 0; } }
+.kso-perde { position: absolute; inset: 0; background: #07060b; pointer-events: none; animation: kso-perde 1.4s ease-out 0.15s both; z-index: 3; }
+@keyframes kso-bant-ust { from { transform: translateY(0); } to { transform: translateY(-100%); } }
+@keyframes kso-bant-alt { from { transform: translateY(0); } to { transform: translateY(100%); } }
+.kso-bant { position: absolute; left: 0; right: 0; height: 12vh; background: #07060b; z-index: 2; pointer-events: none; }
+.kso-bant.ust { top: 0; animation: kso-bant-ust 1.6s cubic-bezier(0.7, 0, 0.2, 1) 0.6s both; }
+.kso-bant.alt { bottom: 0; animation: kso-bant-alt 1.6s cubic-bezier(0.7, 0, 0.2, 1) 0.6s both; }
+@keyframes kso-yukari { from { opacity: 0; transform: translate3d(0, 22px, 0); } to { opacity: 1; transform: none; } }
+.kso-yukari { animation: kso-yukari 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--g, 0s); }
+.kso-metin { position: absolute; left: 0; right: 0; bottom: 0; max-height: 64vh; overflow-y: auto; transform: translate3d(0, 104%, 0); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); z-index: 5; -webkit-overflow-scrolling: touch; }
+.kso-metin.acik { transform: none; }
+.kso-ray { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: pointer; }
+.kso-ray::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, #f6d48a var(--yuzde, 0%), rgba(255, 255, 255, 0.22) var(--yuzde, 0%)); }
+.kso-ray::-moz-range-track { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.22); }
+.kso-ray::-moz-range-progress { height: 4px; border-radius: 4px; background: #f6d48a; }
+.kso-ray::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #fff7df; margin-top: -6px; box-shadow: 0 0 0 4px rgba(246, 212, 138, 0.25); }
+.kso-ray::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff7df; }
+
+/* Liste: sesli kıssa şeridi (3B kaydırma) */
+.kl-serit { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 20px 18px; scrollbar-width: none; perspective: 1100px; }
+.kl-serit::-webkit-scrollbar { display: none; }
+.kl-sesli { flex-shrink: 0; scroll-snap-align: center; width: min(76vw, 330px); aspect-ratio: 4 / 5; border-radius: 28px; position: relative; overflow: hidden; border: 0; padding: 0; cursor: pointer; text-align: start; transform: rotateY(var(--ry, 0deg)) scale(var(--sc, 1)); transition: transform 0.25s ease-out; box-shadow: 0 22px 40px -22px rgba(0, 0, 0, 0.55); }
+.kl-kart { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s; }
+@media (hover: hover) { .kl-kart:hover { transform: translate3d(0, -4px, 0); box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.35); } .kl-kart:hover .ks-kapak { transform: scale(1.06); } }
+.kl-kart .ks-kapak { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes kl-dalga { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.kl-dalga span { display: inline-block; width: 3px; border-radius: 2px; background: currentColor; height: 12px; transform-origin: bottom; animation: kl-dalga 1.1s ease-in-out infinite; }
+.kl-dalga span:nth-child(2) { animation-delay: 0.2s; } .kl-dalga span:nth-child(3) { animation-delay: 0.4s; } .kl-dalga span:nth-child(4) { animation-delay: 0.1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-canli .ks-arka, .ks-canli .ks-on, .ks-kb, .ks-isik, .ks-p, .kl-dalga span, .kso-yukari { animation: none !important; }
+  .ks-p { display: none; }
+  .kso-perde, .kso-bant { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+  .kl-sesli { transform: none !important; }
+}
+
+/* ── Tema paketi ── */
+.ks-ton { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.ks-yildizlar { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.ks-yildizlar span { position: absolute; border-radius: 50%; background: #fff8e1; box-shadow: 0 0 6px 1px rgba(255, 246, 214, 0.8); animation: ks-parilti var(--t, 3s) ease-in-out infinite; animation-delay: var(--g, 0s); will-change: transform, opacity; }
+.ks-cerceve { position: absolute; inset: 7px; border: 2px solid rgba(232, 194, 122, 0.9); outline: 1px solid rgba(232, 194, 122, 0.55); outline-offset: 3px; border-radius: inherit; pointer-events: none; z-index: 2; box-shadow: inset 0 0 0 4px rgba(60, 35, 10, 0.25); }
+.ks-cerceve i { position: absolute; width: 16px; height: 16px; background: radial-gradient(circle, #f6dc9a 0 30%, #b8893a 32% 46%, transparent 48%), conic-gradient(from 45deg, #e8c27a 0 25%, transparent 0 50%, #e8c27a 0 75%, transparent 0); border-radius: 50%; }
+.ks-cerceve i:nth-child(1) { left: -9px; top: -9px; } .ks-cerceve i:nth-child(2) { right: -9px; top: -9px; } .ks-cerceve i:nth-child(3) { left: -9px; bottom: -9px; } .ks-cerceve i:nth-child(4) { right: -9px; bottom: -9px; }
+
+/* ── Derinlik: eğim (--ex/--ey) katmanları ayırır ── */
+.ks-ea, .ks-eo { position: absolute; inset: 0; }
+.ks-egim .ks-ea { transform: translate3d(calc(var(--ex, 0) * -12px), calc(var(--ey, 0) * -8px), 0) scale(1.035); }
+.ks-egim .ks-eo { transform: translate3d(calc(var(--ex, 0) * 20px), calc(var(--ey, 0) * 13px), 0) scale(1.06); }
+
+/* Sesli şerit: kart eğilir, ön katman öne çıkar, üstünde ışık gezer */
+.kl-sesli { perspective: 900px; }
+.kl-ic { position: absolute; inset: 0; isolation: isolate; transform: rotateX(calc(var(--ey, 0) * -7deg)) rotateY(calc(var(--ex, 0) * 9deg)); transition: transform 0.2s ease-out; border-radius: inherit; overflow: hidden; }
+.kl-parla { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(60% 50% at calc(50% + var(--ex, 0) * 40%) calc(30% + var(--ey, 0) * 30%), rgba(255, 255, 255, 0.22), transparent 70%); mix-blend-mode: soft-light; z-index: 3; }
+.kl-ilerleme { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.18); z-index: 4; }
+.kl-ilerleme b { display: block; height: 100%; background: linear-gradient(90deg, #f6d48a, #fff3d0); border-radius: 0 4px 4px 0; }
+
+/* Kâğıt zemin (Minyatür) ve gece zemini yıldızları */
+.kl-kagit { background-image: radial-gradient(rgba(154, 107, 34, 0.08) 1px, transparent 1.2px), radial-gradient(rgba(154, 107, 34, 0.05) 1px, transparent 1.2px); background-size: 22px 22px, 13px 13px; background-position: 0 0, 7px 9px; }
+.kl-gok { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.kl-gok span { position: absolute; border-radius: 50%; background: #e0e7ff; animation: ks-parilti var(--t, 4s) ease-in-out infinite; animation-delay: var(--g, 0s); }
+
+/* Tema seçici: 3B dönen önizleme kartları */
+.kt-sahne { perspective: 900px; }
+.kt-kart { position: relative; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.kt-kart.sec { transform: rotateY(180deg); }
+.kt-yuz { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; overflow: hidden; }
+.kt-arka { transform: rotateY(180deg); }
+
+/* Resmin içine giriş geçişi */
+@keyframes kg-ac { from { clip-path: inset(var(--t) var(--r) var(--b) var(--l) round 22px); } to { clip-path: inset(0 0 0 0 round 0); } }
+@keyframes kg-yakin { from { transform: scale(1); } to { transform: scale(1.14); } }
+@keyframes kg-son { from { opacity: 1; } to { opacity: 0; } }
+.kg { position: fixed; inset: 0; z-index: 95; pointer-events: none; animation: kg-ac 0.62s cubic-bezier(0.7, 0, 0.2, 1) both, kg-son 0.35s ease-out 0.62s both; }
+.kg img { width: 100%; height: 100%; object-fit: cover; animation: kg-yakin 0.95s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+/* Paragraflar derinden gelir */
+.kb-p { opacity: 0; transform: perspective(700px) translate3d(0, 26px, -60px) rotateX(16deg); transform-origin: 50% 100%; transition: opacity 0.7s ease-out, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+.kb-p.gor { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-egim .ks-ea, .ks-egim .ks-eo, .kl-ic { transform: none !important; }
+  .kg { display: none; }
+  .kb-p { opacity: 1 !important; transform: none !important; transition: none; }
+  .kt-kart { transition: none; }
+  .ks-yildizlar span, .kl-gok span { animation: none !important; }
+}

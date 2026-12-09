@@ -18,4 +18,9 @@
 //   'kitap:dil':    { url: '/sesler/kitap/dil.mp3',    sure: 1260, herkeseAcilis: '2027-02-01', paket: 'ses_kitap' },
 
 export const SES_KAYITLARI = {
+  // Kıssalar — Anlatım: Melike Dursun (müzik eşlikli). Herkese açık.
+  'kissa:kandil':       { url: '/sesler/kissa/kandil.mp3',       sure: 101 },
+  'kissa:yasli-fidan':  { url: '/sesler/kissa/yasli-fidan.mp3',  sure: 119 },
+  'kissa:catlak-testi': { url: '/sesler/kissa/catlak-testi.mp3', sure: 118 },
+  'kissa:tuz':          { url: '/sesler/kissa/tuz.mp3',          sure: 116 },
 };

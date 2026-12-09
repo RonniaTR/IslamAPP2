@@ -2,7 +2,8 @@ import { useTx } from '../i18n';
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Volume2, Pause, Loader, Sparkles, Check, ChevronRight, ChevronDown, Lightbulb, Moon, Sun, Gem, HeartHandshake, Type } from 'lucide-react';
+import { ArrowLeft, Volume2, Pause, Loader, Sparkles, Check, ChevronRight, ChevronDown, Lightbulb, Moon, Sun, Gem, HeartHandshake, Type, Play, Clock, Palette, Share2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 // Kıssa anlatımı: ses kaydı varsa kayıt (data/sesKatalogu.js 'kissa:<id>'), yoksa cihaz sesi (Ayarlar → Sesli anlatım).
 import { useCihazAnlatimi } from '../services/anlatim';
@@ -12,7 +13,34 @@ import { useReadingSettings } from '../services/readingSettings';
 import ReadingSettingsSheet from '../components/ReadingSettingsSheet';
 import { STORIES, STORY_CATEGORIES, STORY_GEMS, STORY_APPLY } from '../data/stories';
 import Confetti from './games/Confetti';
-import KissaListe, { KissaKapak } from './kissa/KissaListe';
+import KissaListe, { KissaKapak, KATEGORI_RENK } from './kissa/KissaListe';
+import KissaSahne from '../components/kissa/KissaSahne';
+import KissaOynatici from '../components/kissa/KissaOynatici';
+import { gorselVar, kapakUrl } from '../data/kissaGorsel';
+import TemaSecici from '../components/kissa/TemaSecici';
+import { useKissaTema, useDinleme, KISSA_ANLATICI } from '../components/kissa/kissaTema';
+import { hikmetKartiPaylas } from '../components/kissa/hikmetKarti';
+
+// 🚪 Resmin içine giriş: tıklanan kartın resmi ekranı kaplayana dek büyür, sonra kıssa sahnesi görünür.
+function GecisPerdesi({ id, rect, bitti }) {
+  useEffect(() => { const t = setTimeout(bitti, 1000); return () => clearTimeout(t); }, [bitti]);
+  if (!rect || typeof document === 'undefined') return null;
+  const W = window.innerWidth, H = window.innerHeight;
+  const v = { '--t': `${Math.max(0, rect.top)}px`, '--l': `${Math.max(0, rect.left)}px`, '--r': `${Math.max(0, W - rect.right)}px`, '--b': `${Math.max(0, H - rect.bottom)}px` };
+  return createPortal(<div className="kg" style={v} aria-hidden><img src={kapakUrl(id)} alt="" /></div>, document.body);
+}
+
+// Paragraflar ekrana girdikçe derinden (3B) gelir.
+function useDerinOkuma(kokId, anahtar) {
+  useEffect(() => {
+    const kok = document.getElementById(kokId); if (!kok) return undefined;
+    const ps = [...kok.querySelectorAll('.kb-p:not(.gor)')];
+    if (typeof IntersectionObserver === 'undefined') { ps.forEach((p) => p.classList.add('gor')); return undefined; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('gor'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    ps.forEach((p) => io.observe(p));
+    return () => io.disconnect();
+  }, [kokId, anahtar]);
+}
 
 // 🕯️ İBRETLİK HİKAYELER — kıssa → düşündürücü soru → hikmet.
 // 🌌 Katmanlı kıssalar: paragraflar checkpoint duraklarıyla adım adım açılır;
@@ -99,6 +127,13 @@ export default function StoriesPage() {
   // Okuma ayarları (tema + boyut) — Mushaf/Makale ile ortak
   const { settings: rs, theme: rrt, set: setRS } = useReadingSettings();
   const [showRS, setShowRS] = useState(false);
+  // 🎬 Sinema (sesli kıssa) açık mı
+  const [sinema, setSinema] = useState(false);
+  const [gecis, setGecis] = useState(null);
+  const [temaAcik, setTemaAcik] = useState(false);
+  const [tema, temaSec] = useKissaTema();
+  const dinleme = useDinleme();
+  const [paylas, setPaylas] = useState('');
   const scrollRef = useRef(null);
 
   const story = STORIES.find(s => s.id === openId);
@@ -106,14 +141,19 @@ export default function StoriesPage() {
   const allCpDone = cpOpen >= checkpoints.length;
   // Görünen paragraf sınırı: sıradaki durağın 'after' indexine kadar
   const revealLimit = allCpDone ? (story?.paragraphs.length ?? 0) - 1 : checkpoints[cpOpen].after;
+  useDerinOkuma('kissa-metin', `${openId}-${revealLimit}-${phase}`);
 
-  const openStory = useCallback((id) => {
+  const openStory = useCallback((id, ops = {}) => {
     tts.stop(); setOpenId(id); setPhase('reading'); setPicked(null);
+    const kk = sesKaydi(`kissa:${id}`);
+    const sinemaAc = !!ops.dinle && (kk.durum === 'acik' || kk.durum === 'erken-acik');
+    setSinema(sinemaAc);
+    setGecis(ops.rect && gorselVar(id) && !sinemaAc ? { id, rect: ops.rect } : null);
     setCpOpen(0); setCpPicked({}); setGemPop(false);
     const main = document.querySelector('main'); if (main) main.scrollTo({ top: 0 });
   }, [tts]);
 
-  const closeStory = useCallback(() => { tts.stop(); setOpenId(null); }, [tts]);
+  const closeStory = useCallback(() => { tts.stop(); setSinema(false); setOpenId(null); }, [tts]);
 
   const finishStory = useCallback(() => {
     setPhase('lesson');
@@ -156,6 +196,9 @@ export default function StoriesPage() {
     navigate('/night');
   }, [story, tts, navigate]);
 
+  // Melike Dursun'un kaydı varsa sinema açılır; yoksa cihaz sesi okur.
+  const kayit = story ? sesKaydi(`kissa:${story.id}`) : null;
+  const sesli = !!kayit && (kayit.durum === 'acik' || kayit.durum === 'erken-acik');
   const speak = useCallback(() => {
     if (!story) return;
     const text = [story.title, ...story.paragraphs.slice(0, revealLimit + 1)].join('. ');
@@ -175,36 +218,67 @@ export default function StoriesPage() {
     const applied = appliedIds.includes(story.id);
     const isDeep = !!story.deep;
     const activeCp = !allCpDone ? checkpoints[cpOpen] : null;
+    const kartPaylas = async () => {
+      setPaylas('yukleniyor');
+      try { setPaylas(await hikmetKartiPaylas(story, { anlatici: sesli ? KISSA_ANLATICI : '', vurgu: tema.vurgu })); } catch { setPaylas('hata'); }
+      setTimeout(() => setPaylas(''), 2600);
+    };
 
     return (
       <div ref={scrollRef} className="min-h-screen pb-28" style={{ background: rrt.bg }}>
         {celebrate && <Confetti count={26} />}
-        {/* Kapak: kıssaya özgü kemer kapak, kemer biçiminde açılır */}
-        <motion.div initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="relative">
-          <KissaKapak s={story} h={200} yuvarlak="0" />
-          <button onClick={closeStory} className="absolute top-4 left-4 w-10 h-10 rounded-xl flex items-center justify-center active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label={tt("Geri")}>
+        {gecis && <GecisPerdesi id={gecis.id} rect={gecis.rect} bitti={() => setGecis(null)} />}
+        <TemaSecici acik={temaAcik} kapat={() => setTemaAcik(false)} tema={tema} sec={temaSec} />
+        {sinema && sesli && (
+          <KissaOynatici story={story} kayit={kayit.kayit} kategori={STORY_CATEGORIES.find(c => c.id === story.cat)?.title.replace(' · Katmanlı', '')}
+            onKapat={() => setSinema(false)}
+            onDusun={() => { setSinema(false); setTimeout(() => document.getElementById('kissa-metin')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} />
+        )}
+        {/* 🎨 Kahraman sahne: iki katmanlı resim, kaydırınca derinlik (paralaks) */}
+        <div className="relative" style={{ height: gorselVar(story.id) ? 'min(76vh, 660px)' : 220, overflow: 'hidden' }}>
+          {gorselVar(story.id)
+            ? <KissaSahne id={story.id} mod="hero" canli kaydir egim tema={tema} style={{ position: 'absolute', inset: 0 }} alt={story.title} />
+            : <KissaKapak s={story} h={220} />}
+          <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 50%, ${rrt.bg}cc 86%, ${rrt.bg} 100%)` }} />
+          <button onClick={closeStory} className="absolute left-4 w-10 h-10 rounded-xl flex items-center justify-center active:scale-90" style={{ top: 'max(16px, env(safe-area-inset-top))', background: 'rgba(0,0,0,0.38)' }} aria-label={tt("Geri")}>
             <ArrowLeft size={18} style={{ color: '#f7e6ae' }} />
           </button>
-          <button onClick={listenAtNight} className="absolute top-4 right-4 h-10 px-3 rounded-xl flex items-center gap-1.5 active:scale-90" style={{ background: 'rgba(0,0,0,0.35)' }} aria-label={tt("Gece modunda dinle")}>
+          <button onClick={listenAtNight} className="absolute right-4 h-10 px-3 rounded-xl flex items-center gap-1.5 active:scale-90" style={{ top: 'max(16px, env(safe-area-inset-top))', background: 'rgba(0,0,0,0.38)' }} aria-label={tt("Gece modunda dinle")}>
             <Moon size={14} style={{ color: '#f7e6ae' }} />
             <span className="text-[11px] font-black" style={{ color: '#f7e6ae' }}>{tt("Gece")}</span>
           </button>
-        </motion.div>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute left-0 right-0 bottom-0 px-6 pb-4 text-center max-w-[42rem] mx-auto">
+            <span className="inline-block text-[10px] font-black uppercase tracking-[0.25em] px-3 py-1 rounded-full" style={{ background: (KATEGORI_RENK[story.cat] || KATEGORI_RENK.hikmet).grad, color: '#fff' }}>
+              {STORY_CATEGORIES.find(c => c.id === story.cat)?.title.replace(' · Katmanlı', '')}
+            </span>
+            <h1 className="text-[2.1rem] leading-[1.05] font-black mt-3" style={{ fontFamily: '"Fraunces", "Playfair Display", Georgia, serif', color: rrt.text, textShadow: rrt.dark ? '0 2px 20px rgba(0,0,0,0.5)' : '0 1px 14px rgba(255,255,255,0.6)' }}>{story.title}</h1>
+          </motion.div>
+        </div>
 
-        {/* Başlık */}
-        <div className="px-6 pt-6 pb-2 text-center max-w-[42rem] mx-auto">
-          <p className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: isDeep ? (rrt.dark ? '#A5B4FC' : '#4338CA') : rrt.accent }}>
-            {STORY_CATEGORIES.find(c => c.id === story.cat)?.title}
-          </p>
-          <h1 className="text-[1.7rem] leading-tight font-black mt-2" style={{ fontFamily: 'Playfair Display, Georgia, serif', color: rrt.text }}>{story.title}</h1>
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-3">
-            <span className="h-px w-8" style={{ background: `${rrt.accent}50` }} />
-            <button onClick={() => (tts.playing ? tts.stop() : speak())}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black active:scale-95"
-              style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }}>
-              {tts.loading ? <Loader size={11} className="animate-spin" /> : tts.playing ? <Pause size={11} /> : <Volume2 size={11} />}
-              {tts.playing ? 'Durdur' : 'Dinle'}
+        {/* Dinle + okuma ayarları */}
+        <div className="px-6 pt-2 pb-2 text-center max-w-[42rem] mx-auto">
+          {sesli ? (
+            <button onClick={() => { tts.stop(); setSinema(true); }} data-testid="kissa-dinle"
+              className="w-full max-w-[22rem] mx-auto flex items-center gap-3 p-2.5 pr-4 rounded-2xl text-start active:scale-[0.98] transition-transform"
+              style={{ background: 'linear-gradient(135deg, #1b1530, #2e2350)', border: '1px solid rgba(246,212,138,0.4)', boxShadow: '0 14px 30px -16px rgba(30,20,60,0.7)' }}>
+              <span className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'linear-gradient(145deg, #fff3d0, #f2c66e)', color: '#2a1a08' }}><Play size={19} fill="currentColor" style={{ marginLeft: 2 }} /></span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[14px] font-black" style={{ color: '#fff8ea' }}>{tt("Kıssayı dinle")}</span>
+                <span className="block text-[11.5px]" style={{ color: 'rgba(255,240,210,0.8)' }}>{dinleme.konum[story.id] ? `${tt("Kaldığın yerden devam")} · ${Math.floor(dinleme.konum[story.id] / 60)}:${String(dinleme.konum[story.id] % 60).padStart(2, '0')}` : dinleme.dinlenen.includes(story.id) ? `✓ ${tt("Dinlendi")} · ${tt("Anlatım: Melike Dursun")}` : tt("Anlatım: Melike Dursun")}</span>
+              </span>
+              <span className="text-[11px] font-black flex items-center gap-1" style={{ color: '#f6d48a' }}><Clock size={11} /> {Math.floor((kayit.kayit.sure || 0) / 60)}:{String(Math.round((kayit.kayit.sure || 0) % 60)).padStart(2, '0')}</span>
             </button>
+          ) : null}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-3">
+            {!sesli && (
+              <button onClick={() => (tts.playing ? tts.stop() : speak())}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black active:scale-95"
+                style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }}>
+                {tts.loading ? <Loader size={11} className="animate-spin" /> : tts.playing ? <Pause size={11} /> : <Volume2 size={11} />}
+                {tts.playing ? 'Durdur' : 'Dinle'}
+              </button>
+            )}
             <button onClick={() => setRS({ themeId: rrt.dark ? 'sepya' : 'gece', otomatik: false })}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black active:scale-95"
               style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label={tt("Okuma kâğıdını değiştir")}>
@@ -216,7 +290,11 @@ export default function StoriesPage() {
               style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label={tt("Okuma ayarları")}>
               <Type size={11} /> {tt("Görünüm")}
             </button>
-            <span className="h-px w-8" style={{ background: `${rrt.accent}50` }} />
+            <button onClick={() => setTemaAcik(true)} data-testid="detay-tema"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black active:scale-95"
+              style={{ background: rrt.surface, border: `1px solid ${rrt.accent}55`, color: rrt.accent }} aria-label={tt("Tema paketi")}>
+              <Palette size={11} /> {tema.emoji} {tt(tema.ad)}
+            </button>
           </div>
           {isDeep && !allCpDone && (
             <p className="text-[11px] mt-3 font-bold" style={{ color: rrt.dark ? '#A5B4FC' : '#4338CA' }}>
@@ -226,10 +304,9 @@ export default function StoriesPage() {
         </div>
 
         {/* Metin — katmanlı kıssalarda sınıra kadar */}
-        <div className="px-6 pt-4 max-w-[42rem] mx-auto space-y-4 article-body" style={{ fontSize: rs.fontSize, color: rrt.text, '--gold': rrt.accent }}>
+        <div id="kissa-metin" className="px-6 pt-4 max-w-[42rem] mx-auto space-y-4 article-body" style={{ fontSize: rs.fontSize, color: rrt.text, '--gold': rrt.accent }}>
           {story.paragraphs.slice(0, revealLimit + 1).map((p, i) => (
-            <motion.p key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
-              style={{ color: rrt.text, lineHeight: 1.85 }}>{p}</motion.p>
+            <p key={i} className="kb-p" style={{ color: rrt.text, lineHeight: 1.85, transitionDelay: `${(i % 3) * 60}ms` }}>{p}</p>
           ))}
         </div>
 
@@ -294,6 +371,14 @@ export default function StoriesPage() {
                 <div className="flex items-center gap-1.5 mt-4 relative">
                   <Check size={14} style={{ color: '#10B981' }} />
                   <span className="text-xs font-bold" style={{ color: '#10B981' }}>{tt("Okundu · +")}{story.deep ? 20 : 12} {tt("XP")}</span>
+                  {gorselVar(story.id) && (
+                    <button onClick={kartPaylas} disabled={paylas === 'yukleniyor'} data-testid="detay-hikmet-karti"
+                      className="ms-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black active:scale-95"
+                      style={{ background: `${rrt.accent}1f`, border: `1px solid ${rrt.accent}66`, color: rrt.accent }}>
+                      {paylas === 'yukleniyor' ? <Loader size={11} className="animate-spin" /> : <Share2 size={11} />}
+                      {paylas === 'indirildi' ? tt("İndirildi") : paylas === 'paylasildi' ? tt("Paylaşıldı") : tt("Hikmet kartı")}
+                    </button>
+                  )}
                 </div>
               </motion.div>
             )}
